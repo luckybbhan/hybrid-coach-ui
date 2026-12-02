@@ -256,7 +256,17 @@
   <div id="tab-sync" class="tab-view" style="display:none;">
     <div class="card">
       <div class="round-title">🔄 云端与电脑 T3 同步状态</div>
-      <div id="pairStatus" class="sub" style="margin:6px 0 10px;"></div>
+      <div id="pairStatus" class="sub" role="status" style="margin:6px 0 10px;"></div>
+      <form id="pairLinkForm" hidden style="margin:12px 0;" onsubmit="savePairLink(event)">
+        <div class="field" style="margin-bottom:8px;">
+          <label for="pairLink">绑定链接</label>
+          <input id="pairLink" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        </div>
+        <button class="small-btn" type="submit">绑定并同步</button>
+      </form>
+      <div id="copyPairing" hidden style="margin:12px 0;">
+        <button class="small-btn" onclick="copyPairLink()">复制桌面 App 绑定链接</button>
+      </div>
       <div style="display:flex;gap:8px;">
         <button class="blue-btn" onclick="syncNow(true)">立即双向同步</button>
       </div>
@@ -336,17 +346,53 @@ function toast(msg) {
 }
 
 // Parse QR hash pairing: #gist=xxx&token=yyy
+const isHomeScreen = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+
+function parsePairLink(hash) {
+  const params = new URLSearchParams(hash.slice(1));
+  const gist = params.get('gist');
+  const token = params.get('token');
+  return /^[a-f0-9]{1,64}$/i.test(gist || '') && /^[A-Za-z0-9_-]+$/.test(token || '')
+    ? { gist, token } : null;
+}
+
 function checkHashPairing() {
-  if (location.hash && location.hash.includes('gist=')) {
-    const params = new URLSearchParams(location.hash.slice(1));
-    const gist = params.get('gist');
-    const token = params.get('token');
-    if (gist && token) {
-      localStorage.setItem(LS.CFG, JSON.stringify({ gist, token }));
-      history.replaceState(null, '', location.pathname + location.search);
-      toast('✅ 已成功绑定电脑 T3 同步库！');
-    }
+  const cfg = parsePairLink(location.hash);
+  if (!cfg) return;
+  localStorage.setItem(LS.CFG, JSON.stringify(cfg));
+  history.replaceState(null, '', location.pathname + location.search);
+  if (!isHomeScreen) {
+    switchTab('sync', document.querySelectorAll('.tab-item')[3]);
+    toast('已保存绑定。可复制链接到桌面 App');
   }
+}
+
+async function copyPairLink() {
+  const cfg = getCfg();
+  if (!cfg) return;
+  const url = new URL(location.pathname, location.origin);
+  url.hash = new URLSearchParams(cfg).toString();
+  try {
+    await navigator.clipboard.writeText(url.href);
+    toast('已复制，请打开桌面 App 粘贴绑定');
+  } catch {
+    toast('无法复制，请在 Safari 打开扫码页面后重试');
+  }
+}
+
+function savePairLink(event) {
+  event.preventDefault();
+  const input = document.getElementById('pairLink');
+  let cfg;
+  try {
+    const url = new URL(input.value.trim());
+    if (url.origin === location.origin) cfg = parsePairLink(url.hash);
+  } catch {}
+  if (!cfg) return toast('请粘贴 Safari 里复制的完整绑定链接');
+  localStorage.setItem(LS.CFG, JSON.stringify(cfg));
+  input.value = '';
+  renderSyncTab();
+  syncNow(true);
 }
 
 function getCfg() {
@@ -840,9 +886,11 @@ function saveBodyLog() {
 
 function renderSyncTab() {
   const cfg = getCfg();
+  document.getElementById('pairLinkForm').hidden = Boolean(cfg);
+  document.getElementById('copyPairing').hidden = !cfg || isHomeScreen;
   document.getElementById('pairStatus').textContent = cfg
-    ? `✅ 已绑定私有同步库 (Gist: ${cfg.gist.slice(0, 8)}...) · 本地累计事件 ${events.length} 条`
-    : '⚠️ 尚未扫码绑定云端同步凭证，当前记录保存在手机离线缓存中';
+    ? `同步凭证已保存 · 本机记录 ${events.length} 条`
+    : '尚未绑定。请在 Safari 扫码并复制绑定链接，再粘贴到这里。';
   if (cfg) {
     document.getElementById('cfgGist').value = cfg.gist;
     document.getElementById('cfgToken').value = cfg.token;
@@ -863,7 +911,8 @@ async function syncNow(manual) {
   const dot = document.getElementById('syncDot');
   const txt = document.getElementById('syncText');
   if (!cfg) {
-    txt.textContent = '离线模式';
+    dot.classList.remove('ok');
+    txt.textContent = '未绑定';
     if (manual) switchTab('sync', document.querySelectorAll('.tab-item')[3]);
     return;
   }
@@ -873,7 +922,7 @@ async function syncNow(manual) {
       headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' },
       cache: 'no-store'
     });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
+    if (!res.ok) throw res;
     const gistData = await res.json();
     const files = gistData.files || {};
 
@@ -901,8 +950,18 @@ async function syncNow(manual) {
     events = merged;
     localStorage.setItem(LS.EVENTS, JSON.stringify(events));
 
-    if (merged.length !== remoteEvents.length || JSON.stringify(roundState) !== (files['round_state.json']?.content || '')) {
-      await fetch(`https://api.github.com/gists/${cfg.gist}`, {
+    let remoteState;
+    try { remoteState = JSON.parse(files['round_state.json']?.content || 'null'); } catch {}
+    if (!localStorage.getItem(LS.STATE)) {
+      if (remoteState?.round_id === plan.round.round_id && Number.isInteger(remoteState.active_slot)
+          && plan.days[remoteState.active_slot] && Array.isArray(remoteState.completed_slots)) {
+        roundState = remoteState;
+        localStorage.setItem(LS.STATE, JSON.stringify(roundState));
+      }
+    }
+    const savedState = localStorage.getItem(LS.STATE);
+    if (merged.length !== remoteEvents.length || (savedState && savedState !== JSON.stringify(remoteState))) {
+      const update = await fetch(`https://api.github.com/gists/${cfg.gist}`, {
         method: 'PATCH',
         headers: {
           'Authorization': `Bearer ${cfg.token}`,
@@ -912,10 +971,11 @@ async function syncNow(manual) {
         body: JSON.stringify({
           files: {
             'phone_events.json': { content: JSON.stringify(merged, null, 2) },
-            'round_state.json': { content: JSON.stringify(roundState, null, 2) }
+            ...(savedState ? { 'round_state.json': { content: savedState } } : {})
           }
         })
       });
+      if (!update.ok) throw update;
     }
     dot.classList.add('ok');
     txt.textContent = '已同步';
@@ -923,8 +983,10 @@ async function syncNow(manual) {
     if (manual) toast('✅ 已与电脑同步最新计划与打卡记录');
   } catch (err) {
     dot.classList.remove('ok');
-    txt.textContent = '离线已存';
-    if (manual) toast('当前离线，记录已安全保存在本机');
+    const message = [401, 403, 404].includes(err.status)
+      ? '云端凭证或权限有误' : navigator.onLine ? '同步未完成' : '离线已存';
+    txt.textContent = message;
+    if (manual) toast(message + '，记录已保存在本机');
   }
 }
 
@@ -934,6 +996,7 @@ if ('serviceWorker' in navigator) {
 checkHashPairing();
 initDietDate();
 renderTrain();
+if (isHomeScreen && !getCfg()) switchTab('sync', document.querySelectorAll('.tab-item')[3]);
 syncNow(false);
 </script>
 </body>
