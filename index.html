@@ -420,7 +420,7 @@
 </nav>
 
 <script>
-const DEFAULT_PLAN = {"version":0,"round":{"round_id":0,"name":"请先绑定同步库","goal_summary":"绑定后自动加载训练与饮食计划","current_slot_index":0},"days":[{"slot_index":0,"slot_code":"D1","type":"rest","diet_day_type":"upper","name":"等待同步课表","est_minutes":0,"instructions":"请在同步页完成绑定。"}],"diet_presets":{"upper":{"label":"待同步","target_kcal":0,"target_protein_g":0,"default_items":[]}},"pantry":[]};
+const DEFAULT_PLAN = {"version": 0, "round": {"round_id": 0, "name": "请先用手机扫码绑定同步库", "goal_summary": "扫码后自动拉取你的专属 7 天滚动计划与备餐库", "current_slot_index": 0}, "days": [{"slot_index": 0, "slot_code": "D1", "type": "rest", "diet_day_type": "upper", "name": "扫码后自动加载课表", "est_minutes": 0, "instructions": "使用 iPhone 相机扫描电脑上的绑定二维码即可一键同步你的专属计划。"}], "diet_presets": {"upper": {"label": "待同步", "target_kcal": 2200, "target_protein_g": 160, "default_items": []}}, "pantry": []};
 const DEFAULT_SNAPSHOT = {};
 
 const LS = {
@@ -1114,10 +1114,14 @@ function renderDashCoherence(coherence) {
 function renderWeeklyDigest(digest) {
   if (!digest?.recent || !digest?.prior) return '';
   const { recent, prior, next_progression } = digest;
-  const rows = [
+  const metrics = [
     ['活跃训练日', 'days', 0, ' 天'], ['训练时长', 'min', 0, ' min'], ['跑步距离', 'km', 1, ' km'],
     ['中位体重', 'kg', 2, ' kg'], ['平均睡眠', 'sleep_h', 1, ' h'],
-  ].map(([label, key, digits, unit]) =>
+  ];
+  if (Number.isFinite(recent.kcal_deficit_avg) || Number.isFinite(prior.kcal_deficit_avg)) {
+    metrics.push(['日均热量缺口', 'kcal_deficit_avg', 0, ' kcal']);
+  }
+  const rows = metrics.map(([label, key, digits, unit]) =>
     `<tr><th scope="row">${label}</th><td>${dashValue(recent[key], digits, unit)}</td><td>${dashValue(prior[key], digits, unit)}</td></tr>`);
   const counts = value => ['green', 'yellow', 'red'].map(k => dashValue(value?.readiness?.[k])).join(' / ');
   rows.push(`<tr><th scope="row">就绪（绿/黄/红）</th><td>${counts(recent)}</td><td>${counts(prior)}</td></tr>`);
@@ -1535,14 +1539,23 @@ function renderDashHistory() {
 }
 
 function renderDashFeed() {
-  const rows = (snapshot.recent_activities || []).map(({ d, ico, lbl, dur, km, hr, kcal }) => `<li class="dash-activity">
+  const rows = (snapshot.recent_activities || []).map(({ d, ico, lbl, dur, km, hr, kcal, sets, slot }) => {
+    const dayCode = slot?.match(/^D\d+(?=\s|$)/)?.[0];
+    const name = dayCode ? lbl.split(' · ', 1)[0] : lbl;
+    const title = dayCode && !name.startsWith(dayCode + ' ') ? `${dayCode} ${name}` : name;
+    const detail = [dashValue(dur, 0, ' min')];
+    if (Number.isFinite(sets)) detail.push(`${sets}组`);
+    if (Number.isFinite(km)) detail.push(dashValue(km, 2, ' km'));
+    const watchStats = [Number.isFinite(hr) ? dashValue(hr, 0, ' bpm') : '', Number.isFinite(kcal) ? dashValue(kcal, 0, ' kcal') : ''].filter(Boolean);
+    return `<li class="dash-activity">
     <span class="dash-sport" aria-hidden="true">${dashEscape(ico || '•')}</span>
-    <div><strong>${dashEscape(lbl)}</strong><time class="dash-caption">${dashEscape(d)}</time></div>
+    <div><strong title="${dashEscape(lbl)}">${dashEscape(title)}</strong><time class="dash-caption">${dashEscape(d)}</time></div>
     <div class="dash-activity-stats">
-      <strong>${dashValue(dur, 0, ' min')}${Number.isFinite(km) ? ` · ${dashValue(km, 2, ' km')}` : ''}</strong>
-      <div class="dash-caption">${dashValue(hr, 0, ' bpm')} · ${dashValue(kcal, 0, ' kcal')}</div>
+      <strong>${detail.join(' · ')}</strong>
+      ${watchStats.length ? `<div class="dash-caption">${watchStats.join(' · ')}</div>` : ''}
     </div>
-  </li>`).join('');
+  </li>`;
+  }).join('');
   return `<section class="card dash-card dash-wide" aria-labelledby="dash-activities">
     <h2 class="dash-heading" id="dash-activities">近期全项目动态</h2>
     ${rows ? `<ul class="dash-feed" aria-labelledby="dash-activities" tabindex="0">${rows}</ul>` : dashMissing}
