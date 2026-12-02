@@ -1,0 +1,17 @@
+{
+  "name": "Hybrid 训练总控",
+  "short_name": "Hybrid训练",
+  "description": "12周综合运动表现 · 训练打卡、备餐勾选与恢复追踪",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0d12",
+  "theme_color": "#0b0d12",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23111827'/%3E%3Cpath d='M44 76v40M62 60v72M130 60v72M148 76v40M62 96h68' stroke='%2322c55e' stroke-width='14' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

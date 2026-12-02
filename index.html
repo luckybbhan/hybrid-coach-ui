@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Hybrid训练" />
+<meta name="theme-color" content="#0b0d12" />
+<link rel="manifest" href="./manifest.json" />
+<title>Hybrid 训练总控</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --card: #141821;
+    --card-2: #1b2130;
+    --border: #262e42;
+    --text: #f3f4f6;
+    --muted: #94a3b8;
+    --primary: #3b82f6;
+    --green: #22c55e;
+    --green-bg: rgba(34, 197, 94, 0.15);
+    --amber: #f59e0b;
+    --danger: #ef4444;
+    --radius: 14px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-top: calc(env(safe-area-inset-top, 12px) + 8px);
+    padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 132px);
+    line-height: 1.45;
+  }
+  .container { max-width: 520px; margin: 0 auto; padding: 0 14px; display: flex; flex-direction: column; gap: 12px; }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center; padding: 4px 2px;
+  }
+  .brand { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+  .sync-pill {
+    font-size: 11.5px; padding: 5px 10px; border-radius: 999px;
+    background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
+  .dot.ok { background: var(--green); }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px;
+  }
+  .sub { font-size: 12px; color: var(--muted); }
+  .round-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .slot-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px;
+  }
+  .slot-btn {
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 4px; text-align: center; color: var(--text); cursor: pointer;
+  }
+  .slot-btn.active { border-color: var(--primary); background: rgba(59, 130, 246, 0.16); }
+  .slot-btn.done { border-color: rgba(34, 197, 94, 0.55); }
+  .slot-code { font-family: var(--mono); font-size: 11px; color: var(--muted); display: block; }
+  .slot-btn.active .slot-code { color: var(--primary); font-weight: 700; }
+  .slot-btn.done .slot-code { color: var(--green); font-weight: 700; }
+  .slot-short { font-size: 11.5px; font-weight: 600; margin-top: 2px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .cue-box {
+    background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3);
+    border-radius: 11px; padding: 10px 12px; font-size: 12.5px; color: #dbeafe;
+  }
+  .ex-card { display: flex; flex-direction: column; gap: 10px; }
+  .ex-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .ex-name { font-size: 15.5px; font-weight: 700; }
+  .ex-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .ex-meta strong { color: #cbd5e1; font-family: var(--mono); }
+  .rest-tag {
+    font-family: var(--mono); font-size: 11px; color: var(--primary);
+    background: rgba(59,130,246,0.14); padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+  }
+  .set-row {
+    display: grid; grid-template-columns: 28px 1fr 1fr 44px; gap: 7px; align-items: center;
+    background: var(--card-2); padding: 7px 8px; border-radius: 10px; border: 1px solid transparent;
+  }
+  .set-row.done { background: var(--green-bg); border-color: rgba(34, 197, 94, 0.45); }
+  .set-idx { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: center; }
+  .stepper {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 3px;
+  }
+  .step-btn {
+    width: 28px; height: 28px; border: none; border-radius: 6px;
+    background: var(--card-2); color: var(--text); font-size: 16px; font-weight: 600; cursor: pointer;
+  }
+  .step-val {
+    font-family: var(--mono); font-size: 13.5px; font-weight: 700; text-align: center; min-width: 46px;
+    background: transparent; border: none; color: var(--text); width: 56px;
+  }
+  .unit-lbl { font-size: 10px; color: var(--muted); display: block; text-align: center; margin-top: -2px; }
+  .chk-btn {
+    width: 42px; height: 36px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--muted); font-size: 17px; font-weight: 700; cursor: pointer;
+  }
+  .set-row.done .chk-btn { background: var(--green); border-color: var(--green); color: #052e16; }
+
+  .small-btn {
+    background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
+    padding: 7px 11px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .primary-btn {
+    width: 100%; padding: 14px; border-radius: 12px; border: none;
+    background: var(--green); color: #052e16; font-size: 15.5px; font-weight: 800; cursor: pointer;
+  }
+  .blue-btn {
+    width: 100%; padding: 13px; border-radius: 12px; border: none;
+    background: var(--primary); color: #fff; font-size: 14.5px; font-weight: 700; cursor: pointer;
+  }
+  .input-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+  .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+  .field input, .field textarea {
+    width: 100%; background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+    padding: 10px; border-radius: 9px; font-size: 14px; font-family: var(--mono);
+  }
+
+  .macro-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .macro-box { background: var(--card-2); border-radius: 10px; padding: 9px 6px; text-align: center; }
+  .macro-num { font-family: var(--mono); font-size: 15px; font-weight: 700; }
+  .macro-lbl { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .preset-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-top: 8px; }
+  .preset-chip {
+    padding: 6px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap;
+    background: var(--card-2); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+  }
+  .preset-chip.active { background: rgba(59,130,246,0.18); border-color: var(--primary); color: #fff; font-weight: 600; }
+
+  .food-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px; border-radius: 10px; background: var(--card-2); margin-top: 7px; cursor: pointer;
+    border: 1px solid transparent;
+  }
+  .food-item.checked { border-color: rgba(34,197,94,0.5); background: var(--green-bg); }
+  .food-title { font-size: 13.5px; font-weight: 600; }
+  .food-macro { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  /* Sticky Rest Timer */
+  .timer-bar {
+    position: fixed; left: 12px; right: 12px;
+    bottom: calc(env(safe-area-inset-bottom, 10px) + 68px);
+    max-width: 496px; margin: 0 auto;
+    background: #1e293b; border: 1px solid var(--primary); border-radius: 14px;
+    padding: 10px 14px; display: none; justify-content: space-between; align-items: center;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.55); z-index: 50;
+  }
+  .timer-bar.show { display: flex; }
+  .timer-clock { font-family: var(--mono); font-size: 22px; font-weight: 800; color: #60a5fa; }
+
+  /* Bottom Tab Bar */
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: rgba(15, 18, 26, 0.94); backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    padding: 8px 12px calc(env(safe-area-inset-bottom, 10px) + 6px);
+    display: grid; grid-template-columns: repeat(4, 1fr); max-width: 560px; margin: 0 auto; z-index: 40;
+  }
+  .tab-item {
+    background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+  }
+  .tab-item.active { color: var(--primary); }
+  .tab-ico { font-size: 19px; line-height: 1; }
+  .toast {
+    position: fixed; top: calc(env(safe-area-inset-top, 14px) + 10px); left: 50%; transform: translateX(-50%);
+    background: #16a34a; color: #fff; font-size: 13px; font-weight: 600;
+    padding: 9px 16px; border-radius: 999px; display: none; z-index: 99; box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+  }
+</style>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+
+<div class="container">
+  <div class="topbar">
+    <div class="brand">⚡ Hybrid 训练总控</div>
+    <button class="sync-pill" onclick="syncNow(true)">
+      <span id="syncDot" class="dot"></span>
+      <span id="syncText">离线就绪</span>
+    </button>
+  </div>
+
+  <!-- TAB 1: TRAIN -->
+  <div id="tab-train" class="tab-view">
+    <div class="card">
+      <div id="roundName" class="round-title">加载计划中...</div>
+      <div id="roundGoal" class="sub"></div>
+      <div id="slotStrip" class="slot-strip"></div>
+    </div>
+    <div id="workoutArea" style="display:flex;flex-direction:column;gap:12px;margin-top:12px;"></div>
+  </div>
+
+  <!-- TAB 2: DIET -->
+  <div id="tab-diet" class="tab-view" style="display:none;">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="round-title">🥗 今日备餐饮食</div>
+        <input type="date" id="dietDate" style="background:var(--card-2);border:1px solid var(--border);color:var(--text);padding:4px 8px;border-radius:8px;font-size:12px;" onchange="renderDiet()" />
+      </div>
+      <div id="presetRow" class="preset-row"></div>
+      <div class="macro-grid">
+        <div class="macro-box"><div id="mKcal" class="macro-num">0</div><div id="mKcalTarget" class="macro-lbl">/ 2290 kcal</div></div>
+        <div class="macro-box"><div id="mProt" class="macro-num" style="color:var(--green)">0g</div><div class="macro-lbl">蛋白质</div></div>
+        <div class="macro-box"><div id="mCarb" class="macro-num" style="color:#60a5fa">0g</div><div class="macro-lbl">碳水</div></div>
+        <div class="macro-box"><div id="mFat" class="macro-num" style="color:var(--amber)">0g</div><div class="macro-lbl">脂肪</div></div>
+      </div>
+      <div id="tdeeHint" class="sub" style="margin-top:8px;"></div>
+    </div>
+    <div id="foodList" class="card" style="margin-top:12px;"></div>
+    <div class="card" style="margin-top:12px;">
+      <div class="sub" style="margin-bottom:6px;">临时加餐 / 外食微调（可选）</div>
+      <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;">
+        <input id="extraName" placeholder="名称 如拿铁" style="background:var(--card-2);border:1px solid var(--border);color:#fff;padding:8px;border-radius:8px;font-size:12.5px;" />
+        <input id="extraKcal" type="number" placeholder="热量 kcal" oninput="updateDietTotals()" style="background:var(--card-2);border:1px solid var(--border);color:#fff;padding:8px;border-radius:8px;font-size:12.5px;" />
+        <input id="extraProt" type="number" placeholder="蛋白 g" oninput="updateDietTotals()" style="background:var(--card-2);border:1px solid var(--border);color:#fff;padding:8px;border-radius:8px;font-size:12.5px;" />
+      </div>
+      <button class="primary-btn" style="margin-top:12px;" onclick="saveDietLog()">✓ 保存今日饮食并同步</button>
+    </div>
+  </div>
+
+  <!-- TAB 3: BODY & WATCH -->
+  <div id="tab-body" class="tab-view" style="display:none;">
+    <div class="card">
+      <div class="round-title">⌚ Apple Watch 睡眠与心率</div>
+      <div class="sub" style="margin-bottom:10px;">点下方按钮自动调用 iOS 原生快捷指令，读取昨晚睡眠、静息心率、HRV、全天热量与户外跑步并同步回电脑数据库。</div>
+      <button class="blue-btn" onclick="triggerWatchShortcut()">⚡ 一键同步 Apple Watch 健康数据</button>
+      <div id="vitalsCard" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card" style="margin-top:12px;">
+      <div class="round-title">📏 晨起体重 & 肚脐放松腰围</div>
+      <div class="sub">测量标准：晨起排空后，肚脐水平自然呼气放松（基线 90.0 cm）</div>
+      <div class="input-grid">
+        <div class="field">
+          <label>体重 (kg)</label>
+          <input type="number" step="0.1" id="bwInput" placeholder="76.5" />
+        </div>
+        <div class="field">
+          <label>肚脐腰围 (cm)</label>
+          <input type="number" step="0.1" id="waistInput" placeholder="90.0" />
+        </div>
+      </div>
+      <button class="primary-btn" style="margin-top:12px;" onclick="saveBodyLog()">✓ 记录体重腰围并同步</button>
+    </div>
+  </div>
+
+  <!-- TAB 4: SYNC & LOGS -->
+  <div id="tab-sync" class="tab-view" style="display:none;">
+    <div class="card">
+      <div class="round-title">🔄 云端与电脑 T3 同步状态</div>
+      <div id="pairStatus" class="sub" style="margin:6px 0 10px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="blue-btn" onclick="syncNow(true)">立即双向同步</button>
+      </div>
+      <details style="margin-top:12px;">
+        <summary class="sub" style="cursor:pointer;">手动绑定 / 查看同步凭证</summary>
+        <div class="input-grid" style="grid-template-columns:1fr;margin-top:8px;">
+          <div class="field"><label>Gist ID</label><input id="cfgGist" placeholder="自动扫码填充" /></div>
+          <div class="field"><label>GitHub Token</label><input id="cfgToken" type="password" placeholder="gho_..." /></div>
+          <button class="small-btn" onclick="saveManualConfig()">保存绑定配置</button>
+        </div>
+      </details>
+    </div>
+
+    <div class="card" style="margin-top:12px;">
+      <div class="round-title">📋 本机最近打卡记录</div>
+      <div id="recentLogs" class="sub" style="margin-top:8px;display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Sticky Rest Timer -->
+<div id="timerBar" class="timer-bar">
+  <div>
+    <div class="sub" id="timerLabel" style="font-size:11px;">组间休息倒计时</div>
+    <div class="timer-clock" id="timerClock">02:30</div>
+  </div>
+  <div style="display:flex;gap:6px;">
+    <button class="small-btn" onclick="adjustTimer(30)">+30s</button>
+    <button class="small-btn" onclick="stopTimer()">跳过</button>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="tabbar">
+  <button class="tab-item active" onclick="switchTab('train', this)"><span class="tab-ico">🏋️</span><span>训练</span></button>
+  <button class="tab-item" onclick="switchTab('diet', this)"><span class="tab-ico">🥗</span><span>饮食</span></button>
+  <button class="tab-item" onclick="switchTab('body', this)"><span class="tab-ico">⌚</span><span>手表/围度</span></button>
+  <button class="tab-item" onclick="switchTab('sync', this)"><span class="tab-ico">📊</span><span>同步记录</span></button>
+</nav>
+
+<script>
+const DEFAULT_PLAN = {"version": 0, "round": {"round_id": 0, "name": "请先用手机扫码绑定同步库", "goal_summary": "扫码后自动拉取你的专属 8 天滚动计划与备餐库", "current_slot_index": 0}, "days": [{"slot_index": 0, "slot_code": "D1", "type": "rest", "diet_day_type": "upper", "name": "扫码后自动加载课表", "est_minutes": 0, "instructions": "使用 iPhone 相机扫描电脑上的绑定二维码即可一键同步你的专属计划。"}], "diet_presets": {"upper": {"label": "待同步", "target_kcal": 2200, "target_protein_g": 160, "default_items": []}}, "pantry": []};
+
+const LS = {
+  PLAN: 'hc_plan_v1',
+  STATE: 'hc_round_state_v1',
+  DRAFT: 'hc_session_draft_v1',
+  EVENTS: 'hc_events_v1',
+  CFG: 'hc_sync_cfg_v1',
+  SNAPSHOT: 'hc_snapshot_v1'
+};
+
+let plan = JSON.parse(localStorage.getItem(LS.PLAN) || 'null') || DEFAULT_PLAN;
+let roundState = JSON.parse(localStorage.getItem(LS.STATE) || 'null') || {
+  round_id: plan.round.round_id,
+  active_slot: plan.round.current_slot_index || 0,
+  completed_slots: []
+};
+let draft = JSON.parse(localStorage.getItem(LS.DRAFT) || '{}');
+let events = JSON.parse(localStorage.getItem(LS.EVENTS) || '[]');
+let snapshot = JSON.parse(localStorage.getItem(LS.SNAPSHOT) || '{}');
+let activeDietPreset = null;
+let checkedFoods = new Set();
+
+function todayISO() {
+  const d = new Date();
+  const off = d.getTimezoneOffset() * 60000;
+  return new Date(d - off).toISOString().slice(0, 10);
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window.__toastT);
+  window.__toastT = setTimeout(() => { el.style.display = 'none'; }, 2400);
+}
+
+// Parse QR hash pairing: #gist=xxx&token=yyy
+function checkHashPairing() {
+  if (location.hash && location.hash.includes('gist=')) {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const gist = params.get('gist');
+    const token = params.get('token');
+    if (gist && token) {
+      localStorage.setItem(LS.CFG, JSON.stringify({ gist, token }));
+      history.replaceState(null, '', location.pathname + location.search);
+      toast('✅ 已成功绑定电脑 T3 同步库！');
+    }
+  }
+}
+
+function getCfg() {
+  try { return JSON.parse(localStorage.getItem(LS.CFG) || 'null'); } catch { return null; }
+}
+
+function saveManualConfig() {
+  const gist = document.getElementById('cfgGist').value.trim();
+  const token = document.getElementById('cfgToken').value.trim();
+  if (!gist || !token) return toast('请填写完整 Gist ID 与 Token');
+  localStorage.setItem(LS.CFG, JSON.stringify({ gist, token }));
+  toast('已保存绑定配置');
+  syncNow(true);
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-view').forEach(v => v.style.display = 'none');
+  document.getElementById('tab-' + name).style.display = 'block';
+  document.querySelectorAll('.tab-item').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (name === 'diet') renderDiet();
+  if (name === 'body') renderBodyTab();
+  if (name === 'sync') renderSyncTab();
+}
+
+function ensureSlotDraft(slotIdx) {
+  const day = plan.days[slotIdx];
+  const key = `r${plan.round.round_id}_s${slotIdx}`;
+  if (!draft[key] && day.type === 'strength') {
+    draft[key] = {
+      post_cardio: 0,
+      notes: '',
+      exercises: day.exercises.map(ex => ({
+        key: ex.key,
+        sets: ex.sets.map(s => ({ w: s.w, r: s.r, done: false }))
+      }))
+    };
+    localStorage.setItem(LS.DRAFT, JSON.stringify(draft));
+  }
+  return key;
+}
+
+function renderTrain() {
+  if (roundState.round_id !== plan.round.round_id) {
+    roundState = { round_id: plan.round.round_id, active_slot: plan.round.current_slot_index || 0, completed_slots: [] };
+    localStorage.setItem(LS.STATE, JSON.stringify(roundState));
+  }
+  document.getElementById('roundName').textContent = plan.round.name;
+  document.getElementById('roundGoal').textContent = plan.round.goal_summary;
+
+  const strip = document.getElementById('slotStrip');
+  strip.innerHTML = '';
+  plan.days.forEach((d, idx) => {
+    const done = roundState.completed_slots.includes(idx);
+    const active = roundState.active_slot === idx;
+    const btn = document.createElement('button');
+    btn.className = 'slot-btn' + (active ? ' active' : '') + (done ? ' done' : '');
+    const shortName = d.name.split('·')[0].trim();
+    btn.innerHTML = `<span class="slot-code">${done ? '✓ ' : (active ? '▶ ' : '')}${d.slot_code}</span><span class="slot-short">${shortName}</span>`;
+    btn.onclick = () => {
+      roundState.active_slot = idx;
+      localStorage.setItem(LS.STATE, JSON.stringify(roundState));
+      renderTrain();
+    };
+    strip.appendChild(btn);
+  });
+
+  const day = plan.days[roundState.active_slot];
+  const area = document.getElementById('workoutArea');
+  area.innerHTML = '';
+
+  if (day.type === 'strength') {
+    const dKey = ensureSlotDraft(roundState.active_slot);
+    const sDraft = draft[dKey];
+
+    const headerCard = document.createElement('div');
+    headerCard.className = 'cue-box';
+    headerCard.innerHTML = `<strong>${day.slot_code} · ${day.name}</strong>（约 ${day.est_minutes} min）<br/>🔥 热身：${day.warmup}<br/>💡 提示：${day.post_cardio}`;
+    area.appendChild(headerCard);
+
+    day.exercises.forEach((ex, exIdx) => {
+      const exDraft = sDraft.exercises[exIdx];
+      const card = document.createElement('div');
+      card.className = 'card ex-card';
+      let setsHtml = '';
+      exDraft.sets.forEach((st, stIdx) => {
+        const step = ex.step || 1;
+        setsHtml += `
+          <div class="set-row ${st.done ? 'done' : ''}">
+            <div class="set-idx">#${stIdx + 1}</div>
+            <div>
+              <div class="stepper">
+                <button class="step-btn" onclick="modSet(${exIdx},${stIdx},'w',-${step})">−</button>
+                <input class="step-val" type="number" step="0.5" value="${st.w}" onchange="setVal(${exIdx},${stIdx},'w',this.value)" />
+                <button class="step-btn" onclick="modSet(${exIdx},${stIdx},'w',${step})">+</button>
+              </div>
+              <span class="unit-lbl">${ex.unit}</span>
+            </div>
+            <div>
+              <div class="stepper">
+                <button class="step-btn" onclick="modSet(${exIdx},${stIdx},'r',-1)">−</button>
+                <input class="step-val" type="number" value="${st.r}" onchange="setVal(${exIdx},${stIdx},'r',this.value)" />
+                <button class="step-btn" onclick="modSet(${exIdx},${stIdx},'r',1)">+</button>
+              </div>
+              <span class="unit-lbl">次数</span>
+            </div>
+            <button class="chk-btn" onclick="toggleSet(${exIdx},${stIdx},${ex.rest_sec},'${ex.name}')">✓</button>
+          </div>`;
+      });
+
+      card.innerHTML = `
+        <div class="ex-head">
+          <div>
+            <div class="ex-name">${exIdx + 1}. ${ex.name}</div>
+            <div class="ex-meta">上次最佳: <strong>${ex.last_best}</strong> · 目标: <strong>${ex.target_note}</strong></div>
+          </div>
+          <span class="rest-tag">休 ${ex.rest_sec}s</span>
+        </div>
+        ${setsHtml}
+        <div style="display:flex;justify-content:flex-end;">
+          <button class="small-btn" onclick="addExtraSet(${exIdx})">+ 加一组</button>
+        </div>
+      `;
+      area.appendChild(card);
+    });
+
+    const finishCard = document.createElement('div');
+    finishCard.className = 'card';
+    finishCard.innerHTML = `
+      <div class="input-grid">
+        <div class="field">
+          <label>练后额外有氧 (分钟)</label>
+          <input type="number" id="postCardioMin" value="${sDraft.post_cardio || 0}" onchange="saveExtraField()" />
+        </div>
+        <div class="field">
+          <label>整体体感 RPE (1-10)</label>
+          <input type="number" step="0.5" id="sessionRpe" placeholder="7.5" />
+        </div>
+      </div>
+      <div class="field" style="margin-top:8px;">
+        <label>训练备注（如占机替换、疲劳感）</label>
+        <input type="text" id="sessionNote" value="${sDraft.notes || ''}" placeholder="动作顺畅 / 留3次余力" onchange="saveExtraField()" />
+      </div>
+      <button class="primary-btn" style="margin-top:12px;" onclick="finishStrengthSession()">✅ 完成今日训练并同步</button>
+    `;
+    area.appendChild(finishCard);
+  } else if (day.type === 'cardio') {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="round-title">🏃 ${day.slot_code} · ${day.name}</div>
+      <div class="sub" style="margin:6px 0;">上次参考：${day.last_best} · 目标心率：<strong>${day.target_hr_range}</strong></div>
+      <div class="cue-box" style="margin:10px 0;">${day.instructions}</div>
+      <div class="input-grid">
+        <div class="field"><label>时长 (分钟)</label><input type="number" id="runDur" value="${day.target_duration_min}" /></div>
+        <div class="field"><label>距离 (km, 可选)</label><input type="number" step="0.01" id="runKm" placeholder="4.50" /></div>
+        <div class="field"><label>平均心率 (bpm)</label><input type="number" id="runHr" placeholder="146" /></div>
+        <div class="field"><label>最高心率 (bpm, 可选)</label><input type="number" id="runMaxHr" placeholder="158" /></div>
+      </div>
+      <div class="field" style="margin-top:8px;"><label>跑步感受备注</label><input type="text" id="runNote" placeholder="呼吸轻松可控" /></div>
+      <button class="primary-btn" style="margin-top:12px;" onclick="finishCardioSession()">✅ 记录跑步并推进下一日</button>
+    `;
+    area.appendChild(card);
+  } else {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="round-title">😴 ${day.slot_code} · ${day.name}</div>
+      <div class="cue-box" style="margin:10px 0;">${day.instructions}</div>
+      <button class="primary-btn" onclick="finishRestDay()">✅ 确认休息恢复，推进至下一课</button>
+    `;
+    area.appendChild(card);
+  }
+}
+
+function modSet(exIdx, stIdx, field, delta) {
+  const dKey = ensureSlotDraft(roundState.active_slot);
+  const st = draft[dKey].exercises[exIdx].sets[stIdx];
+  st[field] = Math.max(0, Math.round((Number(st[field]) + delta) * 10) / 10);
+  localStorage.setItem(LS.DRAFT, JSON.stringify(draft));
+  renderTrain();
+}
+
+function setVal(exIdx, stIdx, field, val) {
+  const dKey = ensureSlotDraft(roundState.active_slot);
+  draft[dKey].exercises[exIdx].sets[stIdx][field] = Math.max(0, Number(val) || 0);
+  localStorage.setItem(LS.DRAFT, JSON.stringify(draft));
+}
+
+function addExtraSet(exIdx) {
+  const dKey = ensureSlotDraft(roundState.active_slot);
+  const sets = draft[dKey].exercises[exIdx].sets;
+  const last = sets[sets.length - 1] || { w: 20, r: 10 };
+  sets.push({ w: last.w, r: last.r, done: false });
+  localStorage.setItem(LS.DRAFT, JSON.stringify(draft));
+  renderTrain();
+}
+
+function saveExtraField() {
+  const dKey = ensureSlotDraft(roundState.active_slot);
+  const pc = document.getElementById('postCardioMin');
+  const nt = document.getElementById('sessionNote');
+  if (pc) draft[dKey].post_cardio = Number(pc.value) || 0;
+  if (nt) draft[dKey].notes = nt.value;
+  localStorage.setItem(LS.DRAFT, JSON.stringify(draft));
+}
+
+// Rest Countdown Timer with Web Audio Chime
+let timerEnd = 0;
+let timerInt = null;
+function toggleSet(exIdx, stIdx, restSec, exName) {
+  const dKey = ensureSlotDraft(roundState.active_slot);
+  const st = draft[dKey].exercises[exIdx].sets[stIdx];
+  st.done = !st.done;
+  localStorage.setItem(LS.DRAFT, JSON.stringify(draft));
+  renderTrain();
+  if (st.done && restSec > 0) {
+    startTimer(restSec, `${exName} · 第${stIdx + 1}组完成`);
+  }
+}
+
+function startTimer(sec, label) {
+  timerEnd = Date.now() + sec * 1000;
+  document.getElementById('timerLabel').textContent = label + ' · 组间休息';
+  document.getElementById('timerBar').classList.add('show');
+  clearInterval(timerInt);
+  tickTimer();
+  timerInt = setInterval(tickTimer, 250);
+}
+
+function tickTimer() {
+  const rem = Math.max(0, Math.ceil((timerEnd - Date.now()) / 1000));
+  const m = String(Math.floor(rem / 60)).padStart(2, '0');
+  const s = String(rem % 60).padStart(2, '0');
+  document.getElementById('timerClock').textContent = `${m}:${s}`;
+  if (rem <= 0) {
+    clearInterval(timerInt);
+    playBeep();
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    toast('🔔 休息结束，准备下一组！');
+    setTimeout(stopTimer, 2500);
+  }
+}
+
+function adjustTimer(sec) { timerEnd += sec * 1000; tickTimer(); }
+function stopTimer() { clearInterval(timerInt); document.getElementById('timerBar').classList.remove('show'); }
+
+function playBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.22].forEach(delay => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.frequency.value = 880;
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.18);
+      o.stop(ctx.currentTime + delay + 0.18);
+    });
+  } catch {}
+}
+
+function advanceSlot() {
+  if (!roundState.completed_slots.includes(roundState.active_slot)) {
+    roundState.completed_slots.push(roundState.active_slot);
+  }
+  if (roundState.active_slot < plan.days.length - 1) {
+    roundState.active_slot += 1;
+  }
+  localStorage.setItem(LS.STATE, JSON.stringify(roundState));
+}
+
+function pushEvent(type, payload) {
+  const ev = {
+    event_id: `${type}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    type,
+    created_at: new Date().toISOString(),
+    payload
+  };
+  events.unshift(ev);
+  localStorage.setItem(LS.EVENTS, JSON.stringify(events));
+  syncNow(false);
+}
+
+function finishStrengthSession() {
+  const slotIdx = roundState.active_slot;
+  const day = plan.days[slotIdx];
+  const dKey = ensureSlotDraft(slotIdx);
+  const sDraft = draft[dKey];
+  const completedSets = [];
+  day.exercises.forEach((ex, i) => {
+    sDraft.exercises[i].sets.forEach((st, j) => {
+      if (st.done) {
+        completedSets.push({
+          exercise_key: ex.key,
+          exercise_name: ex.name,
+          set_num: j + 1,
+          weight: Number(st.w),
+          unit: ex.unit,
+          reps: Number(st.r)
+        });
+      }
+    });
+  });
+  if (completedSets.length === 0) return toast('请先勾选至少 1 个已完成组 (✓)');
+  const rpe = Number(document.getElementById('sessionRpe')?.value) || null;
+  const postCardio = Number(document.getElementById('postCardioMin')?.value) || 0;
+  const notes = document.getElementById('sessionNote')?.value || '';
+
+  pushEvent('workout', {
+    id: `w-${todayISO()}-${day.slot_code.toLowerCase()}-${Date.now().toString().slice(-4)}`,
+    date: todayISO(),
+    round_id: plan.round.round_id,
+    slot_code: `${day.slot_code} ${day.name.split('·')[0].trim()}`,
+    title: day.name,
+    post_cardio_min: postCardio,
+    rpe,
+    notes,
+    sets: completedSets
+  });
+  stopTimer();
+  advanceSlot();
+  delete draft[dKey];
+  localStorage.setItem(LS.DRAFT, JSON.stringify(draft));
+  toast(`🎉 已保存 ${completedSets.length} 组训练记录！`);
+  renderTrain();
+}
+
+function finishCardioSession() {
+  const day = plan.days[roundState.active_slot];
+  const dur = Number(document.getElementById('runDur').value) || 0;
+  if (dur <= 0) return toast('请输入跑步时长');
+  const km = Number(document.getElementById('runKm').value) || null;
+  const hr = Number(document.getElementById('runHr').value) || null;
+  const maxHr = Number(document.getElementById('runMaxHr').value) || null;
+  const notes = document.getElementById('runNote').value || '';
+  let pace = null;
+  if (km && km > 0) {
+    const secPerKm = Math.round((dur * 60) / km);
+    pace = `${Math.floor(secPerKm / 60)}'${String(secPerKm % 60).padStart(2, '0')}"`;
+  }
+  pushEvent('cardio', {
+    id: `c-${todayISO()}-${Date.now().toString().slice(-4)}`,
+    date: todayISO(),
+    round_id: plan.round.round_id,
+    slot_code: `${day.slot_code} ${day.name.split('·')[0].trim()}`,
+    sport: day.sport || 'run',
+    duration_min: dur,
+    distance_km: km,
+    avg_pace_str: pace,
+    avg_hr: hr,
+    max_hr: maxHr,
+    notes
+  });
+  advanceSlot();
+  toast('🏃 跑步记录已保存并同步！');
+  renderTrain();
+}
+
+function finishRestDay() {
+  advanceSlot();
+  toast('已标记恢复日完成，推进至下一课');
+  renderTrain();
+}
+
+// DIET MODULE
+function initDietDate() {
+  document.getElementById('dietDate').value = todayISO();
+}
+
+function renderDiet() {
+  const day = plan.days[roundState.active_slot] || plan.days[0];
+  if (!activeDietPreset) activeDietPreset = day.diet_day_type || 'upper';
+  const presetRow = document.getElementById('presetRow');
+  presetRow.innerHTML = '';
+  Object.entries(plan.diet_presets).forEach(([key, pr]) => {
+    const chip = document.createElement('button');
+    chip.className = 'preset-chip' + (activeDietPreset === key ? ' active' : '');
+    chip.textContent = pr.label;
+    chip.onclick = () => {
+      activeDietPreset = key;
+      checkedFoods = new Set(pr.default_items);
+      renderDiet();
+    };
+    presetRow.appendChild(chip);
+  });
+  if (checkedFoods.size === 0) {
+    checkedFoods = new Set(plan.diet_presets[activeDietPreset].default_items);
+  }
+  const listEl = document.getElementById('foodList');
+  listEl.innerHTML = '<div class="sub">点按切换今日实际吃下的备餐食材（默认已按当日课表预勾）：</div>';
+  plan.pantry.forEach(item => {
+    const isChk = checkedFoods.has(item.id);
+    const row = document.createElement('div');
+    row.className = 'food-item' + (isChk ? ' checked' : '');
+    row.innerHTML = `
+      <div>
+        <div class="food-title">${isChk ? '✓ ' : ''}[${item.meal}] ${item.name}</div>
+        <div class="food-macro">P ${item.p}g · C ${item.c}g · F ${item.f}g</div>
+      </div>
+      <div class="food-macro" style="font-weight:700;color:#fff;">${item.kcal} kcal</div>
+    `;
+    row.onclick = () => {
+      if (checkedFoods.has(item.id)) checkedFoods.delete(item.id);
+      else checkedFoods.add(item.id);
+      renderDiet();
+    };
+    listEl.appendChild(row);
+  });
+  updateDietTotals();
+}
+
+function updateDietTotals() {
+  let kcal = 0, p = 0, c = 0, f = 0;
+  plan.pantry.forEach(item => {
+    if (checkedFoods.has(item.id)) {
+      kcal += item.kcal; p += item.p; c += item.c; f += item.f;
+    }
+  });
+  kcal += Number(document.getElementById('extraKcal')?.value) || 0;
+  p += Number(document.getElementById('extraProt')?.value) || 0;
+  const target = plan.diet_presets[activeDietPreset].target_kcal;
+  document.getElementById('mKcal').textContent = Math.round(kcal);
+  document.getElementById('mKcalTarget').textContent = `/ ${target} kcal`;
+  document.getElementById('mProt').textContent = `${Math.round(p)}g`;
+  document.getElementById('mCarb').textContent = `${Math.round(c)}g`;
+  document.getElementById('mFat').textContent = `${Math.round(f)}g`;
+
+  const hint = document.getElementById('tdeeHint');
+  if (snapshot.latest_vitals && snapshot.latest_vitals.total_tdee_kcal) {
+    const diff = Math.round(snapshot.latest_vitals.total_tdee_kcal - kcal);
+    hint.textContent = `⌚ 结合手表实测总消耗 (${Math.round(snapshot.latest_vitals.total_tdee_kcal)} kcal)，预计今日热量缺口：${diff} kcal`;
+  } else {
+    hint.textContent = `对比计划目标差值：${Math.round(kcal - target)} kcal`;
+  }
+  return { kcal: Math.round(kcal), p: Math.round(p * 10) / 10, c: Math.round(c * 10) / 10, f: Math.round(f * 10) / 10, target };
+}
+
+function saveDietLog() {
+  const totals = updateDietTotals();
+  const dt = document.getElementById('dietDate').value || todayISO();
+  const items = plan.pantry.filter(i => checkedFoods.has(i.id)).map(i => i.name);
+  const exName = document.getElementById('extraName').value.trim();
+  if (exName) items.push(exName);
+  pushEvent('nutrition', {
+    date: dt,
+    day_type: activeDietPreset,
+    target_kcal: totals.target,
+    actual_kcal: totals.kcal,
+    protein_g: totals.p,
+    carbs_g: totals.c,
+    fat_g: totals.f,
+    items,
+    notes: ''
+  });
+  toast(`🥗 已记录 ${dt} 饮食 (${totals.kcal} kcal / 蛋白 ${totals.p}g)`);
+}
+
+// BODY & WATCH MODULE
+function triggerWatchShortcut() {
+  location.href = 'shortcuts://run-shortcut?name=SyncFitnessHealth';
+}
+
+function renderBodyTab() {
+  const box = document.getElementById('vitalsCard');
+  const v = snapshot.latest_vitals;
+  if (v) {
+    const hrs = v.sleep_total_min ? `${Math.floor(v.sleep_total_min / 60)}h ${Math.round(v.sleep_total_min % 60)}m` : '—';
+    box.innerHTML = `
+      <div class="cue-box">
+        <strong>最近同步手表数据 (${v.date})</strong><br/>
+        😴 睡眠：${hrs} · ❤️ 静息心率：${v.resting_hr || '—'} bpm · ⚡ HRV：${v.hrv_sdnn ? Math.round(v.hrv_sdnn) + ' ms' : '—'}<br/>
+        🔥 总消耗：${v.total_tdee_kcal ? Math.round(v.total_tdee_kcal) + ' kcal' : '—'} · 👣 步数：${v.steps || '—'}
+      </div>`;
+  } else {
+    box.innerHTML = `<div class="sub">暂未收到手表同步记录。首次在 iPhone 安装『SyncFitnessHealth』快捷指令后点击上方按钮即可自动抓取。</div>`;
+  }
+}
+
+function saveBodyLog() {
+  const bw = Number(document.getElementById('bwInput').value) || null;
+  const waist = Number(document.getElementById('waistInput').value) || null;
+  if (!bw && !waist) return toast('请至少填写体重或腰围');
+  pushEvent('body', {
+    date: todayISO(),
+    weight_kg: bw,
+    waist_navel_cm: waist
+  });
+  toast('📏 体重与腰围已保存并同步！');
+}
+
+function renderSyncTab() {
+  const cfg = getCfg();
+  document.getElementById('pairStatus').textContent = cfg
+    ? `✅ 已绑定私有同步库 (Gist: ${cfg.gist.slice(0, 8)}...) · 本地累计事件 ${events.length} 条`
+    : '⚠️ 尚未扫码绑定云端同步凭证，当前记录保存在手机离线缓存中';
+  if (cfg) {
+    document.getElementById('cfgGist').value = cfg.gist;
+    document.getElementById('cfgToken').value = cfg.token;
+  }
+  const box = document.getElementById('recentLogs');
+  box.innerHTML = events.slice(0, 12).map(ev => {
+    if (ev.type === 'workout') return `<div>🏋️ <strong>${ev.payload.date} ${ev.payload.slot_code}</strong> · 完成 ${ev.payload.sets.length} 组</div>`;
+    if (ev.type === 'cardio') return `<div>🏃 <strong>${ev.payload.date} ${ev.payload.slot_code}</strong> · ${ev.payload.duration_min} min ${ev.payload.avg_hr ? 'HR ' + ev.payload.avg_hr : ''}</div>`;
+    if (ev.type === 'nutrition') return `<div>🥗 <strong>${ev.payload.date} 饮食</strong> · ${ev.payload.actual_kcal} kcal (P ${ev.payload.protein_g}g)</div>`;
+    if (ev.type === 'body') return `<div>📏 <strong>${ev.payload.date} 围度</strong> · ${ev.payload.weight_kg || '—'}kg / 腰围 ${ev.payload.waist_navel_cm || '—'}cm</div>`;
+    return '';
+  }).join('') || '暂无新打卡记录';
+}
+
+// BIDIRECTIONAL CLOUD GIST SYNC
+async function syncNow(manual) {
+  const cfg = getCfg();
+  const dot = document.getElementById('syncDot');
+  const txt = document.getElementById('syncText');
+  if (!cfg) {
+    txt.textContent = '离线模式';
+    if (manual) switchTab('sync', document.querySelectorAll('.tab-item')[3]);
+    return;
+  }
+  txt.textContent = '同步中...';
+  try {
+    const res = await fetch(`https://api.github.com/gists/${cfg.gist}`, {
+      headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' },
+      cache: 'no-store'
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const gistData = await res.json();
+    const files = gistData.files || {};
+
+    // 1. Pull latest plan from Mac if newer
+    if (files['current_plan.json']?.content) {
+      const remotePlan = JSON.parse(files['current_plan.json'].content);
+      if ((remotePlan.version || 0) >= (plan.version || 0)) {
+        plan = remotePlan;
+        localStorage.setItem(LS.PLAN, JSON.stringify(plan));
+      }
+    }
+    if (files['dashboard_snapshot.json']?.content) {
+      snapshot = JSON.parse(files['dashboard_snapshot.json'].content);
+      localStorage.setItem(LS.SNAPSHOT, JSON.stringify(snapshot));
+    }
+
+    // 2. Merge local events into remote phone_events.json by event_id
+    let remoteEvents = [];
+    if (files['phone_events.json']?.content) {
+      try { remoteEvents = JSON.parse(files['phone_events.json'].content); } catch {}
+    }
+    const map = new Map();
+    [...remoteEvents, ...events].forEach(e => { if (e && e.event_id) map.set(e.event_id, e); });
+    const merged = Array.from(map.values()).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
+    events = merged;
+    localStorage.setItem(LS.EVENTS, JSON.stringify(events));
+
+    if (merged.length !== remoteEvents.length || JSON.stringify(roundState) !== (files['round_state.json']?.content || '')) {
+      await fetch(`https://api.github.com/gists/${cfg.gist}`, {
+        method: 'PATCH',
+        headers: {
+          'Authorization': `Bearer ${cfg.token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          files: {
+            'phone_events.json': { content: JSON.stringify(merged, null, 2) },
+            'round_state.json': { content: JSON.stringify(roundState, null, 2) }
+          }
+        })
+      });
+    }
+    dot.classList.add('ok');
+    txt.textContent = '已同步';
+    renderTrain();
+    if (manual) toast('✅ 已与电脑同步最新计划与打卡记录');
+  } catch (err) {
+    dot.classList.remove('ok');
+    txt.textContent = '离线已存';
+    if (manual) toast('当前离线，记录已安全保存在本机');
+  }
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+checkHashPairing();
+initDietDate();
+renderTrain();
+syncNow(false);
+</script>
+</body>
+</html>
