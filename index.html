@@ -161,18 +161,106 @@
     background: rgba(15, 18, 26, 0.94); backdrop-filter: blur(14px);
     border-top: 1px solid var(--border);
     padding: 8px 12px calc(env(safe-area-inset-bottom, 10px) + 6px);
-    display: grid; grid-template-columns: repeat(4, 1fr); max-width: 560px; margin: 0 auto; z-index: 40;
+    display: grid; grid-template-columns: repeat(5, 1fr); max-width: 560px; margin: 0 auto; z-index: 40;
   }
   .tab-item {
     background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600;
     display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
   }
-  .tab-item.active { color: var(--primary); }
+  .tab-item.active { color: #76afff; }
   .tab-ico { font-size: 19px; line-height: 1; }
   .toast {
     position: fixed; top: calc(env(safe-area-inset-top, 14px) + 10px); left: 50%; transform: translateX(-50%);
     background: #16a34a; color: #fff; font-size: 13px; font-weight: 600;
     padding: 9px 16px; border-radius: 999px; display: none; z-index: 99; box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+  }
+
+  /* Status dashboard */
+  #tab-dash {
+    --chart-blue: #69a9ff;
+    --chart-green: #53d998;
+    --chart-orange: #fb9b55;
+    --chart-slate: #687a94;
+    --chart-violet: #b6a4ff;
+    font-variant-numeric: tabular-nums;
+  }
+  .dash-grid { display: grid; gap: 12px; align-items: start; }
+  .dash-card { min-width: 0; padding: clamp(14px, 3vw, 22px); }
+  .dash-wide { grid-column: 1 / -1; }
+  .dash-heading { font-size: 16px; line-height: 1.3; letter-spacing: -.015em; }
+  .dash-head, .dash-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .dash-caption { color: var(--muted); font-size: 12px; }
+  .dash-hero {
+    --readiness-color: var(--muted);
+    display: grid; gap: 16px;
+    background: radial-gradient(ellipse at 3% 0%, color-mix(in srgb, var(--readiness-color) 12%, transparent), transparent 65%), var(--card);
+  }
+  .dash-hero-main { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 14px; align-items: center; }
+  .dash-gauge { display: block; width: 104px; height: 104px; }
+  .dash-score { fill: var(--text); font-size: 31px; font-weight: 750; letter-spacing: -.03em; }
+  .dash-score-label { fill: var(--muted); font-size: 10px; }
+  .dash-band { color: var(--readiness-color); font-size: clamp(17px, 4vw, 24px); letter-spacing: -.02em; font-weight: 750; }
+  .dash-verdict { margin-top: 5px; color: var(--text); font-size: 13px; }
+  .dash-signals, .dash-kpis, .dash-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .dash-signal, .dash-kpi { min-width: 0; border-radius: 8px; background: var(--bg); padding: 9px 8px; }
+  .dash-signal-label { display: flex; align-items: center; gap: 5px; }
+  .dash-status-dot, .dash-swatch { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--swatch); }
+  .dash-signal strong, .dash-kpi strong { display: block; margin: 2px 0; font-size: 15px; font-weight: 700; }
+  .dash-actions { padding-top: 12px; border-top: 1px solid var(--border); }
+  .dash-action, .dash-pill {
+    border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+    font: inherit; font-size: 12px; font-weight: 650; cursor: pointer;
+  }
+  .dash-action { min-height: 44px; padding: 7px 4px; border-radius: 8px; }
+  .dash-action-primary, .dash-pill[aria-pressed="true"] { color: #dceaff; background: #172b48; border-color: #41699d; }
+  .dash-action:hover, .dash-pill:hover { border-color: #76afff; }
+  .dash-action:focus-visible, .dash-pill:focus-visible, .dash-feed:focus-visible { outline: 2px solid var(--chart-blue); outline-offset: 2px; }
+  .dash-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+  .dash-pill { border-radius: 999px; min-height: 34px; padding: 4px 8px; }
+  .dash-acwr { display: flex; align-items: center; gap: 10px; margin: 11px 0; }
+  .dash-acwr strong { font-size: 30px; font-weight: 750; line-height: 1; letter-spacing: -.03em; }
+  .dash-zone { border-radius: 999px; padding: 3px 8px; background: color-mix(in srgb, var(--zone-color) 13%, var(--bg)); color: var(--zone-color); font-size: 11px; }
+  .dash-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 10px; }
+  .dash-legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .dash-legend .dash-dash { flex-basis: 12px; width: 12px; height: 0; border-radius: 0; border-top: 1px dashed var(--swatch); }
+  .dash-chart { display: block; width: 100%; height: auto; overflow: visible; }
+  .dash-chart line, .dash-chart path { vector-effect: non-scaling-stroke; }
+  .dash-axis-text { fill: var(--muted); font-size: 11px; }
+  .dash-gridline { stroke: var(--border); stroke-width: 1; }
+  .dash-baseline { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
+  .dash-chart-point { fill: transparent; cursor: crosshair; }
+  .dash-chart-point:hover, .dash-chart-point:focus, .dash-chart-point.is-selected {
+    fill: rgba(148, 163, 184, .10); stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 2; outline: none;
+  }
+  .dash-chart-detail { min-height: 3em; margin-top: 6px; }
+  .dash-divided { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
+  .dash-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
+  .dash-summary strong { color: var(--text); }
+  .dash-strength { display: grid; gap: 11px; margin-top: 14px; }
+  .dash-strength-row { display: grid; gap: 5px; }
+  .dash-strength-name, .dash-strength-values { font-size: 13px; }
+  .dash-strength-values { color: var(--chart-blue); }
+  .dash-progress { appearance: none; width: 100%; height: 5px; border: 0; border-radius: 999px; background: var(--card-2); overflow: hidden; }
+  .dash-progress::-webkit-progress-bar { background: var(--card-2); }
+  .dash-progress::-webkit-progress-value { background: var(--chart-blue); border-radius: 999px; }
+  .dash-progress::-moz-progress-bar { background: var(--chart-blue); border-radius: 999px; }
+  .dash-cardio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .dash-record { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 10px; }
+  .dash-record strong { color: var(--chart-green); font-size: 16px; }
+  .dash-feed { max-height: 310px; overflow-y: auto; scrollbar-color: var(--chart-slate) var(--card); margin-top: 8px; list-style: none; }
+  .dash-activity { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 9px 4px 9px 0; }
+  .dash-activity + .dash-activity { border-top: 1px solid var(--border); }
+  .dash-sport { display: grid; place-items: center; width: 34px; height: 34px; background: var(--card-2); border-radius: 8px; }
+  .dash-activity strong { display: block; font-size: 13px; }
+  .dash-activity-stats { text-align: right; }
+  .dash-empty { display: grid; gap: 12px; justify-items: start; padding-block: 28px; }
+  .dash-empty .dash-action { padding-inline: 14px; }
+  .dash-no-data { padding: 20px 0; }
+  @media (min-width: 780px) {
+    .container { max-width: 960px; }
+    .dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+    .dash-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 16px 28px; }
+    .dash-actions { grid-column: 1 / -1; }
   }
 </style>
 </head>
@@ -188,8 +276,9 @@
     </button>
   </div>
 
-  <!-- TAB 1: TRAIN -->
-  <div id="tab-train" class="tab-view">
+  <div id="tab-dash" class="tab-view"></div>
+
+  <div id="tab-train" class="tab-view" style="display:none;">
     <div class="card">
       <div id="roundName" class="round-title">加载计划中...</div>
       <div id="roundGoal" class="sub"></div>
@@ -198,7 +287,6 @@
     <div id="workoutArea" style="display:flex;flex-direction:column;gap:12px;margin-top:12px;"></div>
   </div>
 
-  <!-- TAB 2: DIET -->
   <div id="tab-diet" class="tab-view" style="display:none;">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -207,7 +295,7 @@
       </div>
       <div id="presetRow" class="preset-row"></div>
       <div class="macro-grid">
-        <div class="macro-box"><div id="mKcal" class="macro-num">0</div><div id="mKcalTarget" class="macro-lbl">/ 2290 kcal</div></div>
+        <div class="macro-box"><div id="mKcal" class="macro-num">0</div><div id="mKcalTarget" class="macro-lbl">/ — kcal</div></div>
         <div class="macro-box"><div id="mProt" class="macro-num" style="color:var(--green)">0g</div><div class="macro-lbl">蛋白质</div></div>
         <div class="macro-box"><div id="mCarb" class="macro-num" style="color:#60a5fa">0g</div><div class="macro-lbl">碳水</div></div>
         <div class="macro-box"><div id="mFat" class="macro-num" style="color:var(--amber)">0g</div><div class="macro-lbl">脂肪</div></div>
@@ -226,7 +314,6 @@
     </div>
   </div>
 
-  <!-- TAB 3: BODY & WATCH -->
   <div id="tab-body" class="tab-view" style="display:none;">
     <div class="card">
       <div class="round-title">⌚ Apple Watch 睡眠与心率</div>
@@ -237,22 +324,21 @@
 
     <div class="card" style="margin-top:12px;">
       <div class="round-title">📏 晨起体重 & 肚脐放松腰围</div>
-      <div class="sub">测量标准：晨起排空后，肚脐水平自然呼气放松（基线 90.0 cm）</div>
+      <div class="sub">测量标准：晨起排空后，肚脐水平自然呼气放松<span id="waistBaseline"></span></div>
       <div class="input-grid">
         <div class="field">
           <label>体重 (kg)</label>
-          <input type="number" step="0.1" id="bwInput" placeholder="76.5" />
+          <input type="number" step="0.1" id="bwInput" />
         </div>
         <div class="field">
           <label>肚脐腰围 (cm)</label>
-          <input type="number" step="0.1" id="waistInput" placeholder="90.0" />
+          <input type="number" step="0.1" id="waistInput" />
         </div>
       </div>
       <button class="primary-btn" style="margin-top:12px;" onclick="saveBodyLog()">✓ 记录体重腰围并同步</button>
     </div>
   </div>
 
-  <!-- TAB 4: SYNC & LOGS -->
   <div id="tab-sync" class="tab-view" style="display:none;">
     <div class="card">
       <div class="round-title">🔄 云端与电脑 T3 同步状态</div>
@@ -274,7 +360,7 @@
         <summary class="sub" style="cursor:pointer;">手动绑定 / 查看同步凭证</summary>
         <div class="input-grid" style="grid-template-columns:1fr;margin-top:8px;">
           <div class="field"><label>Gist ID</label><input id="cfgGist" placeholder="自动扫码填充" /></div>
-          <div class="field"><label>GitHub Token</label><input id="cfgToken" type="password" placeholder="gho_..." /></div>
+          <div class="field"><label>GitHub Token</label><input id="cfgToken" type="password" placeholder="输入访问令牌" /></div>
           <button class="small-btn" onclick="saveManualConfig()">保存绑定配置</button>
         </div>
       </details>
@@ -300,15 +386,17 @@
 </div>
 
 <!-- Bottom Navigation -->
-<nav class="tabbar">
-  <button class="tab-item active" onclick="switchTab('train', this)"><span class="tab-ico">🏋️</span><span>训练</span></button>
-  <button class="tab-item" onclick="switchTab('diet', this)"><span class="tab-ico">🥗</span><span>饮食</span></button>
-  <button class="tab-item" onclick="switchTab('body', this)"><span class="tab-ico">⌚</span><span>手表/围度</span></button>
-  <button class="tab-item" onclick="switchTab('sync', this)"><span class="tab-ico">📊</span><span>同步记录</span></button>
+<nav class="tabbar" aria-label="主导航">
+  <button class="tab-item active" aria-current="page" aria-controls="tab-dash" onclick="switchTab('dash', this)"><span class="tab-ico" aria-hidden="true">📊</span><span>状态</span></button>
+  <button class="tab-item" aria-controls="tab-train" onclick="switchTab('train', this)"><span class="tab-ico" aria-hidden="true">🏋️</span><span>训练</span></button>
+  <button class="tab-item" aria-controls="tab-diet" onclick="switchTab('diet', this)"><span class="tab-ico" aria-hidden="true">🥗</span><span>饮食</span></button>
+  <button class="tab-item" aria-controls="tab-body" onclick="switchTab('body', this)"><span class="tab-ico" aria-hidden="true">⌚</span><span>手表</span></button>
+  <button class="tab-item" aria-controls="tab-sync" onclick="switchTab('sync', this)"><span class="tab-ico" aria-hidden="true">⚙️</span><span>同步</span></button>
 </nav>
 
 <script>
-const DEFAULT_PLAN = {"version": 0, "round": {"round_id": 0, "name": "请先用手机扫码绑定同步库", "goal_summary": "扫码后自动拉取你的专属 8 天滚动计划与备餐库", "current_slot_index": 0}, "days": [{"slot_index": 0, "slot_code": "D1", "type": "rest", "diet_day_type": "upper", "name": "扫码后自动加载课表", "est_minutes": 0, "instructions": "使用 iPhone 相机扫描电脑上的绑定二维码即可一键同步你的专属计划。"}], "diet_presets": {"upper": {"label": "待同步", "target_kcal": 2200, "target_protein_g": 160, "default_items": []}}, "pantry": []};
+const DEFAULT_PLAN = {"version": 0, "round": {"round_id": 0, "name": "请先绑定同步库", "goal_summary": "绑定后自动加载训练与饮食计划", "current_slot_index": 0}, "days": [{"slot_index": 0, "slot_code": "D1", "type": "rest", "diet_day_type": "upper", "name": "等待同步课表", "est_minutes": 0, "instructions": "请在同步页完成绑定。"}], "diet_presets": {"upper": {"label": "待同步", "target_kcal": 0, "target_protein_g": 0, "default_items": []}}, "pantry": []};
+const DEFAULT_SNAPSHOT = {};
 
 const LS = {
   PLAN: 'hc_plan_v1',
@@ -327,7 +415,9 @@ let roundState = JSON.parse(localStorage.getItem(LS.STATE) || 'null') || {
 };
 let draft = JSON.parse(localStorage.getItem(LS.DRAFT) || '{}');
 let events = JSON.parse(localStorage.getItem(LS.EVENTS) || '[]');
-let snapshot = JSON.parse(localStorage.getItem(LS.SNAPSHOT) || '{}');
+let snapshot = JSON.parse(localStorage.getItem(LS.SNAPSHOT) || 'null') || DEFAULT_SNAPSHOT;
+if (snapshotTimestamp(DEFAULT_SNAPSHOT) > snapshotTimestamp(snapshot)) snapshot = DEFAULT_SNAPSHOT;
+snapshot ||= {};
 let activeDietPreset = null;
 let checkedFoods = new Set();
 
@@ -362,7 +452,7 @@ function checkHashPairing() {
   localStorage.setItem(LS.CFG, JSON.stringify(cfg));
   history.replaceState(null, '', location.pathname + location.search);
   if (!isHomeScreen) {
-    switchTab('sync', document.querySelectorAll('.tab-item')[3]);
+    switchTab('sync');
     toast('已保存绑定。可复制链接到桌面 App');
   }
 }
@@ -411,8 +501,12 @@ function saveManualConfig() {
 function switchTab(name, btn) {
   document.querySelectorAll('.tab-view').forEach(v => v.style.display = 'none');
   document.getElementById('tab-' + name).style.display = 'block';
-  document.querySelectorAll('.tab-item').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
+  const active = btn || document.querySelector(`.tab-item[aria-controls="tab-${name}"]`);
+  document.querySelectorAll('.tab-item').forEach(b => {
+    b.classList.toggle('active', b === active);
+    if (b === active) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
   if (name === 'diet') renderDiet();
   if (name === 'body') renderBodyTab();
   if (name === 'sync') renderSyncTab();
@@ -549,8 +643,8 @@ function renderTrain() {
       <div class="input-grid">
         <div class="field"><label>时长 (分钟)</label><input type="number" id="runDur" value="${day.target_duration_min}" /></div>
         <div class="field"><label>距离 (km, 可选)</label><input type="number" step="0.01" id="runKm" placeholder="4.50" /></div>
-        <div class="field"><label>平均心率 (bpm)</label><input type="number" id="runHr" placeholder="146" /></div>
-        <div class="field"><label>最高心率 (bpm, 可选)</label><input type="number" id="runMaxHr" placeholder="158" /></div>
+        <div class="field"><label>平均心率 (bpm)</label><input type="number" id="runHr" /></div>
+        <div class="field"><label>最高心率 (bpm, 可选)</label><input type="number" id="runMaxHr" /></div>
       </div>
       <div class="field" style="margin-top:8px;"><label>跑步感受备注</label><input type="text" id="runNote" placeholder="呼吸轻松可控" /></div>
       <button class="primary-btn" style="margin-top:12px;" onclick="finishCardioSession()">✅ 记录跑步并推进下一日</button>
@@ -851,12 +945,496 @@ function saveDietLog() {
   toast(`🥗 已记录 ${dt} 饮食 (${totals.kcal} kcal / 蛋白 ${totals.p}g)`);
 }
 
+// PERSONAL STATUS DASHBOARD
+const DASH_METRICS = {
+  hrv: { label: 'HRV', unit: 'ms', color: 'var(--chart-violet)', digits: 1 },
+  rhr: { label: '静息心率', unit: 'bpm', color: 'var(--chart-orange)', digits: 0 },
+  slp: { label: '总睡眠', unit: 'h', color: 'var(--chart-blue)', digits: 1, divisor: 60 },
+  steps: { label: '步数', unit: '步', color: 'var(--chart-green)', digits: 0 }
+};
+
+const DASH_SPORTS = {
+  bball: ['篮球', 'var(--chart-orange)'],
+  run: ['跑步', 'var(--chart-green)'],
+  str: ['力量', 'var(--chart-blue)'],
+  rest: ['休息 / 其他', 'var(--chart-slate)']
+};
+
+const DASH_READINESS = {
+  green: 'var(--green)',
+  yellow: 'var(--amber)',
+  red: 'var(--danger)'
+};
+
+const dashView = { load: '14', recovery: '14', metric: 'hrv', history: 'body' };
+const dashRoot = document.getElementById('tab-dash');
+const dashMissing = '<p class="dash-caption dash-no-data">暂无记录</p>';
+
+function snapshotTimestamp(data) {
+  const timestamp = data?.generated_at;
+  return typeof timestamp === 'string' ? Date.parse(timestamp.replace(' ', 'T')) || 0 : 0;
+}
+
+function dashEscape(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[c]);
+}
+
+function dashValue(value, digits = 0, unit = '') {
+  return Number.isFinite(value)
+    ? value.toLocaleString('zh-CN', { minimumFractionDigits: digits, maximumFractionDigits: digits }) + unit
+    : '—';
+}
+
+function dashSigned(value, digits, unit) {
+  return Number.isFinite(value) ? (value > 0 ? '+' : '') + dashValue(value, digits, unit) : '—';
+}
+
+function dashPills(group, label, options) {
+  return `<div class="dash-pills" role="group" aria-label="${label}">${options.map(([key, text]) =>
+    `<button type="button" class="dash-pill" data-dash-group="${group}" data-dash-choice="${key}"
+      aria-pressed="${dashView[group] === key}">${text}</button>`).join('')}</div>`;
+}
+
+function dashLegend(items) {
+  return `<div class="dash-legend dash-caption">${items.map(([label, color, dashed]) =>
+    `<span><i class="dash-swatch ${dashed ? 'dash-dash' : ''}" style="--swatch:${color}" aria-hidden="true"></i>${label}</span>`).join('')}</div>`;
+}
+
+function dashSignal(label, value, comparison, level) {
+  const band = ['green', 'yellow', 'red'][level];
+  const status = { green: '正常', yellow: '偏离基线', red: '明显偏离基线' }[band] || '暂无评级';
+  return `<div class="dash-signal">
+    <div class="dash-signal-label dash-caption"><i class="dash-status-dot" style="--swatch:${DASH_READINESS[band] || 'var(--muted)'}" role="img" aria-label="${status}"></i>${label}</div>
+    <strong>${value}</strong><div class="dash-caption">${comparison}</div>
+  </div>`;
+}
+
+function renderDashHero(readiness) {
+  const { score, band, label, date, action, sleep, rhr, hrv } = readiness;
+  const progress = Number.isFinite(score) ? Math.min(100, Math.max(0, score)) : 0;
+  return `<section class="card dash-card dash-wide dash-hero" aria-labelledby="dash-readiness"
+    style="--readiness-color:${DASH_READINESS[band] || 'var(--muted)'}">
+    <div class="dash-hero-main">
+      <svg class="dash-gauge" viewBox="0 0 104 104" role="img" aria-label="就绪分 ${dashValue(score)} / 100">
+        <circle cx="52" cy="52" r="45" fill="none" stroke="var(--border)" stroke-width="7"/>
+        ${progress > 0 ? `<circle cx="52" cy="52" r="45" fill="none" stroke="var(--readiness-color)"
+          stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="${progress} 100" transform="rotate(-90 52 52)"/>` : ''}
+        <text class="dash-score" x="52" y="56" text-anchor="middle">${dashValue(score)}</text>
+        <text class="dash-score-label" x="52" y="72" text-anchor="middle">就绪分</text>
+      </svg>
+      <div>
+        <time class="dash-caption">${dashEscape(date)}</time>
+        <h1 class="dash-band" id="dash-readiness">${dashEscape(label || '今日就绪状态')}</h1>
+        <p class="dash-verdict">${dashEscape(action)}</p>
+      </div>
+    </div>
+    <div class="dash-signals">
+      ${dashSignal('睡眠', dashValue(Number.isFinite(sleep?.val_min) ? sleep.val_min / 60 : null, 1, ' h'), '较基线 ' + dashSigned(sleep?.delta_min, 0, ' min'), sleep?.lvl)}
+      ${dashSignal('昨日 RHR', dashValue(rhr?.val, 0, ' bpm'), '基线 ' + dashValue(rhr?.base), rhr?.lvl)}
+      ${dashSignal('昨日 HRV', dashValue(hrv?.val, 1, ' ms'), '较基线 ' + dashSigned(hrv?.delta_pct, 1, '%'), hrv?.lvl)}
+    </div>
+    <div class="dash-actions">
+      <button type="button" class="dash-action" onclick="triggerWatchShortcut()">⚡ 同步手表</button>
+      <button type="button" class="dash-action dash-action-primary" onclick="switchTab('train')">🏋️ 去练今日课</button>
+      <button type="button" class="dash-action" onclick="syncNow(true)">🔄 刷新云端</button>
+    </div>
+  </section>`;
+}
+
+function dashKpi(label, value, note = '') {
+  return `<div class="dash-kpi"><div class="dash-caption">${label}</div><strong>${value}</strong>
+    ${note ? `<div class="dash-caption">${note}</div>` : ''}</div>`;
+}
+
+function dashDaily(rows) {
+  if (!rows?.length) return [];
+  const byDate = new Map(rows.map(row => [row.d, row]));
+  const end = Date.parse(rows.at(-1).d);
+  if (!Number.isFinite(end)) return [];
+  // Keep the calendar spacing and show missing days as gaps in the charts.
+  return Array.from({ length: 30 }, (_, i) => {
+    const d = new Date(end - (29 - i) * 86400000).toISOString().slice(0, 10);
+    return byDate.get(d) || { d };
+  });
+}
+
+function dashBounds(values, startAtZero = false) {
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  const padding = Math.max((hi - lo) * .14, hi === lo ? 1 : .1);
+  return [startAtZero ? 0 : Math.max(0, lo - padding), hi + padding];
+}
+
+function dashPlot(count, rightAxis = false, bottom = 137) {
+  const left = 34;
+  const right = rightAxis ? 322 : 350;
+  const top = 12;
+  const width = (right - left) / count;
+  return {
+    left, right, top, bottom, width,
+    x: i => left + (i + .5) * width,
+    y: (value, [min, max]) => bottom - (value - min) / (max - min) * (bottom - top)
+  };
+}
+
+function dashChart(label, inner, details, plot, height = 158) {
+  const firstPoint = details.findIndex(Boolean);
+  const regions = details.map((detail, i) => detail ? `<rect class="dash-chart-point" role="img"
+    x="${plot.left + i * plot.width}" y="${plot.top}" width="${plot.width}" height="${plot.bottom - plot.top}"
+    tabindex="${i === firstPoint ? 0 : -1}" aria-label="${dashEscape(detail)}" data-dash-point="${dashEscape(detail)}">
+    <title>${dashEscape(detail)}</title></rect>` : '').join('');
+  return `<div class="dash-chart-block">
+    <svg class="dash-chart" viewBox="0 0 360 ${height}" role="group" aria-label="${label}">
+      ${inner}${regions}
+    </svg>
+    <p class="dash-caption dash-chart-detail" data-dash-detail>${details.some(Boolean) ? '点按图表查看明细' : ''}</p>
+  </div>`;
+}
+
+function dashAxes(plot, labels, bounds, digits = 0, rightBounds = null, leftColor = '', rightColor = '') {
+  const yTicks = [0, .5, 1].map(fraction => {
+    const y = plot.bottom - fraction * (plot.bottom - plot.top);
+    const left = dashValue(bounds[0] + fraction * (bounds[1] - bounds[0]), digits);
+    const right = rightBounds ? dashValue(rightBounds[0] + fraction * (rightBounds[1] - rightBounds[0]), 1) : '';
+    return `<line class="dash-gridline" x1="${plot.left}" x2="${plot.right}" y1="${y}" y2="${y}"/>
+      <text class="dash-axis-text" x="${plot.left - 5}" y="${y + 3}" text-anchor="end" ${leftColor ? `style="fill:${leftColor}"` : ''}>${left}</text>
+      ${right ? `<text class="dash-axis-text" x="${plot.right + 5}" y="${y + 3}" style="fill:${rightColor}">${right}</text>` : ''}`;
+  }).join('');
+  const every = Math.max(1, Math.ceil(labels.length / 6));
+  const xTicks = labels.map((label, i) => {
+    if (i !== labels.length - 1 && (i % every || labels.length - 1 - i < every * .65)) return '';
+    return `<text class="dash-axis-text" x="${Math.min(339, Math.max(20, plot.x(i)))}" y="${plot.bottom + 15}"
+      text-anchor="middle">${dashEscape(label)}</text>`;
+  }).join('');
+  return yTicks + xTicks;
+}
+
+function dashBaseline(plot, bounds, value) {
+  if (!Number.isFinite(value)) return '';
+  const y = plot.y(value, bounds);
+  return `<line class="dash-baseline" x1="${plot.left}" x2="${plot.right}" y1="${y}" y2="${y}"/>`;
+}
+
+function dashLine(plot, bounds, series, color, { gradient = '', dashed = false } = {}) {
+  const segments = [];
+  let segment = [];
+  series.forEach((value, i) => {
+    if (Number.isFinite(value)) {
+      segment.push([plot.x(i), plot.y(value, bounds)]);
+    } else if (segment.length) {
+      segments.push(segment);
+      segment = [];
+    }
+  });
+  if (segment.length) segments.push(segment);
+  const defs = gradient ? `<defs><linearGradient id="${gradient}" x2="0" y2="1">
+    <stop stop-color="${color}" stop-opacity=".28"/><stop offset="100%" stop-color="${color}" stop-opacity=".015"/>
+  </linearGradient></defs>` : '';
+  const paths = segments.map(points => {
+    const path = 'M ' + points.map(([x, y]) => `${x} ${y}`).join(' L ');
+    const area = gradient && points.length > 1 ? `<path d="${path} L ${points.at(-1)[0]} ${plot.bottom}
+      L ${points[0][0]} ${plot.bottom} Z" fill="url(#${gradient})"/>` : '';
+    return area + `<path d="${path}" fill="none" stroke="${color}" stroke-width="2.15" stroke-linecap="round"
+      stroke-linejoin="round" ${dashed ? 'stroke-dasharray="5 4"' : ''}/>`
+      + points.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.35" fill="${color}"/>`).join('');
+  }).join('');
+  return defs + paths;
+}
+
+function dashDailyLoad(rows, baseline) {
+  const values = rows.map(row => row.act).filter(Number.isFinite);
+  if (!values.length) return dashMissing;
+  if (Number.isFinite(baseline)) values.push(baseline);
+  const plot = dashPlot(rows.length);
+  const bounds = dashBounds(values, true);
+  const barWidth = plot.width * .67;
+  const bars = rows.map((row, i) => {
+    if (!Number.isFinite(row.act)) return '';
+    const sport = ['bball', 'run', 'str'].find(key => row.sp?.includes(key)) || 'rest';
+    const y = plot.y(row.act, bounds);
+    return `<rect x="${plot.x(i) - barWidth / 2}" y="${y}" width="${barWidth}" height="${plot.bottom - y}"
+      rx="1.8" fill="${DASH_SPORTS[sport][1]}"/>`;
+  }).join('');
+  const tooltips = rows.map(row => Number.isFinite(row.act)
+    ? `${row.d} · ${dashValue(row.act, 0, ' kcal')} · 运动 ${dashValue(row.wmin, 0, ' min')} · 负荷估算 ${dashValue(row.strn, 1)}` : '');
+  return dashChart('每日活跃消耗与运动负荷', dashAxes(plot, rows.map(row => row.d.slice(5)), bounds)
+    + bars + dashBaseline(plot, bounds, baseline), tooltips, plot);
+}
+
+function dashWeekly(rows) {
+  if (!rows?.length) return dashMissing;
+  const plot = dashPlot(rows.length, false, 77);
+  const maxKm = Math.max(1, ...rows.map(row => row.rkm || 0));
+  const maxStrength = Math.max(1, ...rows.map(row => row.str || 0));
+  const width = Math.min(13, plot.width * .56);
+  const bars = rows.map((row, i) => {
+    const km = (row.rkm || 0) / maxKm * 24;
+    const strength = (row.str || 0) / maxStrength * 24;
+    const x = plot.x(i) - width / 2;
+    return `<rect x="${x}" y="${36 - km}" width="${width}" height="${km}" rx="2" fill="var(--chart-green)"/>
+      <rect x="${x}" y="${72 - strength}" width="${width}" height="${strength}" rx="2" fill="var(--chart-blue)"/>
+      ${i % 3 === 0 || i === rows.length - 1 ? `<text class="dash-axis-text" x="${plot.x(i)}" y="91" text-anchor="middle">${dashEscape(row.w)}</text>` : ''}`;
+  }).join('');
+  const axes = `<text class="dash-axis-text" x="2" y="36">km</text><text class="dash-axis-text" x="2" y="72">次</text>
+    <line class="dash-gridline" x1="${plot.left}" x2="${plot.right}" y1="36" y2="36"/>
+    <line class="dash-gridline" x1="${plot.left}" x2="${plot.right}" y1="72" y2="72"/>`;
+  const details = rows.map(row => `${row.w} · 跑步 ${dashValue(row.rkm, 1, ' km')} · 力量 ${dashValue(row.str, 0, ' 次')}`);
+  return dashChart('每周跑步里程和力量训练次数', axes + bars, details, plot, 96);
+}
+
+function renderDashLoad(load = {}) {
+  const { acwr, zone, acute_7d_kcal, chronic_28d_kcal, wmin_7d, rkm_7d } = load;
+  let zoneColor = 'var(--muted)';
+  if (Number.isFinite(acwr)) {
+    if (acwr >= .8 && acwr <= 1.3) zoneColor = 'var(--chart-green)';
+    else if (acwr > 1.5) zoneColor = '#ff8585';
+    else if (acwr > 1.3) zoneColor = 'var(--amber)';
+    else zoneColor = 'var(--chart-blue)';
+  }
+  return `<section class="card dash-card" aria-labelledby="dash-load">
+    <div class="dash-head"><h2 class="dash-heading" id="dash-load">训练负荷 · ACWR</h2>
+      ${dashPills('load', '训练负荷时间范围', [['14', '14天'], ['30', '30天']])}</div>
+    <div class="dash-acwr"><strong>${dashValue(acwr, 2)}</strong>
+      <span class="dash-zone" style="--zone-color:${zoneColor}">${dashEscape(zone || '待同步')}</span></div>
+    <div class="dash-kpis">
+      ${dashKpi('近7天活跃', dashValue(acute_7d_kcal), 'kcal / 天')}
+      ${dashKpi('近28天基线', dashValue(chronic_28d_kcal), 'kcal / 天')}
+      ${dashKpi('近7天运动', dashValue(wmin_7d, 0, ' min'), dashValue(rkm_7d, 1, ' km 跑步'))}
+    </div>
+    ${dashLegend([DASH_SPORTS.str, DASH_SPORTS.run, DASH_SPORTS.bball, DASH_SPORTS.rest,
+      ['28天基线', 'var(--muted)', true]])}
+    <div class="dash-caption">日活跃消耗 (kcal)</div>
+    <div id="dash-load-chart"></div>
+    <div class="dash-divided">
+      <h3 class="dash-heading">近12周训练量</h3>
+      ${dashLegend([['跑步', 'var(--chart-green)'], ['力量', 'var(--chart-blue)']])}
+      ${dashWeekly(snapshot.weekly_12w)}
+    </div>
+  </section>`;
+}
+
+function renderDashRecoveryChart() {
+  const { label, unit, color, digits, divisor = 1 } = DASH_METRICS[dashView.metric];
+  const history = dashDaily(snapshot.daily_30d);
+  const rows = history.slice(-Number(dashView.recovery));
+  const metricValue = row => Number.isFinite(row[dashView.metric]) ? row[dashView.metric] / divisor : null;
+  const series = rows.map(metricValue);
+  const observed = series.filter(Number.isFinite);
+  if (!observed.length) return dashMissing;
+  const baselineValues = history.slice(-29, -1).map(metricValue).filter(Number.isFinite).sort((a, b) => a - b);
+  const midpoint = (baselineValues.length - 1) / 2;
+  const baseline = baselineValues.length
+    ? (baselineValues[Math.floor(midpoint)] + baselineValues[Math.ceil(midpoint)]) / 2
+    : null;
+  const bounds = dashBounds(Number.isFinite(baseline) ? [...observed, baseline] : observed);
+  const plot = dashPlot(rows.length);
+  const chart = dashAxes(plot, rows.map(row => row.d.slice(5)), bounds, digits)
+    + dashLine(plot, bounds, series, color, { gradient: 'dash-recovery-fill' })
+    + dashBaseline(plot, bounds, baseline);
+  const details = rows.map((row, i) => Number.isFinite(series[i])
+    ? `${row.d} · ${label} ${dashValue(series[i], digits, ' ' + unit)}` : '');
+  const average = observed.reduce((a, b) => a + b, 0) / observed.length;
+  return `${dashLegend([[`${label} (${unit})`, color], [`前28天中位数 ${dashValue(baseline, digits)}`, 'var(--muted)', true]])}
+    ${dashChart(`${label}最近${dashView.recovery}天`, chart, details, plot)}
+    <div class="dash-summary dash-caption dash-divided">
+      <span>最低 <strong>${dashValue(Math.min(...observed), digits)}</strong></span>
+      <span>最高 <strong>${dashValue(Math.max(...observed), digits)}</strong></span>
+      <span>平均 <strong>${dashValue(average, digits)} ${unit}</strong></span>
+    </div>`;
+}
+
+function renderDashRecovery() {
+  const options = Object.entries(DASH_METRICS).map(([key, metric]) =>
+    [key, key === 'steps' ? metric.label : `${metric.label} (${metric.unit})`]);
+  return `<section class="card dash-card" aria-labelledby="dash-recovery">
+    <div class="dash-head"><h2 class="dash-heading" id="dash-recovery">恢复与睡眠趋势</h2>
+      ${dashPills('recovery', '恢复趋势时间范围', [['14', '14天'], ['30', '30天']])}</div>
+    <div class="dash-divided">${dashPills('metric', '恢复指标', options)}</div>
+    <div id="dash-recovery-chart"></div>
+  </section>`;
+}
+
+function renderDashScoreboard() {
+  const lifts = (snapshot.strength_scoreboard || []).map(({ key, name, unit, cur, tgt6, tgt12, lower_better }) => {
+    const valid = Number.isFinite(cur) && Number.isFinite(tgt6);
+    const targetReached = lower_better ? cur <= tgt6 : cur >= tgt6;
+    const ratio = !valid ? 0 : targetReached ? 1 : lower_better ? tgt6 / cur : cur / tgt6;
+    const pretty = value => dashValue(value, Number.isInteger(value) ? 0 : 1);
+    const weight = lower_better
+      ? `辅助 ${pretty(cur)} → ${pretty(tgt6)} kg`
+      : `${pretty(cur)} → ${pretty(tgt6)} ${dashEscape(unit)}`;
+    const peak = key === 'barbell_bench_press' ? plan.athlete?.historical_bench_peak_kg : null;
+    let note = '';
+    if (Number.isFinite(peak)) note = `曾 ${pretty(peak)} kg`;
+    else if (lower_better && tgt12 === 0) note = '冲自重';
+    else if (Number.isFinite(tgt12)) note = `冲 ${pretty(tgt12)} ${dashEscape(unit)}`;
+    return `<div class="dash-strength-row">
+      <div class="dash-between"><strong class="dash-strength-name">${dashEscape(name)}</strong>
+        <span class="dash-strength-values">${weight}</span></div>
+      <progress class="dash-progress" max="100" value="${Math.round(Math.max(0, ratio) * 100)}" aria-label="${dashEscape(name)}六周目标达成度"></progress>
+      ${note ? `<div class="dash-caption">${note}</div>` : ''}
+    </div>`;
+  }).join('');
+  const k = snapshot.cardio_kpis || {};
+  const cardio = [
+    ['VO₂max', k.vo2, 1, k.vo2_tgt, '', 'mL/kg/min'],
+    ['HRR', k.hrr, 1, k.hrr_tgt, '', 'bpm'],
+    ['触地', k.gct, 0, k.gct_tgt, '≤', 'ms'],
+    ['步频', k.cad, 0, k.cad_tgt, '', 'spm']
+  ].map(([label, current, digits, target, operator, unit]) => dashKpi(label,
+    `${dashValue(current, digits)} / ${Number.isFinite(target) ? operator + dashValue(target) : '—'}`, unit)).join('');
+  return `<section class="card dash-card" aria-labelledby="dash-scoreboard">
+    <h2 class="dash-heading" id="dash-scoreboard">6周冲刺记分牌</h2>
+    <div class="dash-strength">${lifts || dashMissing}</div>
+    <div class="dash-cardio dash-divided">${cardio}</div>
+  </section>`;
+}
+
+function renderDashBodyHistory() {
+  const rows = snapshot.longterm_18m || [];
+  const weights = rows.map(row => row.wt);
+  const vo2 = rows.map(row => row.vo2);
+  const hasWeight = weights.some(Number.isFinite);
+  const hasVo2 = vo2.some(Number.isFinite);
+  if (!hasWeight && !hasVo2) return dashMissing;
+  const weightColor = 'var(--chart-blue)';
+  const vo2Color = 'var(--chart-green)';
+  const plot = dashPlot(rows.length, hasWeight && hasVo2);
+  const weightBounds = hasWeight ? dashBounds(weights.filter(Number.isFinite)) : null;
+  const vo2Bounds = hasVo2 ? dashBounds(vo2.filter(Number.isFinite)) : null;
+  const chart = dashAxes(plot, rows.map(row => row.m), weightBounds || vo2Bounds, 1,
+    hasWeight ? vo2Bounds : null, hasWeight ? weightColor : vo2Color, vo2Color)
+    + (hasWeight ? dashLine(plot, weightBounds, weights, weightColor) : '')
+    + (hasVo2 ? dashLine(plot, vo2Bounds, vo2, vo2Color, { dashed: true }) : '');
+  const details = rows.map((row, i) => Number.isFinite(weights[i]) || Number.isFinite(vo2[i])
+    ? `${row.m} · 体重 ${dashValue(row.wt, 2, ' kg')} · VO₂max ${dashValue(row.vo2, 1, ' mL/kg/min')}` : '');
+  return dashLegend([['月中位体重 (kg)', weightColor], ['月中位 VO₂max (mL/kg/min)', vo2Color, true]])
+    + dashChart('月度体重与最大摄氧量', chart, details, plot);
+}
+
+function renderDashRhrHistory() {
+  const history = snapshot.rhr_history || {};
+  const rows = (history.annual || []).filter(row => Number.isFinite(row.min) && Number.isFinite(row.avg));
+  if (!rows.length) return dashMissing;
+  const plot = dashPlot(rows.length);
+  const bounds = dashBounds(rows.flatMap(row => [row.min, row.avg]));
+  const bars = rows.map((row, i) => {
+    const top = plot.y(row.avg, bounds);
+    const bottom = plot.y(row.min, bounds);
+    const x = plot.x(i);
+    const isRecord = row.yr === history.all_time_min_date?.slice(0, 4) && row.min === history.all_time_min;
+    const color = isRecord ? 'var(--chart-green)' : 'var(--chart-blue)';
+    return `<line x1="${x}" x2="${x}" y1="${top}" y2="${bottom}" stroke="${color}" stroke-opacity=".52" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="${x}" cy="${top}" r="3.5" fill="${color}"/>
+      <circle cx="${x}" cy="${bottom}" r="3.5" fill="var(--card)" stroke="${color}" stroke-width="1.5"/>`;
+  }).join('');
+  const details = rows.map(row => `${row.yr} 年 · 最低 ${dashValue(row.min)} · 平均 ${dashValue(row.avg, 1)} bpm · ${dashValue(row.n, 0, ' 天')}`);
+  const record = Number.isFinite(history.all_time_min) ? `<div class="dash-record dash-divided">
+    <div><div class="dash-caption">历史最低静息心率</div><strong>${dashValue(history.all_time_min, 0, ' bpm')}</strong></div>
+    <time class="dash-caption">${dashEscape(history.all_time_min_date)}</time></div>` : '';
+  return `<p class="dash-caption" style="margin-top:10px">实心 平均 · 空心 最低 (bpm)</p>
+    ${dashChart('年度最低及平均静息心率', dashAxes(plot, rows.map(row => row.yr), bounds) + bars, details, plot)}
+    ${record}`;
+}
+
+function renderDashHistory() {
+  const years = snapshot.rhr_history?.annual || [];
+  const span = years.length > 1 ? ` (${dashEscape(years[0].yr)}–${dashEscape(years.at(-1).yr)})` : '';
+  return `<section class="card dash-card" aria-labelledby="dash-history">
+    <h2 class="dash-heading" id="dash-history">19个月体态心肺 + 5年静息心率</h2>
+    <div class="dash-divided">${dashPills('history', '长期趋势', [['body', '体重 &amp; VO₂max (19月)'], ['rhr', '5年静息心率' + span]])}</div>
+    <div id="dash-history-chart"></div>
+  </section>`;
+}
+
+function renderDashFeed() {
+  const rows = (snapshot.recent_activities || []).map(({ d, ico, lbl, dur, km, hr, kcal }) => `<li class="dash-activity">
+    <span class="dash-sport" aria-hidden="true">${dashEscape(ico || '•')}</span>
+    <div><strong>${dashEscape(lbl)}</strong><time class="dash-caption">${dashEscape(d)}</time></div>
+    <div class="dash-activity-stats">
+      <strong>${dashValue(dur, 0, ' min')}${Number.isFinite(km) ? ` · ${dashValue(km, 2, ' km')}` : ''}</strong>
+      <div class="dash-caption">${dashValue(hr, 0, ' bpm')} · ${dashValue(kcal, 0, ' kcal')}</div>
+    </div>
+  </li>`).join('');
+  return `<section class="card dash-card dash-wide" aria-labelledby="dash-activities">
+    <h2 class="dash-heading" id="dash-activities">近期全项目动态</h2>
+    ${rows ? `<ul class="dash-feed" aria-labelledby="dash-activities" tabindex="0">${rows}</ul>` : dashMissing}
+  </section>`;
+}
+
+function renderDashChart(group) {
+  if (group === 'metric') group = 'recovery';
+  const element = document.getElementById('dash-' + group + '-chart');
+  if (!element) return;
+  if (group === 'load') {
+    element.innerHTML = dashDailyLoad(dashDaily(snapshot.daily_30d).slice(-Number(dashView.load)), snapshot.training_load?.chronic_28d_kcal);
+  } else if (group === 'recovery') {
+    element.innerHTML = renderDashRecoveryChart();
+  } else if (group === 'history') {
+    element.innerHTML = dashView.history === 'rhr' ? renderDashRhrHistory() : renderDashBodyHistory();
+  }
+}
+
+function renderDashboard() {
+  if (!snapshot.readiness_detail) {
+    dashRoot.innerHTML = `<section class="card dash-card dash-empty">
+      <h1 class="dash-heading">尚未同步个人数据</h1>
+      <p class="dash-caption">点右上角完成绑定后自动载入 5 年全量运动面板</p>
+      <button type="button" class="dash-action dash-action-primary" onclick="switchTab('sync')">前往同步绑定</button>
+    </section>`;
+    return;
+  }
+  dashRoot.innerHTML = `<div class="dash-grid">${renderDashHero(snapshot.readiness_detail)}
+    ${renderDashLoad(snapshot.training_load)}${renderDashRecovery()}${renderDashScoreboard()}
+    ${renderDashHistory()}${renderDashFeed()}</div>`;
+  ['load', 'recovery', 'history'].forEach(renderDashChart);
+}
+
+function showDashPoint(point) {
+  if (!point?.dataset.dashPoint) return;
+  const block = point.closest('.dash-chart-block');
+  block.querySelector('.is-selected')?.classList.remove('is-selected');
+  point.classList.add('is-selected');
+  block.querySelector('[data-dash-detail]').textContent = point.dataset.dashPoint;
+}
+
+dashRoot.addEventListener('click', event => {
+  const button = event.target.closest('[data-dash-choice]');
+  if (!button) {
+    showDashPoint(event.target.closest('[data-dash-point]'));
+    return;
+  }
+  const { dashGroup, dashChoice } = button.dataset;
+  dashView[dashGroup] = dashChoice;
+  button.parentElement.querySelectorAll('button').forEach(option => {
+    option.setAttribute('aria-pressed', String(option === button));
+  });
+  renderDashChart(dashGroup);
+});
+dashRoot.addEventListener('pointerover', event => showDashPoint(event.target.closest('[data-dash-point]')));
+dashRoot.addEventListener('focusin', event => showDashPoint(event.target.closest('[data-dash-point]')));
+dashRoot.addEventListener('keydown', event => {
+  const point = event.target.closest('[data-dash-point]');
+  if (!point || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+  const points = Array.from(point.parentElement.querySelectorAll('[data-dash-point]'));
+  const next = points[points.indexOf(point) + (event.key === 'ArrowRight' ? 1 : -1)];
+  event.preventDefault();
+  if (!next) return;
+  point.setAttribute('tabindex', '-1');
+  next.setAttribute('tabindex', '0');
+  next.focus();
+});
+
 // BODY & WATCH MODULE
 function triggerWatchShortcut() {
   location.href = 'shortcuts://run-shortcut?name=SyncFitnessHealth';
 }
 
 function renderBodyTab() {
+  const baseline = plan.athlete?.waist_baseline_cm;
+  document.getElementById('waistBaseline').textContent = Number.isFinite(baseline) ? `（基线 ${baseline.toFixed(1)} cm）` : '';
   const box = document.getElementById('vitalsCard');
   const v = snapshot.latest_vitals;
   if (v) {
@@ -913,7 +1491,7 @@ async function syncNow(manual) {
   if (!cfg) {
     dot.classList.remove('ok');
     txt.textContent = '未绑定';
-    if (manual) switchTab('sync', document.querySelectorAll('.tab-item')[3]);
+    if (manual) switchTab('sync');
     return;
   }
   txt.textContent = '同步中...';
@@ -935,9 +1513,13 @@ async function syncNow(manual) {
       }
     }
     if (files['dashboard_snapshot.json']?.content) {
-      snapshot = JSON.parse(files['dashboard_snapshot.json'].content);
-      localStorage.setItem(LS.SNAPSHOT, JSON.stringify(snapshot));
+      const remoteSnapshot = JSON.parse(files['dashboard_snapshot.json'].content);
+      if (remoteSnapshot && snapshotTimestamp(remoteSnapshot) >= snapshotTimestamp(snapshot)) {
+        snapshot = remoteSnapshot;
+        localStorage.setItem(LS.SNAPSHOT, JSON.stringify(snapshot));
+      }
     }
+    renderDashboard();
 
     // 2. Merge local events into remote phone_events.json by event_id
     let remoteEvents = [];
@@ -996,7 +1578,7 @@ if ('serviceWorker' in navigator) {
 checkHashPairing();
 initDietDate();
 renderTrain();
-if (isHomeScreen && !getCfg()) switchTab('sync', document.querySelectorAll('.tab-item')[3]);
+renderDashboard();
 syncNow(false);
 </script>
 </body>
