@@ -254,7 +254,14 @@
     align-items: center;
     justify-content: center;
   }
-  .gauge-ring svg { width: 82px; height: 82px; overflow: visible; }
+  .gauge-ring svg { width: 84px; height: 84px; overflow: visible; }
+  .gauge-arc {
+    transition: stroke-dashoffset 0.72s var(--ease);
+    animation: ringIn 0.72s var(--ease) both;
+  }
+  @keyframes ringIn {
+    from { stroke-dashoffset: 213.6; opacity: 0.45; }
+  }
   .gauge-center {
     position: absolute;
     inset: 0;
@@ -426,18 +433,86 @@
     flex-wrap: wrap;
     align-items: center;
   }
+  .pill-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 2px 1px 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .pill-strip::-webkit-scrollbar { display: none; }
   .mini-chip {
-    padding: 5px 10px;
+    flex: 0 0 auto;
+    padding: 6px 12px;
     border-radius: 999px;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--text-2);
     background: var(--surface-2);
+    white-space: nowrap;
   }
   .mini-chip.active {
     background: var(--text);
     color: var(--surface);
+    box-shadow: var(--shadow-pill);
   }
+  .span-toggle {
+    display: inline-flex;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .span-toggle button { color: var(--text-3); padding: 2px 3px; }
+  .span-toggle button.active { color: var(--text); font-weight: 700; }
+
+  /* 2x2 Anchor Lift Trophy Grid */
+  .trophy-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .trophy-tile {
+    background: var(--surface-2);
+    border-radius: 16px;
+    padding: 13px 13px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .trophy-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+  .trophy-name { font-size: 12px; font-weight: 600; color: var(--text-2); }
+  .trophy-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--green-soft);
+    color: var(--green);
+  }
+  .trophy-val {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+  .trophy-val small { font-size: 11px; font-weight: 600; color: var(--text-3); margin-left: 2px; }
+  .trophy-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    color: var(--text-3);
+    font-weight: 500;
+  }
+  .trophy-bar { height: 4px; border-radius: 999px; background: var(--ring-track); overflow: hidden; }
+  .trophy-bar > i { display: block; height: 100%; border-radius: 999px; background: var(--text); transition: width 0.5s var(--ease); }
+  .trophy-bar > i.ready { background: var(--green); }
 
   /* Charts */
   .chart-wrap {
@@ -759,6 +834,7 @@
     padding: 0 18px;
   }
   .dock {
+    position: relative;
     pointer-events: auto;
     width: 100%;
     max-width: 380px;
@@ -772,9 +848,25 @@
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     padding: 5px;
-    gap: 4px;
+    --dock-idx: 0;
+  }
+  .dock-thumb {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    width: calc((100% - 10px) / 4);
+    height: calc(100% - 10px);
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: var(--shadow-pill);
+    transform: translateX(calc(var(--dock-idx) * 100%));
+    transition: transform 0.34s cubic-bezier(0.22, 1.08, 0.36, 1);
+    pointer-events: none;
+    z-index: 0;
   }
   .dock-btn {
+    position: relative;
+    z-index: 1;
     border-radius: 999px;
     display: flex;
     flex-direction: column;
@@ -786,9 +878,7 @@
     font-weight: 600;
   }
   .dock-btn.active {
-    background: var(--surface);
     color: var(--text);
-    box-shadow: var(--shadow-pill);
   }
 
   /* Desktop Responsive Expansion */
@@ -978,7 +1068,8 @@
 
 <!-- Floating Frosted Bevel Dock -->
 <div class="dock-wrap">
-  <nav class="dock" aria-label="主导航">
+  <nav id="mainDock" class="dock" aria-label="主导航">
+    <div class="dock-thumb" aria-hidden="true"></div>
     <button class="dock-btn active" data-tab="dash" onclick="switchTab('dash', this)">
       <svg class="ico" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
       <span>状态</span>
@@ -1034,10 +1125,8 @@ let activeTab = 'dash';
 let activeDietPreset = null;
 let checkedFoods = new Set();
 let fallbackMode = false;
-let trendMode = 'recovery'; // recovery | load | longterm | route
-let recMetric = 'hrv';      // hrv | rhr | slp | steps
+let trendView = 'hrv';      // hrv | rhr | slp | load | steps | body19m | rhr5y | route
 let daySpan = 14;           // 14 | 30
-let longMode = 'body';      // body | rhr5y
 let progTab = 'score';      // score | weekly | feed
 let timerSec = 0;
 let timerInt = null;
@@ -1090,6 +1179,10 @@ function switchTab(name, btn) {
   activeTab = name;
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.getElementById('tab-' + name).classList.add('active');
+  const order = ['dash', 'train', 'diet', 'sync'];
+  const idx = Math.max(0, order.indexOf(name));
+  const dock = document.getElementById('mainDock');
+  if (dock) dock.style.setProperty('--dock-idx', idx);
   document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   const titles = { dash: '今日状态', train: '训练处方', diet: '备餐营养', sync: '手表与同步' };
   document.getElementById('hdrTitle').textContent = titles[name] || 'Hybrid';
@@ -1121,20 +1214,24 @@ function smoothPath(pts) {
 
 function ringSvg(pct, color1, color2, id) {
   const r = 34, c = 2 * Math.PI * r;
-  const clamped = Math.max(0.04, Math.min(1, pct));
+  const clamped = Math.max(0.05, Math.min(1, pct));
   const off = c * (1 - clamped);
   return `
-    <svg viewBox="0 0 82 82">
+    <svg viewBox="0 0 84 84">
       <defs>
         <linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stop-color="${color1}"/>
           <stop offset="100%" stop-color="${color2}"/>
         </linearGradient>
+        <filter id="${id}Glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="2" stdDeviation="2.6" flood-color="${color1}" flood-opacity="0.32"/>
+        </filter>
       </defs>
-      <circle cx="41" cy="41" r="${r}" fill="none" stroke="var(--ring-track)" stroke-width="7.5"/>
-      <circle cx="41" cy="41" r="${r}" fill="none" stroke="url(#${id})" stroke-width="7.5"
+      <circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--ring-track)" stroke-width="8"/>
+      <circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--hairline)" stroke-width="8.5" opacity="0.6"/>
+      <circle class="gauge-arc" cx="42" cy="42" r="${r}" fill="none" stroke="url(#${id})" stroke-width="8"
         stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"
-        transform="rotate(-90 41 41)"/>
+        filter="url(#${id}Glow)" transform="rotate(-90 42 42)"/>
     </svg>`;
 }
 
@@ -1185,7 +1282,7 @@ function renderDashboard() {
   const slpPct = Math.min(100, Math.round((slpMin / 480) * 100));
 
   triEl.innerHTML = `
-    <div class="gauge-tile" onclick="trendMode='load';renderTrendsCard();">
+    <div class="gauge-tile" onclick="trendView='load';renderTrendsCard();">
       <div class="gauge-ring">
         ${ringSvg(strainPct / 100, '#2563EB', '#60A5FA', 'gStrain')}
         <div class="gauge-center"><div class="gauge-num">${strainPct}%</div><div class="gauge-unit">负荷</div></div>
@@ -1193,7 +1290,7 @@ function renderDashboard() {
       <div class="gauge-lbl">训练负荷</div>
       <div class="gauge-meta">ACWR ${tl.acwr != null ? tl.acwr.toFixed(2) : '—'}</div>
     </div>
-    <div class="gauge-tile" onclick="trendMode='recovery';recMetric='hrv';renderTrendsCard();">
+    <div class="gauge-tile" onclick="trendView='hrv';renderTrendsCard();">
       <div class="gauge-ring">
         ${ringSvg(recScore / 100, recColor[0], recColor[1], 'gRec')}
         <div class="gauge-center"><div class="gauge-num">${recScore}%</div><div class="gauge-unit">${rd.band==='green'?'绿灯':(rd.band==='red'?'红灯':'黄灯')}</div></div>
@@ -1201,7 +1298,7 @@ function renderDashboard() {
       <div class="gauge-lbl">晨间恢复</div>
       <div class="gauge-meta">HRV ${rd.hrv?.val ?? '—'} ms</div>
     </div>
-    <div class="gauge-tile" onclick="trendMode='recovery';recMetric='slp';renderTrendsCard();">
+    <div class="gauge-tile" onclick="trendView='slp';renderTrendsCard();">
       <div class="gauge-ring">
         ${ringSvg(slpPct / 100, '#5B5CE6', '#A5B4FC', 'gSlp')}
         <div class="gauge-center"><div class="gauge-num">${slpH}</div><div class="gauge-unit">小时</div></div>
@@ -1318,20 +1415,23 @@ function renderTrendsCard() {
   const el = document.getElementById('bevelTrends');
   if (!el || !snapshot.daily_30d) return;
 
-  const segHtml = `
-    <div class="card-head" style="margin-bottom:10px;">
+  const isDaily = ['hrv', 'rhr', 'slp', 'load', 'steps'].includes(trendView);
+  const views = [
+    ['hrv', 'HRV'], ['rhr', '静息心率'], ['slp', '睡眠'], ['load', '负荷'],
+    ['steps', '步数'], ['body19m', '体重 & VO₂'], ['rhr5y', '历年心率'], ['route', 'R01赛道']
+  ];
+  const headHtml = `
+    <div class="card-head" style="margin-bottom:8px;">
       <div class="card-title">趋势与轨迹</div>
-      ${(trendMode === 'recovery' || trendMode === 'load') ? `
-        <div class="chip-row">
-          <button class="mini-chip ${daySpan===14?'active':''}" onclick="daySpan=14;renderTrendsCard()">14天</button>
-          <button class="mini-chip ${daySpan===30?'active':''}" onclick="daySpan=30;renderTrendsCard()">30天</button>
+      ${isDaily ? `
+        <div class="span-toggle">
+          <button class="${daySpan===14?'active':''}" onclick="daySpan=14;renderTrendsCard()">14天</button>
+          <span style="color:var(--hairline)">/</span>
+          <button class="${daySpan===30?'active':''}" onclick="daySpan=30;renderTrendsCard()">30天</button>
         </div>` : ''}
     </div>
-    <div class="seg-ctrl" style="margin-bottom:12px;">
-      <button class="seg-btn ${trendMode==='recovery'?'active':''}" onclick="trendMode='recovery';renderTrendsCard()">恢复</button>
-      <button class="seg-btn ${trendMode==='load'?'active':''}" onclick="trendMode='load';renderTrendsCard()">负荷</button>
-      <button class="seg-btn ${trendMode==='longterm'?'active':''}" onclick="trendMode='longterm';renderTrendsCard()">长期</button>
-      <button class="seg-btn ${trendMode==='route'?'active':''}" onclick="trendMode='route';renderTrendsCard()">R01赛道</button>
+    <div class="pill-strip" style="margin-bottom:6px;">
+      ${views.map(([k, lbl]) => `<button class="mini-chip ${trendView===k?'active':''}" onclick="trendView='${k}';renderTrendsCard()">${lbl}</button>`).join('')}
     </div>`;
 
   let bodyHtml = '';
@@ -1339,35 +1439,25 @@ function renderTrendsCard() {
   const anomMap = {};
   (snapshot.anomalies_30d || []).forEach(a => { anomMap[a.d] = a; });
 
-  if (trendMode === 'recovery') {
+  if (['hrv', 'rhr', 'slp', 'steps'].includes(trendView)) {
     const cfg = {
-      hrv: { lbl: 'HRV (ms)', key: 'hrv', col: 'var(--indigo)', base: snapshot.readiness_detail?.hrv?.base, unit: 'ms', scale: 1 },
-      rhr: { lbl: '静息心率', key: 'rhr', col: 'var(--amber)', base: snapshot.readiness_detail?.rhr?.base, unit: 'bpm', scale: 1 },
-      slp: { lbl: '睡眠 (h)', key: 'slp', col: 'var(--blue)', base: snapshot.readiness_detail?.sleep?.base_min ? snapshot.readiness_detail.sleep.base_min/60 : 7.0, unit: 'h', scale: 1/60 },
-      steps: { lbl: '步数', key: 'steps', col: 'var(--green)', base: 7000, unit: '步', scale: 1 }
-    }[recMetric];
-
-    const subPills = `
-      <div class="chip-row" style="margin-bottom:8px;">
-        <button class="mini-chip ${recMetric==='hrv'?'active':''}" onclick="recMetric='hrv';renderTrendsCard()">HRV</button>
-        <button class="mini-chip ${recMetric==='rhr'?'active':''}" onclick="recMetric='rhr';renderTrendsCard()">RHR</button>
-        <button class="mini-chip ${recMetric==='slp'?'active':''}" onclick="recMetric='slp';renderTrendsCard()">睡眠</button>
-        <button class="mini-chip ${recMetric==='steps'?'active':''}" onclick="recMetric='steps';renderTrendsCard()">步数</button>
-      </div>`;
+      hrv: { key: 'hrv', col: 'var(--indigo)', base: snapshot.readiness_detail?.hrv?.base, unit: 'ms', scale: 1 },
+      rhr: { key: 'rhr', col: 'var(--amber)', base: snapshot.readiness_detail?.rhr?.base, unit: 'bpm', scale: 1 },
+      slp: { key: 'slp', col: 'var(--blue)', base: snapshot.readiness_detail?.sleep?.base_min ? snapshot.readiness_detail.sleep.base_min/60 : 7.0, unit: 'h', scale: 1/60 },
+      steps: { key: 'steps', col: 'var(--green)', base: 7000, unit: '步', scale: 1 }
+    }[trendView];
 
     const vals = days.map(d => d[cfg.key] != null ? d[cfg.key] * cfg.scale : null);
     const valid = vals.filter(v => v != null);
     const vmin = Math.min(...valid, cfg.base || Infinity) * 0.92;
     const vmax = Math.max(...valid, cfg.base || -Infinity) * 1.08;
-    const W = 340, H = 152, pl = 6, pr = 6, pt = 14, pb = 22;
+    const W = 340, H = 164, pl = 6, pr = 6, pt = 14, pb = 22;
     const cw = W - pl - pr, ch = H - pt - pb;
     const xOf = i => pl + (i / Math.max(1, days.length - 1)) * cw;
     const yOf = v => pt + (1 - (v - vmin) / Math.max(0.01, vmax - vmin)) * ch;
 
     const pts = [];
-    days.forEach((d, i) => {
-      if (vals[i] != null) pts.push([xOf(i), yOf(vals[i]), d, vals[i]]);
-    });
+    days.forEach((d, i) => { if (vals[i] != null) pts.push([xOf(i), yOf(vals[i]), d, vals[i]]); });
     const lineD = smoothPath(pts);
     const areaD = pts.length ? `${lineD} L${pts[pts.length-1][0].toFixed(1)},${H-pb} L${pts[0][0].toFixed(1)},${H-pb} Z` : '';
     const baseY = cfg.base != null ? yOf(cfg.base) : null;
@@ -1375,12 +1465,13 @@ function renderTrendsCard() {
 
     const dots = pts.map(([x, y, d, v]) => {
       const an = anomMap[d.d];
-      const vStr = recMetric === 'steps' ? Math.round(v) : v.toFixed(1);
+      const vStr = trendView === 'steps' ? Math.round(v) : v.toFixed(1);
       const tip = `${d.d.slice(5)} · ${vStr} ${cfg.unit}${an ? ' · ' + an.tags.join('/') : ''}`;
       return an
-        ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${an.tags.length>1?'var(--red-soft)':'var(--amber-soft)'}" onclick="setTrendReadout('${esc(tip)}')"/>
-           <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8" fill="${an.tags.length>1?'var(--red)':'var(--amber)'}" onclick="setTrendReadout('${esc(tip)}')"/>`
-        : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.2" fill="${cfg.col}" opacity="0.85" onclick="setTrendReadout('${esc(tip)}')"/>`;
+        ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="${an.tags.length>1?'var(--red-soft)':'var(--amber-soft)'}" onclick="setTrendReadout('${esc(tip)}',${x.toFixed(1)})"/>
+           <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8" fill="${an.tags.length>1?'var(--red)':'var(--amber)'}" onclick="setTrendReadout('${esc(tip)}',${x.toFixed(1)})"/>`
+        : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="transparent" onclick="setTrendReadout('${esc(tip)}',${x.toFixed(1)})"/>
+           <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.2" fill="${cfg.col}" opacity="0.85" style="pointer-events:none"/>`;
     }).join('');
 
     const xTicks = [0, Math.floor(days.length/2), days.length-1].map(idx =>
@@ -1388,23 +1479,23 @@ function renderTrendsCard() {
     ).join('');
 
     bodyHtml = `
-      ${subPills}
       <div class="chart-wrap">
         <svg viewBox="0 0 ${W} ${H}" class="chart-svg">
           <defs><linearGradient id="trGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${cfg.col}" stop-opacity="0.22"/><stop offset="100%" stop-color="${cfg.col}" stop-opacity="0"/></linearGradient></defs>
           ${baseY != null ? `<line x1="${pl}" y1="${baseY.toFixed(1)}" x2="${W-pr}" y2="${baseY.toFixed(1)}" stroke="var(--text-3)" stroke-opacity="0.3" stroke-dasharray="4,4"/>` : ''}
+          <line id="trendCrosshair" x1="-10" y1="${pt}" x2="-10" y2="${H-pb}" stroke="var(--text-3)" opacity="0" stroke-width="1"/>
           <path d="${areaD}" fill="url(#trGrad)"/>
           <path d="${lineD}" fill="none" stroke="${cfg.col}" stroke-width="2.6" stroke-linecap="round"/>
           ${dots}
           ${xTicks}
         </svg>
         <div id="trendReadout" class="chart-readout">
-          <span>近${daySpan}天均值 <strong>${recMetric==='steps'?Math.round(avg):avg.toFixed(1)} ${cfg.unit}</strong></span>
-          <span>基线 ${cfg.base ? (recMetric==='steps'?Math.round(cfg.base):cfg.base.toFixed(1)) : '—'}</span>
+          <span>近${daySpan}天均值 <strong>${trendView==='steps'?Math.round(avg):avg.toFixed(1)} ${cfg.unit}</strong></span>
+          <span>基线 ${cfg.base ? (trendView==='steps'?Math.round(cfg.base):cfg.base.toFixed(1)) : '—'}</span>
         </div>
       </div>`;
-  } else if (trendMode === 'load') {
-    const W = 340, H = 152, pl = 4, pr = 4, pt = 14, pb = 22;
+  } else if (trendView === 'load') {
+    const W = 340, H = 164, pl = 4, pr = 4, pt = 14, pb = 22;
     const cw = W - pl - pr, ch = H - pt - pb;
     const maxA = Math.max(850, ...days.map(d => d.act || 0));
     const base = snapshot.training_load?.chronic_28d_kcal || 380;
@@ -1418,91 +1509,77 @@ function renderTrendsCard() {
       const sp = d.sp || [];
       const col = sp.includes('str') ? 'var(--blue)' : (sp.includes('run') ? 'var(--green)' : (sp.includes('bball') ? 'var(--amber)' : 'var(--ring-track)'));
       const tip = `${d.d.slice(5)} · 活跃 ${Math.round(v)} kcal${d.wmin ? ' · 运动 ' + Math.round(d.wmin) + 'min' : ''}`;
-      return `<rect x="${x.toFixed(1)}" y="${(pt + ch - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(4, w/2).toFixed(1)}" fill="${col}" onclick="setTrendReadout('${esc(tip)}')"/>`;
+      return `<rect x="${x.toFixed(1)}" y="${(pt + ch - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(4, w/2).toFixed(1)}" fill="${col}" onclick="setTrendReadout('${esc(tip)}',${(x+w/2).toFixed(1)})"/>`;
     }).join('');
     const xTicks = [0, Math.floor(days.length/2), days.length-1].map(idx =>
       days[idx] ? `<text x="${(pl + idx*bw + bw/2).toFixed(1)}" y="${H-4}" text-anchor="${idx===0?'start':(idx===days.length-1?'end':'middle')}" font-size="10" fill="var(--text-3)">${days[idx].d.slice(5)}</text>` : ''
     ).join('');
     bodyHtml = `
-      <div class="chip-row" style="margin-bottom:6px;font-size:11px;color:var(--text-3);">
-        <span><b style="color:var(--blue)">●</b> 力量</span>
-        <span><b style="color:var(--green)">●</b> 跑步</span>
-        <span><b style="color:var(--amber)">●</b> 篮球</span>
-        <span style="margin-left:auto;">ACWR <b style="color:var(--text)">${snapshot.training_load?.acwr ?? '—'}</b></span>
-      </div>
       <div class="chart-wrap">
         <svg viewBox="0 0 ${W} ${H}" class="chart-svg">
           <line x1="${pl}" y1="${baseY.toFixed(1)}" x2="${W-pr}" y2="${baseY.toFixed(1)}" stroke="var(--text-3)" stroke-opacity="0.35" stroke-dasharray="4,4"/>
+          <line id="trendCrosshair" x1="-10" y1="${pt}" x2="-10" y2="${H-pb}" stroke="var(--text-3)" opacity="0" stroke-width="1"/>
           ${bars}
           ${xTicks}
         </svg>
         <div id="trendReadout" class="chart-readout">
           <span>近7天训练 <strong>${snapshot.training_load?.wmin_7d || 0} min · ${snapshot.training_load?.rkm_7d || 0} km</strong></span>
-          <span>28天基线 ${Math.round(base)} kcal</span>
+          <span>ACWR ${snapshot.training_load?.acwr ?? '—'}</span>
         </div>
       </div>`;
-  } else if (trendMode === 'longterm') {
-    const sub = `
-      <div class="chip-row" style="margin-bottom:8px;">
-        <button class="mini-chip ${longMode==='body'?'active':''}" onclick="longMode='body';renderTrendsCard()">19月体重 & VO₂max</button>
-        <button class="mini-chip ${longMode==='rhr5y'?'active':''}" onclick="longMode='rhr5y';renderTrendsCard()">历年静息心率</button>
+  } else if (trendView === 'body19m') {
+    const ms = snapshot.longterm_18m || [];
+    const W = 340, H = 164, pl = 6, pr = 6, pt = 14, pb = 22;
+    const cw = W - pl - pr, ch = H - pt - pb;
+    const xOf = i => pl + (i / Math.max(1, ms.length - 1)) * cw;
+    const yW = v => pt + (1 - (v - 70) / 16) * ch;
+    const yV = v => pt + (1 - (v - 38) / 15) * ch;
+    const wPts = ms.map((m,i) => m.wt != null ? [xOf(i), yW(m.wt)] : null).filter(Boolean);
+    const vPts = ms.map((m,i) => m.vo2 != null ? [xOf(i), yV(m.vo2)] : null).filter(Boolean);
+    const xTicks = [0, Math.floor(ms.length/2), ms.length-1].map(idx =>
+      ms[idx] ? `<text x="${xOf(idx).toFixed(1)}" y="${H-4}" text-anchor="${idx===0?'start':(idx===ms.length-1?'end':'middle')}" font-size="10" fill="var(--text-3)">${ms[idx].m}</text>` : ''
+    ).join('');
+    const wVals = ms.map(m => m.wt).filter(v => v != null);
+    const vVals = ms.map(m => m.vo2).filter(v => v != null);
+    const wRange = wVals.length ? `${Math.max(...wVals).toFixed(1)} → ${Math.min(...wVals).toFixed(1)} → ${wVals[wVals.length-1].toFixed(1)} kg` : '—';
+    const vPeak = vVals.length ? Math.max(...vVals).toFixed(1) : '—';
+    bodyHtml = `
+      <div class="chart-wrap">
+        <svg viewBox="0 0 ${W} ${H}" class="chart-svg">
+          <path d="${smoothPath(wPts)}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="${smoothPath(vPts)}" fill="none" stroke="var(--green)" stroke-width="2.1" stroke-dasharray="4,3" stroke-linecap="round"/>
+          ${xTicks}
+        </svg>
+        <div class="chart-readout">
+          <span><b style="color:var(--blue)">—</b> 体重 ${wRange}</span>
+          <span><b style="color:var(--green)">--</b> VO₂max 峰 ${vPeak}</span>
+        </div>
       </div>`;
-    if (longMode === 'body') {
-      const ms = snapshot.longterm_18m || [];
-      const W = 340, H = 152, pl = 6, pr = 6, pt = 14, pb = 22;
-      const cw = W - pl - pr, ch = H - pt - pb;
-      const xOf = i => pl + (i / Math.max(1, ms.length - 1)) * cw;
-      const yW = v => pt + (1 - (v - 70) / 16) * ch;
-      const yV = v => pt + (1 - (v - 38) / 15) * ch;
-      const wPts = ms.map((m,i) => m.wt != null ? [xOf(i), yW(m.wt)] : null).filter(Boolean);
-      const vPts = ms.map((m,i) => m.vo2 != null ? [xOf(i), yV(m.vo2)] : null).filter(Boolean);
-      const xTicks = [0, Math.floor(ms.length/2), ms.length-1].map(idx =>
-        ms[idx] ? `<text x="${xOf(idx).toFixed(1)}" y="${H-4}" text-anchor="${idx===0?'start':(idx===ms.length-1?'end':'middle')}" font-size="10" fill="var(--text-3)">${ms[idx].m}</text>` : ''
-      ).join('');
-      const wVals = ms.map(m => m.wt).filter(v => v != null);
-      const vVals = ms.map(m => m.vo2).filter(v => v != null);
-      const wRange = wVals.length ? `${Math.max(...wVals).toFixed(1)} → ${Math.min(...wVals).toFixed(1)} → ${wVals[wVals.length-1].toFixed(1)} kg` : '—';
-      const vPeak = vVals.length ? Math.max(...vVals).toFixed(1) : '—';
-      bodyHtml = `
-        ${sub}
-        <div class="chart-wrap">
-          <svg viewBox="0 0 ${W} ${H}" class="chart-svg">
-            <path d="${smoothPath(wPts)}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="${smoothPath(vPts)}" fill="none" stroke="var(--green)" stroke-width="2.1" stroke-dasharray="4,3" stroke-linecap="round"/>
-            ${xTicks}
-          </svg>
-          <div class="chart-readout">
-            <span><b style="color:var(--blue)">—</b> 体重 ${wRange}</span>
-            <span><b style="color:var(--green)">--</b> VO₂max 峰 ${vPeak}</span>
-          </div>
-        </div>`;
-    } else {
-      const ann = snapshot.rhr_history?.annual || [];
-      const W = 340, H = 152, pl = 10, pr = 10, pt = 18, pb = 22;
-      const cw = W - pl - pr, ch = H - pt - pb;
-      const bw = cw / Math.max(1, ann.length);
-      const yOf = v => pt + (1 - (v - 35) / 30) * ch;
-      const cols = ann.map((a, i) => {
-        const cx = pl + i * bw + bw / 2;
-        const yMin = yOf(a.min), yAvg = yOf(a.avg);
-        return `
-          <line x1="${cx.toFixed(1)}" y1="${yAvg.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yMin.toFixed(1)}" stroke="var(--ring-track)" stroke-width="8" stroke-linecap="round"/>
-          <circle cx="${cx.toFixed(1)}" cy="${yAvg.toFixed(1)}" r="4.5" fill="var(--amber)"/>
-          <circle cx="${cx.toFixed(1)}" cy="${yMin.toFixed(1)}" r="4.5" fill="${a.min<=39?'var(--green)':'var(--blue)'}"/>
-          <text x="${cx.toFixed(1)}" y="${yAvg-8}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-2)">${a.avg}</text>
-          <text x="${cx.toFixed(1)}" y="${yMin+13}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${a.min<=39?'var(--green)':'var(--blue)'}">${a.min}</text>
-          <text x="${cx.toFixed(1)}" y="${H-3}" text-anchor="middle" font-size="10" fill="var(--text-3)">${a.yr}</text>`;
-      }).join('');
-      bodyHtml = `
-        ${sub}
-        <div class="chart-wrap">
-          <svg viewBox="0 0 ${W} ${H}" class="chart-svg">${cols}</svg>
-          <div class="chart-readout">
-            <span>历史最低 <strong>${snapshot.rhr_history?.all_time_min ?? '—'} bpm</strong>${snapshot.rhr_history?.all_time_min_date ? ' (' + snapshot.rhr_history.all_time_min_date + ')' : ''}</span>
-            <span>上点年均 · 下点年最低</span>
-          </div>
-        </div>`;
-    }
+  } else if (trendView === 'rhr5y') {
+    const ann = snapshot.rhr_history?.annual || [];
+    const W = 340, H = 164, pl = 10, pr = 10, pt = 18, pb = 22;
+    const cw = W - pl - pr, ch = H - pt - pb;
+    const bw = cw / Math.max(1, ann.length);
+    const yOf = v => pt + (1 - (v - 35) / 30) * ch;
+    const cols = ann.map((a, i) => {
+      const cx = pl + i * bw + bw / 2;
+      const yMin = yOf(a.min), yAvg = yOf(a.avg);
+      return `
+        <line x1="${cx.toFixed(1)}" y1="${yAvg.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yMin.toFixed(1)}" stroke="var(--ring-track)" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="${cx.toFixed(1)}" cy="${yAvg.toFixed(1)}" r="4.5" fill="var(--amber)"/>
+        <circle cx="${cx.toFixed(1)}" cy="${yMin.toFixed(1)}" r="4.5" fill="${a.min<=39?'var(--green)':'var(--blue)'}"/>
+        <text x="${cx.toFixed(1)}" y="${yAvg-8}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-2)">${a.avg}</text>
+        <text x="${cx.toFixed(1)}" y="${yMin+13}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${a.min<=39?'var(--green)':'var(--blue)'}">${a.min}</text>
+        <text x="${cx.toFixed(1)}" y="${H-3}" text-anchor="middle" font-size="10" fill="var(--text-3)">${a.yr}</text>`;
+    }).join('');
+    bodyHtml = `
+      <div class="chart-wrap">
+        <svg viewBox="0 0 ${W} ${H}" class="chart-svg">${cols}</svg>
+        <div class="chart-readout">
+          <span>历史最低 <strong>${snapshot.rhr_history?.all_time_min ?? '—'} bpm</strong>${snapshot.rhr_history?.all_time_min_date ? ' (' + snapshot.rhr_history.all_time_min_date + ')' : ''}</span>
+          <span>上点年均 · 下点年最低</span>
+        </div>
+      </div>`;
   } else {
     const r01 = snapshot.huiyang_r01 || {};
     const poly = r01.poly || [];
@@ -1510,8 +1587,8 @@ function renderTrendsCard() {
     const ptsStr = poly.map(p => `${(14 + p[0]*1.1).toFixed(1)},${(14 + p[1]*1.1).toFixed(1)}`).join(' ');
     const fmtP = s => s ? `${Math.floor(s/60)}'${String(Math.round(s%60)).padStart(2,'0')}"` : '—';
     bodyHtml = `
-      <div style="display:grid;grid-template-columns:124px 1fr;gap:12px;align-items:center;">
-        <div style="background:var(--surface-2);border-radius:16px;padding:6px;display:flex;align-items:center;justify-content:center;height:136px;">
+      <div style="display:grid;grid-template-columns:124px 1fr;gap:12px;align-items:center;margin-top:6px;">
+        <div style="background:var(--surface-2);border-radius:16px;padding:6px;display:flex;align-items:center;justify-content:center;height:142px;">
           ${poly.length ? `<svg viewBox="0 0 138 138" width="118" height="118"><polyline points="${ptsStr}" fill="none" stroke="var(--green)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>` : '<span class="card-sub">暂无轨迹</span>'}
         </div>
         <div class="feed-list">
@@ -1524,12 +1601,14 @@ function renderTrendsCard() {
       </div>`;
   }
 
-  el.innerHTML = segHtml + bodyHtml;
+  el.innerHTML = headHtml + bodyHtml;
 }
 
-function setTrendReadout(text) {
+function setTrendReadout(text, xPos) {
   const el = document.getElementById('trendReadout');
   if (el) el.innerHTML = `<strong>${text}</strong><span>点击其他点切换</span>`;
+  const ch = document.getElementById('trendCrosshair');
+  if (ch && xPos != null) { ch.setAttribute('x1', xPos); ch.setAttribute('x2', xPos); ch.setAttribute('opacity', '0.38'); }
 }
 
 function renderProgressCard() {
@@ -1546,23 +1625,27 @@ function renderProgressCard() {
   if (progTab === 'score') {
     const sb = snapshot.strength_scoreboard || [];
     const kpi = snapshot.cardio_kpis || {};
+    const readySet = new Set((snapshot.weekly_digest?.next_progression || []).filter(p => p.ready).map(p => p.name));
     body = `
-      <div class="prog-list">
+      <div class="trophy-grid">
         ${sb.map(s => {
           const pct = s.lower_better
-            ? Math.max(12, Math.min(100, ((35 - s.cur) / (35 - s.tgt6)) * 100))
-            : Math.max(12, Math.min(100, (s.cur / s.tgt6) * 100));
+            ? Math.max(14, Math.min(100, ((35 - s.cur) / (35 - s.tgt6)) * 100))
+            : Math.max(14, Math.min(100, (s.cur / s.tgt6) * 100));
+          const isReady = readySet.has(s.name);
           return `
-            <div class="prog-item">
-              <div class="prog-top">
-                <span class="prog-name">${esc(s.name)}</span>
-                <span class="prog-meta">${s.cur} → ${s.tgt6} ${esc(s.unit)}</span>
+            <div class="trophy-tile">
+              <div class="trophy-top">
+                <span class="trophy-name">${esc(s.name)}</span>
+                ${isReady ? `<span class="trophy-badge">${s.lower_better ? '-2.5' : '+2.5'}</span>` : ''}
               </div>
-              <div class="prog-track"><div class="prog-fill" style="width:${pct.toFixed(0)}%"></div></div>
+              <div class="trophy-val">${s.cur}<small>${esc(s.unit)}</small></div>
+              <div class="trophy-bar"><i class="${isReady ? 'ready' : ''}" style="width:${pct.toFixed(0)}%"></i></div>
+              <div class="trophy-foot"><span>6周目标 ${s.tgt6}</span><span>${Math.round(pct)}%</span></div>
             </div>`;
         }).join('')}
       </div>
-      <div class="kpi-mini-grid">
+      <div class="kpi-mini-grid" style="margin-top:10px;">
         <div class="kpi-mini"><div class="k-l">VO₂max</div><div class="k-v">${kpi.vo2 ?? '—'} <span style="font-size:11px;color:var(--text-3)">/ ${kpi.vo2_tgt||48}</span></div></div>
         <div class="kpi-mini"><div class="k-l">1分钟心率恢复</div><div class="k-v">${kpi.hrr ?? '—'} <span style="font-size:11px;color:var(--text-3)">/ ${kpi.hrr_tgt||33} bpm</span></div></div>
         <div class="kpi-mini"><div class="k-l">触地时间 GCT</div><div class="k-v">${kpi.gct ?? '—'} <span style="font-size:11px;color:var(--text-3)">/ ≤${kpi.gct_tgt||285} ms</span></div></div>
