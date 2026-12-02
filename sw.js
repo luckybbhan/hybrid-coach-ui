@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hybrid-coach-v3';
+const CACHE_NAME = 'hybrid-coach-v4';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {

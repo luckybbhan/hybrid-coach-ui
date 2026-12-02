@@ -214,7 +214,7 @@
   .dash-action { min-height: 44px; padding: 7px 4px; border-radius: 8px; }
   .dash-action-primary, .dash-pill[aria-pressed="true"] { color: #dceaff; background: #172b48; border-color: #41699d; }
   .dash-action:hover, .dash-pill:hover { border-color: #76afff; }
-  .dash-action:focus-visible, .dash-pill:focus-visible, .dash-feed:focus-visible { outline: 2px solid var(--chart-blue); outline-offset: 2px; }
+  .dash-action:focus-visible, .dash-pill:focus-visible, .dash-feed:focus-visible { outline: 2px solid var(--chart-blue, #69a9ff); outline-offset: 2px; }
   .dash-pills { display: flex; flex-wrap: wrap; gap: 4px; }
   .dash-pill { border-radius: 999px; min-height: 34px; padding: 4px 8px; }
   .dash-acwr { display: flex; align-items: center; gap: 10px; margin: 11px 0; }
@@ -255,17 +255,42 @@
   .dash-activity-stats { text-align: right; }
   .dash-empty { display: grid; gap: 12px; justify-items: start; padding-block: 28px; }
   .dash-empty .dash-action { padding-inline: 14px; }
+  .session-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 5px; }
+  .session-heading .dash-pill { min-height: 44px; margin-inline-start: auto; padding-inline: 12px; }
+  .fallback-note { margin-block: 5px 2px; color: var(--text); }
+  .lift-pr { margin-top: 8px; padding: 8px 10px; border-radius: 8px; color: #9ce9be; background: #182c25; font-size: 13px; }
+  .lift-pr:empty { display: none; }
+  .dash-diagnosis { display: grid; gap: 8px; border-block-start: 1px solid var(--border); padding-top: 10px; }
+  .dash-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; color: var(--tone); background: color-mix(in srgb, var(--tone) 14%, var(--bg)); font-size: 12px; font-weight: 700; }
+  .dash-tone-green { --tone: var(--chart-green); }
+  .dash-tone-amber { --tone: #ffd27d; }
+  .dash-tone-red { --tone: #ff9ba3; }
+  .dash-tone-blue { --tone: var(--chart-blue); }
+  .dash-vectors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .dash-vector { display: flex; align-items: center; justify-content: space-between; gap: 3px; padding: 5px 7px; border-radius: 6px; background: var(--bg); color: var(--muted); font-size: 12px; }
+  .dash-vector strong { color: var(--text); font-size: 15px; line-height: 1; }
+  .dash-digest table { width: 100%; margin-top: 9px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .dash-digest :is(th, td) { border-bottom: 1px solid var(--border); padding: 5px 4px; text-align: right; }
+  .dash-digest th { color: var(--muted); font-weight: 500; }
+  .dash-digest th:first-child { text-align: left; }
+  .dash-digest td:nth-child(2) { color: var(--text); font-weight: 700; }
+  .dash-digest td:last-child { color: var(--muted); }
+  .dash-cues { list-style: none; display: grid; gap: 5px; margin-top: 7px; font-size: 13px; }
+  .dash-cue-ready { color: var(--chart-green); }
+  .dash-route { display: block; width: 100%; height: 140px; margin-top: 10px; background: var(--bg); border-radius: 8px; }
+  .dash-route polyline { fill: none; stroke: var(--chart-green); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   .dash-no-data { padding: 20px 0; }
   @media (min-width: 780px) {
     .container { max-width: 960px; }
     .dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
     .dash-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 16px 28px; }
-    .dash-actions { grid-column: 1 / -1; }
+    .dash-actions, .dash-diagnosis { grid-column: 1 / -1; }
+    .dash-hero-with-digest { grid-column: auto; grid-template-columns: minmax(0, 1fr); align-content: start; }
   }
 </style>
 </head>
 <body>
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status"></div>
 
 <div class="container">
   <div class="topbar">
@@ -395,7 +420,7 @@
 </nav>
 
 <script>
-const DEFAULT_PLAN = {"version": 0, "round": {"round_id": 0, "name": "请先绑定同步库", "goal_summary": "绑定后自动加载训练与饮食计划", "current_slot_index": 0}, "days": [{"slot_index": 0, "slot_code": "D1", "type": "rest", "diet_day_type": "upper", "name": "等待同步课表", "est_minutes": 0, "instructions": "请在同步页完成绑定。"}], "diet_presets": {"upper": {"label": "待同步", "target_kcal": 0, "target_protein_g": 0, "default_items": []}}, "pantry": []};
+const DEFAULT_PLAN = {"version":0,"round":{"round_id":0,"name":"请先绑定同步库","goal_summary":"绑定后自动加载训练与饮食计划","current_slot_index":0},"days":[{"slot_index":0,"slot_code":"D1","type":"rest","diet_day_type":"upper","name":"等待同步课表","est_minutes":0,"instructions":"请在同步页完成绑定。"}],"diet_presets":{"upper":{"label":"待同步","target_kcal":0,"target_protein_g":0,"default_items":[]}},"pantry":[]};
 const DEFAULT_SNAPSHOT = {};
 
 const LS = {
@@ -529,6 +554,37 @@ function ensureSlotDraft(slotIdx) {
   return key;
 }
 
+const ANCHOR_LIFTS = new Set(['barbell_bench_press', 'barbell_back_squat', 'conventional_deadlift', 'assisted_pullup']);
+const MOVEMENT_PREP = new Set(['vertical_jump', 'pogo_jumps']);
+
+function toggleFallbackMode() {
+  saveExtraField();
+  const key = ensureSlotDraft(roundState.active_slot);
+  draft[key].fallback = !draft[key].fallback;
+  localStorage.setItem(LS.DRAFT, JSON.stringify(draft));
+  renderTrain();
+  document.getElementById('fallbackMode')?.focus();
+}
+
+function liftAchievement(ex, completed) {
+  if (!ANCHOR_LIFTS.has(ex.key) || !ex.sets.length) return '';
+  const sets = completed.slice(0, ex.sets.length);
+  if (sets.length !== ex.sets.length || !sets.every(s => s.done && s.r > 0)) return '';
+  const assisted = ex.key === 'assisted_pullup';
+  const mass = snapshot.latest_body?.weight_kg ?? snapshot.weekly_digest?.recent?.kg;
+  const estimates = sets.map(s => (assisted ? mass - s.w : s.w) * (1 + s.r / 30));
+  const best = Math.max(...estimates);
+  const epley = Number.isFinite(best) && best > 0 ? ` · 预估1RM ${Math.round(best)}kg` : '';
+  const ready = sets.every((s, i) => s.r >= ex.sets[i].r && (assisted ? s.w <= ex.sets[i].w : s.w >= ex.sets[i].w));
+  if (!ready) return `🏆 计划组数完成！${epley} · 下次保持计划目标`;
+  const weight = (assisted ? Math.max : Math.min)(...sets.map(s => s.w));
+  if (assisted && weight === 0) return `🏆 本项满额达标！${epley} · 自重引体`;
+  const delta = assisted ? Math.min(weight, 2.5) : 2.5;
+  const next = assisted ? weight - delta : weight + delta;
+  const change = assisted ? `−${delta}kg 辅助` : '+2.5kg';
+  return `🏆 本项满额达标！${epley} · 下次建议 ${change} → ${Math.round(next * 100) / 100}kg`;
+}
+
 function renderTrain() {
   if (roundState.round_id !== plan.round.round_id) {
     roundState = { round_id: plan.round.round_id, active_slot: plan.round.current_slot_index || 0, completed_slots: [] };
@@ -561,18 +617,27 @@ function renderTrain() {
   if (day.type === 'strength') {
     const dKey = ensureSlotDraft(roundState.active_slot);
     const sDraft = draft[dKey];
+    const fallback = Boolean(sDraft.fallback);
+    const core = day.exercises.map((ex, i) => [ex, i])
+      .filter(([ex]) => !MOVEMENT_PREP.has(ex.key)).slice(0, 2).map(([, i]) => i);
 
     const headerCard = document.createElement('div');
     headerCard.className = 'cue-box';
-    headerCard.innerHTML = `<strong>${day.slot_code} · ${day.name}</strong>（约 ${day.est_minutes} min）<br/>🔥 热身：${day.warmup}<br/>💡 提示：${day.post_cardio}`;
+    headerCard.innerHTML = `<div class="session-heading">
+      <strong>${day.slot_code} · ${day.name}${fallback ? '' : `（约 ${day.est_minutes} min）`}</strong>
+      <button type="button" class="dash-pill" id="fallbackMode" aria-pressed="${fallback}" onclick="toggleFallbackMode()">⚡ 20分钟保底模式</button>
+      </div>${fallback ? '<p class="fallback-note">状态欠佳时完成前2个主项各3组即算达标，绝不断更！</p>'
+        : `🔥 热身：${day.warmup}<br/>💡 提示：${day.post_cardio}`}`;
     area.appendChild(headerCard);
 
     day.exercises.forEach((ex, exIdx) => {
+      if (fallback && !core.includes(exIdx)) return;
       const exDraft = sDraft.exercises[exIdx];
       const card = document.createElement('div');
       card.className = 'card ex-card';
       let setsHtml = '';
-      exDraft.sets.forEach((st, stIdx) => {
+      const visibleSets = fallback ? exDraft.sets.slice(0, 3) : exDraft.sets;
+      visibleSets.forEach((st, stIdx) => {
         const step = ex.step || 1;
         setsHtml += `
           <div class="set-row ${st.done ? 'done' : ''}">
@@ -593,7 +658,7 @@ function renderTrain() {
               </div>
               <span class="unit-lbl">次数</span>
             </div>
-            <button class="chk-btn" onclick="toggleSet(${exIdx},${stIdx},${ex.rest_sec},'${ex.name}')">✓</button>
+            <button class="chk-btn" aria-label="第${stIdx + 1}组完成" aria-pressed="${st.done}" onclick="toggleSet(${exIdx},${stIdx})">✓</button>
           </div>`;
       });
 
@@ -606,9 +671,10 @@ function renderTrain() {
           <span class="rest-tag">休 ${ex.rest_sec}s</span>
         </div>
         ${setsHtml}
-        <div style="display:flex;justify-content:flex-end;">
+        <p class="lift-pr" id="lift-pr-${exIdx}">${dashEscape(liftAchievement(ex, exDraft.sets))}</p>
+        ${fallback ? '' : `<div style="display:flex;justify-content:flex-end;">
           <button class="small-btn" onclick="addExtraSet(${exIdx})">+ 加一组</button>
-        </div>
+        </div>`}
       `;
       area.appendChild(card);
     });
@@ -623,12 +689,12 @@ function renderTrain() {
         </div>
         <div class="field">
           <label>整体体感 RPE (1-10)</label>
-          <input type="number" step="0.5" id="sessionRpe" placeholder="7.5" />
+          <input type="number" step="0.5" id="sessionRpe" value="${sDraft.rpe ?? ''}" placeholder="7.5" onchange="saveExtraField()" />
         </div>
       </div>
       <div class="field" style="margin-top:8px;">
         <label>训练备注（如占机替换、疲劳感）</label>
-        <input type="text" id="sessionNote" value="${sDraft.notes || ''}" placeholder="动作顺畅 / 留3次余力" onchange="saveExtraField()" />
+        <input type="text" id="sessionNote" value="${dashEscape(sDraft.notes)}" placeholder="动作顺畅 / 留3次余力" onchange="saveExtraField()" />
       </div>
       <button class="primary-btn" style="margin-top:12px;" onclick="finishStrengthSession()">✅ 完成今日训练并同步</button>
     `;
@@ -672,8 +738,12 @@ function modSet(exIdx, stIdx, field, delta) {
 
 function setVal(exIdx, stIdx, field, val) {
   const dKey = ensureSlotDraft(roundState.active_slot);
-  draft[dKey].exercises[exIdx].sets[stIdx][field] = Math.max(0, Number(val) || 0);
+  const ex = plan.days[roundState.active_slot].exercises[exIdx];
+  const sets = draft[dKey].exercises[exIdx].sets;
+  sets[stIdx][field] = Math.max(0, Number(val) || 0);
   localStorage.setItem(LS.DRAFT, JSON.stringify(draft));
+  const badge = document.getElementById(`lift-pr-${exIdx}`);
+  if (badge) badge.textContent = liftAchievement(ex, sets);
 }
 
 function addExtraSet(exIdx) {
@@ -689,23 +759,29 @@ function saveExtraField() {
   const dKey = ensureSlotDraft(roundState.active_slot);
   const pc = document.getElementById('postCardioMin');
   const nt = document.getElementById('sessionNote');
+  const rpe = document.getElementById('sessionRpe');
   if (pc) draft[dKey].post_cardio = Number(pc.value) || 0;
   if (nt) draft[dKey].notes = nt.value;
+  if (rpe) draft[dKey].rpe = rpe.value;
   localStorage.setItem(LS.DRAFT, JSON.stringify(draft));
 }
 
 // Rest Countdown Timer with Web Audio Chime
 let timerEnd = 0;
 let timerInt = null;
-function toggleSet(exIdx, stIdx, restSec, exName) {
+function toggleSet(exIdx, stIdx) {
   const dKey = ensureSlotDraft(roundState.active_slot);
-  const st = draft[dKey].exercises[exIdx].sets[stIdx];
+  const ex = plan.days[roundState.active_slot].exercises[exIdx];
+  const sets = draft[dKey].exercises[exIdx].sets;
+  const st = sets[stIdx];
+  const previous = liftAchievement(ex, sets);
   st.done = !st.done;
+  if (st.done) draft[dKey].started_at ||= Date.now();
   localStorage.setItem(LS.DRAFT, JSON.stringify(draft));
   renderTrain();
-  if (st.done && restSec > 0) {
-    startTimer(restSec, `${exName} · 第${stIdx + 1}组完成`);
-  }
+  if (st.done && ex.rest_sec > 0) startTimer(ex.rest_sec, `${ex.name} · 第${stIdx + 1}组完成`);
+  const achievement = liftAchievement(ex, sets);
+  if (!previous && achievement) toast(achievement);
 }
 
 function startTimer(sec, label) {
@@ -795,6 +871,8 @@ function finishStrengthSession() {
   const rpe = Number(document.getElementById('sessionRpe')?.value) || null;
   const postCardio = Number(document.getElementById('postCardioMin')?.value) || 0;
   const notes = document.getElementById('sessionNote')?.value || '';
+  const elapsed = (Date.now() - sDraft.started_at) / 60000;
+  const duration = Number.isFinite(elapsed) && elapsed < 360 ? Math.max(1, Math.round(elapsed)) : null;
 
   pushEvent('workout', {
     id: `w-${todayISO()}-${day.slot_code.toLowerCase()}-${Date.now().toString().slice(-4)}`,
@@ -802,6 +880,7 @@ function finishStrengthSession() {
     round_id: plan.round.round_id,
     slot_code: `${day.slot_code} ${day.name.split('·')[0].trim()}`,
     title: day.name,
+    duration_min: duration,
     post_cardio_min: postCardio,
     rpe,
     notes,
@@ -1011,10 +1090,53 @@ function dashSignal(label, value, comparison, level) {
   </div>`;
 }
 
-function renderDashHero(readiness) {
+function renderDashCoherence(coherence) {
+  if (!coherence) return '';
+  const { state, tone, summary, illness_alert, vectors } = coherence;
+  const toneClass = ['green', 'amber', 'red', 'blue'].includes(tone) ? tone : 'blue';
+  const directions = { up: ['↑', '上升'], down: ['↓', '下降'], flat: ['→', '持平'] };
+  const cells = [['load', '负荷', ' kcal'], ['rhr', 'RHR', ' bpm'], ['hrv', 'HRV', ' ms'], ['sleep', '睡眠', ' min']].map(([key, label, unit]) => {
+    const vector = vectors?.[key];
+    const present = Number.isFinite(vector?.val) && Number.isFinite(vector?.base);
+    const [arrow, trend] = present ? directions[vector.dir] || directions.flat : ['—', '暂无基线对比'];
+    const detail = `${label} ${trend}${present ? ` · 近7天 ${dashValue(vector.val, 1, unit)} / 基线 ${dashValue(vector.base, 1, unit)}` : ''}`;
+    return `<span class="dash-vector" title="${dashEscape(detail)}" aria-label="${dashEscape(detail)}">${label}<strong>${arrow}</strong></span>`;
+  }).join('');
+  return `<div class="dash-diagnosis" aria-label="四象限同向诊断">
+    <div class="dash-head"><span class="dash-badge dash-tone-${toneClass}">${dashEscape(state)}</span>
+      <span class="dash-caption">近7天 / 前28天</span></div>
+    <div class="dash-vectors">${cells}</div>
+    <p class="dash-caption">${dashEscape(summary)}</p>
+    ${illness_alert ? '<div><strong class="dash-badge dash-tone-red">🤒 疑似非训练应激/生病预警</strong></div>' : ''}
+  </div>`;
+}
+
+function renderWeeklyDigest(digest) {
+  if (!digest?.recent || !digest?.prior) return '';
+  const { recent, prior, next_progression } = digest;
+  const rows = [
+    ['活跃训练日', 'days', 0, ' 天'], ['训练时长', 'min', 0, ' min'], ['跑步距离', 'km', 1, ' km'],
+    ['中位体重', 'kg', 2, ' kg'], ['平均睡眠', 'sleep_h', 1, ' h'],
+  ].map(([label, key, digits, unit]) =>
+    `<tr><th scope="row">${label}</th><td>${dashValue(recent[key], digits, unit)}</td><td>${dashValue(prior[key], digits, unit)}</td></tr>`);
+  const counts = value => ['green', 'yellow', 'red'].map(k => dashValue(value?.readiness?.[k])).join(' / ');
+  rows.push(`<tr><th scope="row">就绪（绿/黄/红）</th><td>${counts(recent)}</td><td>${counts(prior)}</td></tr>`);
+  const cues = (next_progression || []).map(({ ready, cue }) =>
+    `<li${ready ? ' class="dash-cue-ready"' : ''}>${dashEscape(cue)}</li>`).join('');
+  const anomalies = snapshot.anomalies_30d?.length || 0;
+  return `<section class="card dash-card dash-digest" aria-labelledby="dash-digest">
+    <div class="dash-head"><h2 class="dash-heading" id="dash-digest">📋 本周教练复盘卡</h2>
+      <span class="dash-badge dash-tone-${anomalies ? 'amber' : 'blue'}">近30天异常 ${anomalies} 天</span></div>
+    <table aria-label="近两周训练与恢复比较"><thead><tr><th scope="col">指标</th><th scope="col">近7天</th><th scope="col">前7天</th></tr></thead>
+      <tbody>${rows.join('')}</tbody></table>
+    ${cues ? `<div class="dash-divided"><h3 class="dash-caption">下次力量目标</h3><ul class="dash-cues">${cues}</ul></div>` : ''}
+  </section>`;
+}
+
+function renderDashHero(readiness = {}) {
   const { score, band, label, date, action, sleep, rhr, hrv } = readiness;
   const progress = Number.isFinite(score) ? Math.min(100, Math.max(0, score)) : 0;
-  return `<section class="card dash-card dash-wide dash-hero" aria-labelledby="dash-readiness"
+  return `<section class="card dash-card dash-wide dash-hero${snapshot.weekly_digest ? ' dash-hero-with-digest' : ''}" aria-labelledby="dash-readiness"
     style="--readiness-color:${DASH_READINESS[band] || 'var(--muted)'}">
     <div class="dash-hero-main">
       <svg class="dash-gauge" viewBox="0 0 104 104" role="img" aria-label="就绪分 ${dashValue(score)} / 100">
@@ -1027,7 +1149,7 @@ function renderDashHero(readiness) {
       <div>
         <time class="dash-caption">${dashEscape(date)}</time>
         <h1 class="dash-band" id="dash-readiness">${dashEscape(label || '今日就绪状态')}</h1>
-        <p class="dash-verdict">${dashEscape(action)}</p>
+        <p class="dash-verdict">${dashEscape(action || '等待睡眠、静息心率与 HRV 同步')}</p>
       </div>
     </div>
     <div class="dash-signals">
@@ -1035,6 +1157,7 @@ function renderDashHero(readiness) {
       ${dashSignal('昨日 RHR', dashValue(rhr?.val, 0, ' bpm'), '基线 ' + dashValue(rhr?.base), rhr?.lvl)}
       ${dashSignal('昨日 HRV', dashValue(hrv?.val, 1, ' ms'), '较基线 ' + dashSigned(hrv?.delta_pct, 1, '%'), hrv?.lvl)}
     </div>
+    ${renderDashCoherence(snapshot.coherence)}
     <div class="dash-actions">
       <button type="button" class="dash-action" onclick="triggerWatchShortcut()">⚡ 同步手表</button>
       <button type="button" class="dash-action dash-action-primary" onclick="switchTab('train')">🏋️ 去练今日课</button>
@@ -1230,14 +1353,32 @@ function renderDashRecoveryChart() {
     : null;
   const bounds = dashBounds(Number.isFinite(baseline) ? [...observed, baseline] : observed);
   const plot = dashPlot(rows.length);
+  const anomalies = new Map((snapshot.anomalies_30d || []).map(day => [day.d, day]));
+  const markers = rows.map((row, i) => {
+    const anomaly = anomalies.get(row.d);
+    if (!anomaly) return '';
+    const x = plot.x(i);
+    const y = Number.isFinite(series[i]) ? plot.y(series[i], bounds) : plot.top + 5;
+    const color = anomaly.tags.length > 1 ? '#ff8d98' : '#ffd27d';
+    return `<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="${color}" stroke-opacity=".5"/>
+      <circle cx="${x}" cy="${y}" r="3.1" fill="${color}" stroke="var(--card)" stroke-width="1"/>`;
+  }).join('');
   const chart = dashAxes(plot, rows.map(row => row.d.slice(5)), bounds, digits)
     + dashLine(plot, bounds, series, color, { gradient: 'dash-recovery-fill' })
-    + dashBaseline(plot, bounds, baseline);
-  const details = rows.map((row, i) => Number.isFinite(series[i])
-    ? `${row.d} · ${label} ${dashValue(series[i], digits, ' ' + unit)}` : '');
+    + dashBaseline(plot, bounds, baseline) + markers;
+  const details = rows.map((row, i) => {
+    const point = Number.isFinite(series[i]) ? `${label} ${dashValue(series[i], digits, ' ' + unit)}` : '';
+    const anomaly = anomalies.get(row.d);
+    return point || anomaly
+      ? [row.d, point, anomaly && `${anomaly.tags.join('、')}（${anomaly.detail}）`].filter(Boolean).join(' · ')
+      : '';
+  });
+  const anomalyLegend = markers ? `<div class="dash-legend dash-caption" title="静息心率高出基线至少5 bpm、HRV较基线降低至少25%，或睡眠少于330分钟">
+    <span><i class="dash-swatch" style="--swatch:#ffd27d" aria-hidden="true"></i>单项异常</span>
+    <span><i class="dash-swatch" style="--swatch:#ff8d98" aria-hidden="true"></i>多项异常</span></div>` : '';
   const average = observed.reduce((a, b) => a + b, 0) / observed.length;
   return `${dashLegend([[`${label} (${unit})`, color], [`前28天中位数 ${dashValue(baseline, digits)}`, 'var(--muted)', true]])}
-    ${dashChart(`${label}最近${dashView.recovery}天`, chart, details, plot)}
+    ${anomalyLegend}${dashChart(`${label}最近${dashView.recovery}天`, chart, details, plot)}
     <div class="dash-summary dash-caption dash-divided">
       <span>最低 <strong>${dashValue(Math.min(...observed), digits)}</strong></span>
       <span>最高 <strong>${dashValue(Math.max(...observed), digits)}</strong></span>
@@ -1339,12 +1480,56 @@ function renderDashRhrHistory() {
     ${record}`;
 }
 
+function renderDashRoute() {
+  const route = snapshot.huiyang_r01 || {};
+  const points = (route.poly || []).filter(point =>
+    Array.isArray(point) && point.length === 2 && point.every(n => Number.isFinite(n) && n >= 0 && n <= 100));
+  const track = points.length > 1 ? `<svg class="dash-route" viewBox="0 0 100 100" role="img" aria-label="同路线轨迹">
+    <polyline points="${points.map(point => point.join(',')).join(' ')}"/>
+    <circle cx="${points[0][0]}" cy="${points[0][1]}" r="2.6" fill="var(--chart-blue)"/>
+  </svg>` : '';
+  const sameRoute = route.runs || [];
+  const clusterRuns = route.cluster_runs || [];
+  const isCluster = sameRoute.length < 2 && clusterRuns.length > 1;
+  const runs = (isCluster ? clusterRuns : sameRoute).slice().reverse();
+  const context = isCluster
+    ? `<p class="dash-caption" style="margin-top:8px">已确认同路线 ${sameRoute.length} 次 · 下图为 R01 路线簇对照</p>`
+    : '';
+  const pace = runs.map(row => row.pace_s);
+  const hr = runs.map(row => row.hr);
+  const paces = pace.filter(Number.isFinite);
+  const rates = hr.filter(Number.isFinite);
+  if (!paces.length && !rates.length) return track || dashMissing;
+  const plot = dashPlot(runs.length, Boolean(paces.length && rates.length));
+  const paceBounds = paces.length ? dashBounds(paces) : null;
+  const hrBounds = rates.length ? dashBounds(rates) : null;
+  const paceColor = 'var(--chart-green)';
+  const hrColor = 'var(--chart-orange)';
+  const chart = dashAxes(plot, runs.map(row => String(row.d).slice(5)), paceBounds || hrBounds, 0,
+    paceBounds ? hrBounds : null, paceBounds ? paceColor : hrColor, hrColor)
+    + (paceBounds ? dashLine(plot, paceBounds, pace, paceColor) : '')
+    + (hrBounds ? dashLine(plot, hrBounds, hr, hrColor, { dashed: true }) : '');
+  const time = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}/km`;
+  const details = runs.map(row => [row.d, Number.isFinite(row.pace_s) && time(Math.round(row.pace_s)),
+    Number.isFinite(row.hr) && dashValue(row.hr, 0, ' bpm'),
+    Number.isFinite(row.gct) && `触地 ${dashValue(row.gct, 0, ' ms')}`,
+    Number.isFinite(row.km) && dashValue(row.km, 2, ' km')].filter(Boolean).join(' · '));
+  return track + context + dashLegend([
+    ...(paceBounds ? [['配速 (秒/km)', paceColor]] : []),
+    ...(hrBounds ? [['平均心率 (bpm)', hrColor, true]] : []),
+  ]) + dashChart(`最近${runs.length}次${isCluster ? 'R01 路线簇' : '同路线'}配速与心率`, chart, details, plot);
+}
+
 function renderDashHistory() {
   const years = snapshot.rhr_history?.annual || [];
   const span = years.length > 1 ? ` (${dashEscape(years[0].yr)}–${dashEscape(years.at(-1).yr)})` : '';
+  const options = [['body', '体重 &amp; VO₂max (19月)'], ['rhr', '5年静息心率' + span]];
+  if (snapshot.huiyang_r01?.runs?.length || snapshot.huiyang_r01?.poly?.length) {
+    options.push(['route', dashEscape(snapshot.huiyang_r01.label || '同赛道')]);
+  }
   return `<section class="card dash-card" aria-labelledby="dash-history">
     <h2 class="dash-heading" id="dash-history">19个月体态心肺 + 5年静息心率</h2>
-    <div class="dash-divided">${dashPills('history', '长期趋势', [['body', '体重 &amp; VO₂max (19月)'], ['rhr', '5年静息心率' + span]])}</div>
+    <div class="dash-divided">${dashPills('history', '长期趋势', options)}</div>
     <div id="dash-history-chart"></div>
   </section>`;
 }
@@ -1373,12 +1558,13 @@ function renderDashChart(group) {
   } else if (group === 'recovery') {
     element.innerHTML = renderDashRecoveryChart();
   } else if (group === 'history') {
-    element.innerHTML = dashView.history === 'rhr' ? renderDashRhrHistory() : renderDashBodyHistory();
+    const render = { body: renderDashBodyHistory, rhr: renderDashRhrHistory, route: renderDashRoute };
+    element.innerHTML = render[dashView.history]();
   }
 }
 
 function renderDashboard() {
-  if (!snapshot.readiness_detail) {
+  if (!snapshot.readiness_detail && !snapshot.daily_30d?.length && !snapshot.weekly_digest) {
     dashRoot.innerHTML = `<section class="card dash-card dash-empty">
       <h1 class="dash-heading">尚未同步个人数据</h1>
       <p class="dash-caption">点右上角完成绑定后自动载入 5 年全量运动面板</p>
@@ -1386,8 +1572,8 @@ function renderDashboard() {
     </section>`;
     return;
   }
-  dashRoot.innerHTML = `<div class="dash-grid">${renderDashHero(snapshot.readiness_detail)}
-    ${renderDashLoad(snapshot.training_load)}${renderDashRecovery()}${renderDashScoreboard()}
+  dashRoot.innerHTML = `<div class="dash-grid">${renderDashHero(snapshot.readiness_detail || undefined)}
+    ${renderWeeklyDigest(snapshot.weekly_digest)}${renderDashLoad(snapshot.training_load)}${renderDashRecovery()}${renderDashScoreboard()}
     ${renderDashHistory()}${renderDashFeed()}</div>`;
   ['load', 'recovery', 'history'].forEach(renderDashChart);
 }
