@@ -459,11 +459,14 @@
   }
   .span-toggle {
     display: inline-flex;
-    gap: 8px;
+    align-items: center;
+    gap: 6px;
     font-size: 12px;
     font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
-  .span-toggle button { color: var(--text-3); padding: 2px 3px; }
+  .span-toggle button { color: var(--text-3); padding: 2px 3px; white-space: nowrap; }
   .span-toggle button.active { color: var(--text); font-weight: 700; }
 
   /* 2x2 Anchor Lift Trophy Grid */
@@ -927,6 +930,7 @@
     <div class="dash-desktop-grid">
       <div class="dash-col">
         <div id="bevelInsight" class="card insight-card"></div>
+        <div id="bevelEnergy" class="card"></div>
         <div id="bevelMonitor" class="card"></div>
       </div>
       <div class="dash-col">
@@ -982,17 +986,21 @@
       </div>
     </div>
 
-    <div id="foodList" class="card"></div>
+    <div id="dietLoggedCard" class="card"></div>
 
     <div class="card">
-      <div class="card-title" style="margin-bottom:4px;">临时加餐 / 外食微调</div>
-      <div class="card-sub">可选填，直接计入今日总摄入与热量缺口</div>
+      <div class="card-title" style="margin-bottom:3px;">语音报餐为主 · 手动快速补记</div>
+      <div class="card-sub">吃完直接在对话里语音说吃了啥，AI 自动算 P/C/F 入库同步到这里；临时手记一笔也可直接填下方</div>
       <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-top:10px;">
-        <input id="extraName" placeholder="如 拿铁" style="padding:10px;border-radius:12px;border:1px solid var(--hairline);background:var(--surface-2);color:var(--text);font-size:13px;" />
+        <input id="extraName" placeholder="餐食名称 如牛肉面" style="padding:10px;border-radius:12px;border:1px solid var(--hairline);background:var(--surface-2);color:var(--text);font-size:13px;" />
         <input id="extraKcal" type="number" inputmode="numeric" placeholder="热量 kcal" oninput="updateDietTotals()" style="padding:10px;border-radius:12px;border:1px solid var(--hairline);background:var(--surface-2);color:var(--text);font-size:13px;" />
         <input id="extraProt" type="number" inputmode="decimal" placeholder="蛋白 g" oninput="updateDietTotals()" style="padding:10px;border-radius:12px;border:1px solid var(--hairline);background:var(--surface-2);color:var(--text);font-size:13px;" />
       </div>
-      <button class="primary-btn" style="margin-top:12px;" onclick="saveDietLog()">保存今日饮食并同步</button>
+      <button class="primary-btn" style="margin-top:12px;" onclick="saveDietLog()">保存今日饮食记录</button>
+      <details style="margin-top:12px;">
+        <summary style="font-size:12px;color:var(--text-3);cursor:pointer;font-weight:600;">展开常规备餐快捷勾选（26项）</summary>
+        <div id="foodList" style="margin-top:10px;"></div>
+      </details>
     </div>
   </section>
 
@@ -1128,6 +1136,7 @@ let fallbackMode = false;
 let trendView = 'hrv';      // hrv | rhr | slp | load | steps | body19m | rhr5y | route
 let daySpan = 14;           // 14 | 30
 let progTab = 'score';      // score | weekly | feed
+let ebDayIdx = 0;           // 0=latest, 1=yesterday, 2=2d ago
 let timerSec = 0;
 let timerInt = null;
 
@@ -1407,8 +1416,109 @@ function renderDashboard() {
     </div>
   `;
 
+  renderEnergyBankCard();
   renderTrendsCard();
   renderProgressCard();
+}
+
+function renderEnergyBankCard() {
+  const el = document.getElementById('bevelEnergy');
+  if (!el) return;
+  const days = snapshot.energy_bank_24h?.days || [];
+  if (!days.length) {
+    el.style.display = 'none';
+    return;
+  }
+  el.style.display = '';
+  const idx = Math.min(ebDayIdx, days.length - 1);
+  const day = days[idx];
+  const dayLbls = ['今天', '昨天', '前天'];
+  const slots = day.slots || [];
+  const W = 340, H = 148, pl = 6, pr = 6, pt = 14, pb = 22;
+  const cw = W - pl - pr, ch = H - pt - pb;
+  const xOf = s => pl + (s / 47) * cw;
+  const yOf = b => pt + (1 - Math.max(0, Math.min(100, b)) / 100) * ch;
+
+  // Ambient translucent bands for sleep / workout / high_stress
+  const slotW = cw / 47;
+  const bands = [];
+  slots.forEach(sl => {
+    if (sl.state === 'sleep') {
+      bands.push(`<rect x="${(xOf(sl.s) - slotW/2).toFixed(1)}" y="${pt}" width="${(slotW+0.5).toFixed(1)}" height="${ch}" fill="var(--indigo-soft)"/>`);
+    } else if (sl.state === 'workout') {
+      bands.push(`<rect x="${(xOf(sl.s) - slotW/2).toFixed(1)}" y="${pt}" width="${(slotW+0.5).toFixed(1)}" height="${ch}" fill="var(--blue-soft)"/>`);
+    } else if (sl.state === 'high_stress') {
+      bands.push(`<rect x="${(xOf(sl.s) - slotW/2).toFixed(1)}" y="${pt}" width="${(slotW+0.5).toFixed(1)}" height="${ch}" fill="var(--amber-soft)"/>`);
+    }
+  });
+
+  const pts = slots.map(sl => [xOf(sl.s), yOf(sl.bat), sl]);
+  const lineD = smoothPath(pts);
+  const areaD = pts.length ? `${lineD} L${pts[pts.length-1][0].toFixed(1)},${H-pb} L${pts[0][0].toFixed(1)},${H-pb} Z` : '';
+  const lastPt = pts[pts.length - 1];
+
+  const stZh = { sleep: '睡眠充电', workout: '训练消耗', high_stress: '高压紧绷', restorative: '放松恢复', normal: '平稳日常' };
+  const hitAreas = pts.map(([x, y, sl]) => {
+    const tip = `${sl.t} · 电量 ${Math.round(sl.bat)}%${sl.hr ? ' · HR ' + Math.round(sl.hr) : ''}${sl.st != null ? ' · 压力 ' + Math.round(sl.st) : ''} · ${stZh[sl.state] || ''}`;
+    return `<rect x="${(x - slotW/2).toFixed(1)}" y="${pt}" width="${Math.max(4, slotW).toFixed(1)}" height="${ch}" fill="transparent" onclick="setEbReadout('${esc(tip)}',${x.toFixed(1)})"/>`;
+  }).join('');
+
+  const xTicks = [[0,'00:00'],[12,'06:00'],[24,'12:00'],[36,'18:00'],[47,'24:00']].map(([s, lbl]) =>
+    `<text x="${xOf(s).toFixed(1)}" y="${H-4}" text-anchor="${s===0?'start':(s===47?'end':'middle')}" font-size="9.5" fill="var(--text-3)">${lbl}</text>`
+  ).join('');
+
+  const batColor = day.current_bat >= 65 ? 'var(--green)' : (day.current_bat >= 35 ? 'var(--amber)' : 'var(--red)');
+  const stPillCls = day.avg_stress >= 60 ? 'amber' : (day.avg_stress <= 35 ? 'green' : 'blue');
+
+  el.innerHTML = `
+    <div class="card-head" style="margin-bottom:6px;">
+      <div>
+        <div class="card-title">能量银行 · 24h</div>
+        <div class="card-sub">${day.d.slice(5)} · RHR基线 ${day.rhr_base || 58}</div>
+      </div>
+      <div class="span-toggle">
+        ${days.map((d, i) => `${i>0?'<span style="color:var(--hairline)">/</span>':''}<button class="${idx===i?'active':''}" onclick="ebDayIdx=${i};renderEnergyBankCard()">${dayLbls[i] || d.d.slice(5)}</button>`).join('')}
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
+      <div style="display:flex;align-items:baseline;gap:6px;">
+        <span style="font-size:28px;font-weight:700;letter-spacing:-0.04em;color:${batColor}">${day.current_bat}%</span>
+        <span class="card-sub">当前电量 · 峰 ${day.peak_bat}%</span>
+      </div>
+      <span class="pill ${stPillCls}">均压 ${day.avg_stress ?? '—'}</span>
+    </div>
+
+    <div class="chart-wrap" style="margin-top:4px;">
+      <svg viewBox="0 0 ${W} ${H}" class="chart-svg" style="height:152px;">
+        <defs>
+          <linearGradient id="ebGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--green)" stop-opacity="0.24"/>
+            <stop offset="100%" stop-color="var(--green)" stop-opacity="0.01"/>
+          </linearGradient>
+        </defs>
+        ${bands.join('')}
+        <line x1="${pl}" y1="${yOf(50).toFixed(1)}" x2="${W-pr}" y2="${yOf(50).toFixed(1)}" stroke="var(--text-3)" stroke-opacity="0.22" stroke-dasharray="3,3"/>
+        <line id="ebCrosshair" x1="-10" y1="${pt}" x2="-10" y2="${H-pb}" stroke="var(--text-3)" opacity="0" stroke-width="1"/>
+        <path d="${areaD}" fill="url(#ebGrad)"/>
+        <path d="${lineD}" fill="none" stroke="var(--green)" stroke-width="2.6" stroke-linecap="round"/>
+        ${lastPt ? `<circle cx="${lastPt[0].toFixed(1)}" cy="${lastPt[1].toFixed(1)}" r="5.5" fill="var(--green-soft)"/><circle cx="${lastPt[0].toFixed(1)}" cy="${lastPt[1].toFixed(1)}" r="3.2" fill="var(--green)" stroke="var(--surface)" stroke-width="1.5"/>` : ''}
+        ${hitAreas}
+        ${xTicks}
+      </svg>
+      <div id="ebReadout" class="chart-readout">
+        <span><b style="color:var(--indigo)">■</b> 睡眠 <b style="color:var(--blue);margin-left:5px">■</b> 训练 <b style="color:var(--amber);margin-left:5px">■</b> 高压 ${day.high_stress_min || 0}m</span>
+        <span>放松 ${day.restorative_min || 0}m</span>
+      </div>
+    </div>
+  `;
+}
+
+function setEbReadout(text, xPos) {
+  const el = document.getElementById('ebReadout');
+  if (el) el.innerHTML = `<strong>${text}</strong>`;
+  const ch = document.getElementById('ebCrosshair');
+  if (ch && xPos != null) { ch.setAttribute('x1', xPos); ch.setAttribute('x2', xPos); ch.setAttribute('opacity', '0.4'); }
 }
 
 function renderTrendsCard() {
@@ -2004,19 +2114,41 @@ function renderDiet() {
   const shortLbl = { lower: '大重日', upper: '巩固/球', run: '轻松跑', rest: '休息日' };
   const row = document.getElementById('presetRow');
   row.innerHTML = Object.entries(plan.diet_presets).map(([k, pr]) =>
-    `<button class="seg-btn ${activeDietPreset===k?'active':''}" onclick="activeDietPreset='${k}';checkedFoods=new Set(plan.diet_presets['${k}'].default_items);renderDiet();">${shortLbl[k] || pr.label.slice(0,4)}</button>`
+    `<button class="seg-btn ${activeDietPreset===k?'active':''}" onclick="activeDietPreset='${k}';checkedFoods=new Set();renderDiet();">${shortLbl[k] || pr.label.slice(0,4)}</button>`
   ).join('');
 
-  if (checkedFoods.size === 0 && plan.diet_presets[activeDietPreset]) {
-    checkedFoods = new Set(plan.diet_presets[activeDietPreset].default_items);
+  // Render voice/synced nutrition log for selected date
+  const selDate = document.getElementById('dietDate')?.value || todayISO();
+  const syncedLog = (snapshot.recent_nutrition || []).find(n => n.d === selDate) || null;
+  const localEv = events.find(e => e.type === 'nutrition' && e.payload?.date === selDate)?.payload || null;
+  const log = localEv || syncedLog;
+
+  const loggedCard = document.getElementById('dietLoggedCard');
+  if (loggedCard) {
+    if (log) {
+      const items = log.items || [];
+      loggedCard.innerHTML = `
+        <div class="card-head" style="margin-bottom:8px;">
+          <div class="card-title">已记餐食 (${selDate.slice(5)})</div>
+          <span class="pill green">${Math.round(log.actual_kcal || 0)} kcal · 蛋白 ${Math.round(log.protein_g ?? log.p ?? 0)}g</span>
+        </div>
+        <div class="feed-list">
+          ${items.map(nm => `<div class="feed-item" style="padding:7px 0;"><span class="feed-title">${esc(nm)}</span><span class="card-sub">已入账</span></div>`).join('') || '<div class="card-sub">已汇总入账</div>'}
+        </div>
+        ${log.notes ? `<div class="card-sub" style="margin-top:8px;">备注：${esc(log.notes)}</div>` : ''}`;
+    } else {
+      loggedCard.innerHTML = `
+        <div class="card-head" style="margin-bottom:6px;">
+          <div class="card-title">今日尚未报餐 (${selDate.slice(5)})</div>
+          <span class="pill blue">语音一键入账</span>
+        </div>
+        <div class="card-sub" style="line-height:1.55;color:var(--text-2);">直接去对话里语音说今天吃了啥，AI 会自动估算热量与蛋白质并同步到这里。4 档速查：大重 <b>2,439</b> · 巩固/球 <b>2,314</b> · 轻松跑 <b>2,045</b> · 休息日 <b>1,862 kcal</b>。</div>`;
+    }
   }
+
   const listEl = document.getElementById('foodList');
-  listEl.innerHTML = `
-    <div class="card-head" style="margin-bottom:6px;">
-      <div class="card-title">常备食材勾选</div>
-      <span class="card-sub">已按当日档位预选</span>
-    </div>
-    ${(plan.pantry || []).map(it => {
+  if (listEl) {
+    listEl.innerHTML = (plan.pantry || []).map(it => {
       const chk = checkedFoods.has(it.id);
       return `
         <div class="food-row ${chk?'checked':''}" onclick="toggleFood('${it.id}')">
@@ -2029,8 +2161,9 @@ function renderDiet() {
           </div>
           <div class="food-kcal">${it.kcal}</div>
         </div>`;
-    }).join('')}`;
-  updateDietTotals();
+    }).join('');
+  }
+  updateDietTotals(log);
 }
 
 function toggleFood(id) {
@@ -2038,15 +2171,29 @@ function toggleFood(id) {
   renderDiet();
 }
 
-function updateDietTotals() {
+function updateDietTotals(existingLog) {
+  const selDate = document.getElementById('dietDate')?.value || todayISO();
+  const log = existingLog !== undefined ? existingLog : (
+    events.find(e => e.type === 'nutrition' && e.payload?.date === selDate)?.payload ||
+    (snapshot.recent_nutrition || []).find(n => n.d === selDate) || null
+  );
   let kcal = 0, p = 0, c = 0, f = 0;
-  (plan.pantry || []).forEach(it => {
-    if (checkedFoods.has(it.id)) { kcal += it.kcal; p += it.p; c += it.c; f += it.f; }
-  });
+  if (checkedFoods.size > 0) {
+    (plan.pantry || []).forEach(it => {
+      if (checkedFoods.has(it.id)) { kcal += it.kcal; p += it.p; c += it.c; f += it.f; }
+    });
+  } else if (log) {
+    kcal = Number(log.actual_kcal) || 0;
+    p = Number(log.protein_g ?? log.p) || 0;
+    c = Number(log.carbs_g ?? log.c) || 0;
+    f = Number(log.fat_g ?? log.f) || 0;
+  }
   kcal += Number(document.getElementById('extraKcal')?.value) || 0;
   p += Number(document.getElementById('extraProt')?.value) || 0;
   const pr = plan.diet_presets[activeDietPreset] || { target_kcal: 2200, target_protein_g: 165 };
   const target = pr.target_kcal || 2200;
+  const remKcal = Math.round(target - kcal);
+  const remProt = Math.round((pr.target_protein_g || 165) - p);
   document.getElementById('mKcal').textContent = Math.round(kcal);
   document.getElementById('mKcalTarget').textContent = `/ ${target}`;
   document.getElementById('mProt').textContent = `${Math.round(p)}g`;
@@ -2064,11 +2211,13 @@ function updateDietTotals() {
   document.getElementById('mFatBar').style.width = `${Math.min(100, (f / 65) * 100).toFixed(0)}%`;
 
   const hint = document.getElementById('tdeeHint');
-  if (snapshot.latest_vitals?.total_tdee_kcal) {
+  if (kcal === 0) {
+    hint.textContent = `今日剩余额度 ${target} kcal · 蛋白 ${pr.target_protein_g || 165}g`;
+  } else if (snapshot.latest_vitals?.total_tdee_kcal) {
     const diff = Math.round(snapshot.latest_vitals.total_tdee_kcal - kcal);
-    hint.textContent = `手表实测消耗 ${Math.round(snapshot.latest_vitals.total_tdee_kcal)} kcal · 预计缺口 ${diff} kcal`;
+    hint.textContent = `剩余 ${remKcal} kcal / 蛋白 ${Math.max(0, remProt)}g · 对比实测消耗缺口 ${diff} kcal`;
   } else {
-    hint.textContent = `距目标差值 ${Math.round(kcal - target)} kcal`;
+    hint.textContent = `剩余额度 ${remKcal} kcal · 蛋白还差 ${Math.max(0, remProt)}g`;
   }
   return { kcal: Math.round(kcal), p: Math.round(p*10)/10, c: Math.round(c*10)/10, f: Math.round(f*10)/10, target };
 }
