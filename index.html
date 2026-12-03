@@ -538,6 +538,86 @@
   }
   .tunnel-verdict b { color: var(--text); font-weight: 700; }
 
+  /* Deep Sleep Analysis Card */
+  .slp-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 2px 0 12px;
+  }
+  .slp-dur {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+  .slp-window {
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .slp-stack {
+    display: flex;
+    gap: 2px;
+    height: 11px;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 9px;
+    background: var(--ring-track);
+  }
+  .slp-seg { height: 100%; border-radius: 3px; }
+  .slp-stage-legend {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .slp-st-item {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 6px 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .slp-st-top {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-3);
+    white-space: nowrap;
+  }
+  .slp-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .slp-st-val {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .slp-diag-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .slp-diag-tile {
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .slp-diag-lbl { font-size: 11px; color: var(--text-3); font-weight: 600; }
+  .slp-diag-val { font-size: 14px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+  .slp-diag-sub { font-size: 11px; color: var(--text-2); line-height: 1.3; }
+
   /* 2x2 Anchor Lift Trophy Grid */
   .trophy-grid {
     display: grid;
@@ -1001,6 +1081,7 @@
         <div id="bevelInsight" class="card insight-card"></div>
         <div id="bevelEnergy" class="card"></div>
         <div id="bevelLoadTunnel" class="card"></div>
+        <div id="bevelSleepDetail" class="card"></div>
         <div id="bevelMonitor" class="card"></div>
       </div>
       <div class="dash-col">
@@ -1338,6 +1419,7 @@ function renderDashboard() {
       </div>`;
     const eEl = document.getElementById('bevelEnergy'); if (eEl) eEl.style.display = 'none';
     const lEl = document.getElementById('bevelLoadTunnel'); if (lEl) lEl.style.display = 'none';
+    const sEl = document.getElementById('bevelSleepDetail'); if (sEl) sEl.style.display = 'none';
     monEl.innerHTML = '';
     trEl.innerHTML = '';
     prEl.innerHTML = '';
@@ -1386,13 +1468,13 @@ function renderDashboard() {
       <div class="gauge-lbl">晨间恢复</div>
       <div class="gauge-meta">HRV ${rd.hrv?.val ?? '—'} ms</div>
     </div>
-    <div class="gauge-tile" onclick="trendView='slp';renderTrendsCard();">
+    <div class="gauge-tile" onclick="document.getElementById('bevelSleepDetail')?.scrollIntoView({behavior:'smooth',block:'center'});">
       <div class="gauge-ring">
         ${ringSvg(slpPct / 100, '#5B5CE6', '#A5B4FC', 'gSlp')}
         <div class="gauge-center"><div class="gauge-num">${slpH}</div><div class="gauge-unit">小时</div></div>
       </div>
       <div class="gauge-lbl">夜间睡眠</div>
-      <div class="gauge-meta">${rd.sleep?.delta_min >= 0 ? '+' : ''}${Math.round((rd.sleep?.delta_min || 0) / 6) / 10}h 基线</div>
+      <div class="gauge-meta">${snapshot.sleep_analysis?.nights?.[0] ? `评分 ${snapshot.sleep_analysis.nights[0].score} · 效率 ${Math.round(snapshot.sleep_analysis.nights[0].efficiency_pct)}%` : `${rd.sleep?.delta_min >= 0 ? '+' : ''}${Math.round((rd.sleep?.delta_min || 0) / 6) / 10}h 基线`}</div>
     </div>
   `;
 
@@ -1497,8 +1579,207 @@ function renderDashboard() {
 
   renderEnergyBankCard();
   renderLoadTunnelCard();
+  renderSleepDetailCard();
   renderTrendsCard();
   renderProgressCard();
+}
+
+let slpNightIdx = 0;
+
+function setSleepReadout(text, xPos) {
+  const el = document.getElementById('sleepReadout');
+  if (el) el.innerHTML = text;
+  const ch = document.getElementById('sleepCrosshair');
+  if (ch && xPos != null) { ch.setAttribute('x1', xPos); ch.setAttribute('x2', xPos); ch.setAttribute('opacity', '0.5'); }
+}
+
+function renderSleepDetailCard() {
+  const el = document.getElementById('bevelSleepDetail');
+  if (!el) return;
+  const sa = snapshot.sleep_analysis;
+  const nights = sa?.nights || [];
+  if (!nights.length) {
+    el.style.display = 'none';
+    return;
+  }
+  el.style.display = '';
+  const idx = Math.min(slpNightIdx, nights.length - 1);
+  const n = nights[idx];
+  const s7 = sa.summary_7d || {};
+
+  const h = Math.floor(n.total_min / 60);
+  const m = Math.round(n.total_min % 60);
+  const scoreCls = n.score >= 85 ? 'green' : (n.score >= 70 ? 'amber' : 'red');
+  const scoreTag = n.score >= 85 ? '优质修复' : (n.score >= 70 ? '基本够用' : '明显偏短');
+
+  const totalBar = Math.max(1, (n.deep_min || 0) + (n.rem_min || 0) + (n.core_min || 0) + (n.awake_min || 0));
+  const wDeep = ((n.deep_min || 0) / totalBar * 100).toFixed(1);
+  const wRem = ((n.rem_min || 0) / totalBar * 100).toFixed(1);
+  const wCore = ((n.core_min || 0) / totalBar * 100).toFixed(1);
+  const wAwake = ((n.awake_min || 0) / totalBar * 100).toFixed(1);
+
+  const nightTabs = nights.map((d, i) => {
+    const lbl = i === 0 ? '昨晚' : (i === 1 ? '前晚' : '大前晚');
+    return `<button class="${i === idx ? 'active' : ''}" onclick="slpNightIdx=${i};renderSleepDetailCard();">${lbl}</button>`;
+  }).join('');
+
+  // Hypnogram + Overnight HR Dip SVG
+  const tl = n.timeline || [];
+  let svgHtml = '';
+  if (tl.length >= 3) {
+    const W = 340, H = 152, pl = 28, pr = 8, pt = 14, pb = 22;
+    const cw = W - pl - pr, ch = H - pt - pb;
+    const stageMeta = {
+      awake: { row: 0, col: '#FB7185', lbl: '清醒' },
+      rem:   { row: 1, col: '#0EA5E9', lbl: 'REM' },
+      core:  { row: 2, col: '#60A5FA', lbl: '核心' },
+      asleep:{ row: 2, col: '#60A5FA', lbl: '睡眠' },
+      deep:  { row: 3, col: '#4F46E5', lbl: '深睡' },
+    };
+    const rowH = ch / 4;
+    const slotW = cw / tl.length;
+    const rowLabels = ['清醒', 'REM', '核心', '深睡'].map((lbl, rIdx) =>
+      `<text x="0" y="${(pt + rIdx * rowH + rowH * 0.65).toFixed(1)}" font-size="9.5" font-weight="600" fill="var(--text-3)">${lbl}</text>`
+    ).join('');
+    const gridLines = [0, 1, 2, 3].map(rIdx =>
+      `<line x1="${pl}" y1="${(pt + rIdx * rowH).toFixed(1)}" x2="${W - pr}" y2="${(pt + rIdx * rowH).toFixed(1)}" stroke="var(--border)" stroke-opacity="0.6" stroke-width="0.8"/>`
+    ).join('');
+
+    const blocks = tl.map((ptItem, i) => {
+      const sm = stageMeta[ptItem.stage] || stageMeta.core;
+      const x = pl + i * slotW + 0.8;
+      const w = Math.max(3, slotW - 1.6);
+      const y = pt + sm.row * rowH + 4;
+      const bh = Math.max(8, rowH - 8);
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${sm.col}" fill-opacity="0.82"/>`;
+    }).join('');
+
+    // Overlay Overnight Heart Rate curve
+    const hrVals = tl.map(p => p.hr).filter(v => v != null);
+    let hrOverlay = '';
+    if (hrVals.length >= 3) {
+      const hrMin = Math.min(...hrVals) - 3;
+      const hrMax = Math.max(...hrVals) + 3;
+      const hrPts = [];
+      let nadirPt = null;
+      tl.forEach((p, i) => {
+        if (p.hr == null) return;
+        const x = pl + (i + 0.5) * slotW;
+        const y = pt + (1 - (p.hr - hrMin) / Math.max(6, hrMax - hrMin)) * ch;
+        hrPts.push([x, y, p]);
+        if (!nadirPt || p.hr < nadirPt[2].hr) nadirPt = [x, y, p];
+      });
+      const hrD = smoothPath(hrPts);
+      hrOverlay = `
+        <path d="${hrD}" fill="none" stroke="var(--surface)" stroke-width="4.2" stroke-linecap="round" opacity="0.85"/>
+        <path d="${hrD}" fill="none" stroke="#F43F5E" stroke-width="2.1" stroke-linecap="round"/>
+        ${nadirPt ? `<circle cx="${nadirPt[0].toFixed(1)}" cy="${nadirPt[1].toFixed(1)}" r="4.2" fill="#F43F5E" stroke="var(--surface)" stroke-width="1.8"/>` : ''}
+      `;
+    }
+
+    const hitAreas = tl.map((p, i) => {
+      const x = pl + (i + 0.5) * slotW;
+      const sm = stageMeta[p.stage] || stageMeta.core;
+      const hrStr = p.hr != null ? ` · 心率 <strong>${Math.round(p.hr)} bpm</strong>` : '';
+      const tip = `<span>${p.t} · <strong>${sm.lbl}</strong>${hrStr}</span><span>点击任意时段查看结构与心率</span>`;
+      return `<rect x="${(pl + i * slotW).toFixed(1)}" y="${pt}" width="${slotW.toFixed(1)}" height="${ch}" fill="transparent" onclick="setSleepReadout('${esc(tip)}',${x.toFixed(1)})"/>`;
+    }).join('');
+
+    const xTickIdx = [0, Math.floor(tl.length / 2), tl.length - 1];
+    const xTicks = xTickIdx.map((ti, k) =>
+      tl[ti] ? `<text x="${(pl + (ti + 0.5) * slotW).toFixed(1)}" y="${H - 4}" text-anchor="${k === 0 ? 'start' : (k === 2 ? 'end' : 'middle')}" font-size="10" fill="var(--text-3)">${tl[ti].t}</text>` : ''
+    ).join('');
+
+    svgHtml = `
+      <div class="chart-wrap">
+        <svg viewBox="0 0 ${W} ${H}" class="chart-svg">
+          ${gridLines}
+          ${rowLabels}
+          ${blocks}
+          <line id="sleepCrosshair" x1="-10" y1="${pt}" x2="-10" y2="${H - pb}" stroke="var(--text-3)" opacity="0" stroke-width="1"/>
+          ${hrOverlay}
+          ${hitAreas}
+          ${xTicks}
+        </svg>
+        <div id="sleepReadout" class="chart-readout">
+          <span><b style="color:#F43F5E">—</b> 夜间心率 ${n.hr_avg != null ? `均 ${n.hr_avg} / 最低 ${Math.round(n.hr_min)} bpm` : '待同步'}</span>
+          <span>${n.hr_nadir_time ? `触底 ${n.hr_nadir_time}` : (n.d ? n.d.slice(5) : '')}</span>
+        </div>
+      </div>`;
+  }
+
+  // Diagnostic metrics + coaching takeaway
+  const dipCol = n.hr_dip_type === 'optimal' ? 'var(--green)' : (n.hr_dip_type === 'late' ? 'var(--amber)' : 'var(--red)');
+  const debtH = s7.debt_min != null ? (s7.debt_min / 60).toFixed(1) : '0.0';
+  const stdH = s7.bedtime_std_min != null ? (s7.bedtime_std_min / 60).toFixed(1) : '—';
+  const restOk = n.restorative_pct >= 35 && n.deep_pct >= 13;
+
+  const tips = [];
+  if (restOk) tips.push(`深睡 + REM 修复占比达 <b>${Math.round(n.restorative_pct)}%</b>（高于 35% 优秀线），效率 <b>${Math.round(n.efficiency_pct)}%</b>`);
+  else tips.push(`深睡 + REM 占比 <b>${Math.round(n.restorative_pct)}%</b>，偏低时白天易犯困`);
+  if (n.hr_dip_type === 'late') {
+    tips.push(`心率直到 <b>${n.hr_nadir_time}</b> 才触底（${Math.round(n.hr_min)} bpm），属于典型的“延迟下潜”，常与晚间训练、晚食或临睡前交感兴奋有关`);
+  } else if (n.hr_dip_type === 'optimal') {
+    tips.push(`心率呈理想“吊床型”早段下潜（${n.hr_nadir_time} 触底 ${Math.round(n.hr_min)} bpm），副交感切换非常顺畅`);
+  } else if (n.hr_dip_type === 'flat') {
+    tips.push(`整夜心率偏平未充分下潜，提示仍有残余疲劳或应激压力`);
+  }
+  if (idx === 0 && s7.last2_early && s7.bedtime_std_min > 75) {
+    tips.push(`近 7 天作息波动较大，但最近两晚已连续稳在 01:00 前，继续守住即可逐步还清 ${debtH}h 睡眠债`);
+  }
+
+  el.innerHTML = `
+    <div class="card-head">
+      <div>
+        <div class="card-title">深度睡眠分析</div>
+        <div class="card-sub">${n.d} · 分期结构 + 夜间心率下潜</div>
+      </div>
+      <div class="span-toggle">${nightTabs}</div>
+    </div>
+    <div class="slp-hero">
+      <div>
+        <div class="slp-dur">${h}h ${m}m</div>
+        <div class="slp-window">${n.start || '—'} 入睡 → ${n.end || '—'} 起床</div>
+      </div>
+      <span class="pill ${scoreCls}">${n.score} 分 · ${scoreTag}</span>
+    </div>
+    <div class="slp-stack">
+      <div class="slp-seg" style="width:${wDeep}%;background:#4F46E5"></div>
+      <div class="slp-seg" style="width:${wRem}%;background:#0EA5E9"></div>
+      <div class="slp-seg" style="width:${wCore}%;background:#60A5FA"></div>
+      <div class="slp-seg" style="width:${wAwake}%;background:#FB7185"></div>
+    </div>
+    <div class="slp-stage-legend">
+      <div class="slp-st-item"><div class="slp-st-top"><span class="slp-dot" style="background:#4F46E5"></span>深睡</div><div class="slp-st-val">${n.deep_min}m <small style="color:var(--text-3);font-weight:600">${Math.round(n.deep_pct)}%</small></div></div>
+      <div class="slp-st-item"><div class="slp-st-top"><span class="slp-dot" style="background:#0EA5E9"></span>REM</div><div class="slp-st-val">${n.rem_min}m <small style="color:var(--text-3);font-weight:600">${Math.round(n.rem_pct)}%</small></div></div>
+      <div class="slp-st-item"><div class="slp-st-top"><span class="slp-dot" style="background:#60A5FA"></span>核心</div><div class="slp-st-val">${n.core_min}m</div></div>
+      <div class="slp-st-item"><div class="slp-st-top"><span class="slp-dot" style="background:#FB7185"></span>清醒</div><div class="slp-st-val">${n.awake_min}m</div></div>
+    </div>
+    ${svgHtml}
+    <div class="slp-diag-grid">
+      <div class="slp-diag-tile">
+        <div class="slp-diag-lbl">夜间心率下潜</div>
+        <div class="slp-diag-val" style="color:${n.hr_dip_type ? dipCol : 'var(--text)'}">${n.hr_min != null ? `${Math.round(n.hr_min)} bpm` : '—'} <small style="font-size:11px;font-weight:600;color:var(--text-3)">${n.hr_nadir_time ? '@ ' + n.hr_nadir_time : ''}</small></div>
+        <div class="slp-diag-sub">${n.hr_dip_label || '同步日内心率后生成'}</div>
+      </div>
+      <div class="slp-diag-tile">
+        <div class="slp-diag-lbl">修复占比 (深+REM)</div>
+        <div class="slp-diag-val" style="color:${restOk ? 'var(--green)' : 'var(--amber)'}">${Math.round(n.restorative_pct)}% <small style="font-size:11px;font-weight:600;color:var(--text-3)">${n.deep_min + n.rem_min}m</small></div>
+        <div class="slp-diag-sub">深睡标准 13–23% · 效率 ${Math.round(n.efficiency_pct)}%</div>
+      </div>
+      <div class="slp-diag-tile">
+        <div class="slp-diag-lbl">7天累计睡眠债</div>
+        <div class="slp-diag-val" style="color:${(s7.debt_min || 0) <= 60 ? 'var(--green)' : 'var(--amber)'}">${(s7.debt_min || 0) > 15 ? `欠 ${debtH}h` : '已还清'}</div>
+        <div class="slp-diag-sub">近7天均睡 ${s7.avg_min ? (s7.avg_min / 60).toFixed(1) + 'h' : '—'}（目标 7.5h）</div>
+      </div>
+      <div class="slp-diag-tile">
+        <div class="slp-diag-lbl">入睡规律度</div>
+        <div class="slp-diag-val">${s7.consistency_label || '—'}</div>
+        <div class="slp-diag-sub">7天入睡波动 ±${stdH}h${s7.last2_early ? ' · 近2晚已稳' : ''}</div>
+      </div>
+    </div>
+    <div class="tunnel-verdict">${tips.join('；')}。</div>
+  `;
 }
 
 function setLoadTunnelReadout(text, xPos) {
