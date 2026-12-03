@@ -12,19 +12,22 @@
 <style>
   :root,
   [data-theme="light"] {
-    --bg: #F2F3F7;
+    --bg: #F4F5F8;
+    --bg-aura: radial-gradient(ellipse 95% 260px at 50% -50px, rgba(251, 207, 134, 0.24), rgba(219, 234, 254, 0.16) 54%, transparent 100%);
     --surface: #FFFFFF;
-    --surface-2: #F6F7FA;
-    --surface-recessed: #E9ECF2;
-    --glass: rgba(255, 255, 255, 0.82);
+    --surface-2: #F5F6FA;
+    --surface-recessed: #EAEDF3;
+    --glass: rgba(255, 255, 255, 0.78);
+    --glass-heavy: rgba(255, 255, 255, 0.9);
     --text: #111318;
-    --text-2: #555B6A;
-    --text-3: #8D94A5;
-    --hairline: rgba(15, 23, 42, 0.06);
-    --shadow-card: 0 2px 14px rgba(15, 23, 42, 0.045), 0 0.5px 1px rgba(15, 23, 42, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    --shadow-pill: 0 2px 8px rgba(15, 23, 42, 0.08), 0 0.5px 1px rgba(15, 23, 42, 0.06);
-    --shadow-dock: 0 10px 32px rgba(15, 23, 42, 0.12), 0 1px 2px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.75);
-    --ring-track: #EBEEF4;
+    --text-2: #525868;
+    --text-3: #8E95A6;
+    --hairline: rgba(15, 23, 42, 0.055);
+    --border: rgba(15, 23, 42, 0.08);
+    --shadow-card: 0 2px 16px rgba(15, 23, 42, 0.042), 0 0.5px 1px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    --shadow-pill: 0 2px 10px rgba(15, 23, 42, 0.08), 0 0.5px 1px rgba(15, 23, 42, 0.06);
+    --shadow-dock: 0 12px 34px rgba(15, 23, 42, 0.13), 0 1px 2px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    --ring-track: #ECEFF5;
     --green: #16A34A;
     --green-soft: rgba(22, 163, 74, 0.12);
     --amber: #E88B00;
@@ -35,25 +38,32 @@
     --blue-soft: rgba(37, 99, 235, 0.11);
     --indigo: #5B5CE6;
     --indigo-soft: rgba(91, 92, 230, 0.12);
-    --radius: 22px;
+    --cyan: #0EA5E9;
+    --purple: #8B5CF6;
+    --pink: #EC4899;
+    --radius: 24px;
     --radius-sm: 14px;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.22, 1.08, 0.36, 1);
   }
 
   [data-theme="dark"] {
-    --bg: #0B0C0F;
-    --surface: #16181D;
-    --surface-2: #1E2028;
-    --surface-recessed: #1F222A;
-    --glass: rgba(24, 26, 32, 0.84);
+    --bg: #0A0B0E;
+    --bg-aura: radial-gradient(ellipse 95% 240px at 50% -40px, rgba(99, 102, 241, 0.16), rgba(245, 158, 11, 0.07) 52%, transparent 100%);
+    --surface: #15171C;
+    --surface-2: #1D2028;
+    --surface-recessed: #20232C;
+    --glass: rgba(22, 24, 30, 0.82);
+    --glass-heavy: rgba(22, 24, 30, 0.94);
     --text: #F5F6FA;
-    --text-2: #A0A7B8;
-    --text-3: #6B7285;
-    --hairline: rgba(255, 255, 255, 0.07);
-    --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.32), inset 0 0.5px 0 rgba(255, 255, 255, 0.08);
-    --shadow-pill: 0 2px 8px rgba(0, 0, 0, 0.38), inset 0 0.5px 0 rgba(255, 255, 255, 0.1);
-    --shadow-dock: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 0.5px 0 rgba(255, 255, 255, 0.12);
-    --ring-track: #242731;
+    --text-2: #A2A9BA;
+    --text-3: #6C7387;
+    --hairline: rgba(255, 255, 255, 0.075);
+    --border: rgba(255, 255, 255, 0.1);
+    --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.36), inset 0 0.5px 0 rgba(255, 255, 255, 0.09);
+    --shadow-pill: 0 2px 10px rgba(0, 0, 0, 0.42), inset 0 0.5px 0 rgba(255, 255, 255, 0.12);
+    --shadow-dock: 0 14px 38px rgba(0, 0, 0, 0.58), inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+    --ring-track: #252833;
     --green: #30D158;
     --green-soft: rgba(48, 209, 88, 0.15);
     --amber: #FF9F0A;
@@ -64,6 +74,9 @@
     --blue-soft: rgba(59, 130, 246, 0.16);
     --indigo: #818CF8;
     --indigo-soft: rgba(129, 140, 248, 0.16);
+    --cyan: #38BDF8;
+    --purple: #A78BFA;
+    --pink: #F472B6;
   }
 
   * {
@@ -80,14 +93,19 @@
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
     line-height: 1.45;
     transition: background 0.28s var(--ease), color 0.28s var(--ease);
   }
 
   body {
+    background-image: var(--bg-aura);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
     padding-top: calc(env(safe-area-inset-top, 12px) + 10px);
-    padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 104px);
+    padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 108px);
   }
+  body.sheet-open { overflow: hidden; }
 
   button, input {
     font-family: inherit;
@@ -222,6 +240,8 @@
     font-weight: 600;
     background: var(--surface-2);
     color: var(--text-2);
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .pill.green { background: var(--green-soft); color: var(--green); }
   .pill.amber { background: var(--amber-soft); color: var(--amber); }
@@ -1047,6 +1067,534 @@
   @media (max-width: 819px) {
     .dash-desktop-grid, .dash-col { display: flex; flex-direction: column; gap: 14px; }
   }
+
+  /* ==================== BEVEL v13 LIQUID GLASS COMPONENTS ==================== */
+  .card-tap {
+    cursor: pointer;
+    transition: transform 0.14s var(--ease), box-shadow 0.2s var(--ease);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .card-tap:active { transform: scale(0.98); }
+  .chev {
+    display: inline-flex;
+    align-items: center;
+    color: var(--text-3);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  /* 7-Day Activity Strip */
+  .week-strip {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    padding: 4px 2px 2px;
+  }
+  .wk-day {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 2px 7px;
+    border-radius: 18px;
+    background: var(--glass);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    border: 0.5px solid var(--hairline);
+    box-shadow: 0 1px 6px rgba(15, 23, 42, 0.035);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.14s var(--ease), background 0.18s var(--ease);
+  }
+  .wk-day:active { transform: scale(0.95); }
+  .wk-day.today {
+    background: var(--text);
+    color: var(--surface);
+    box-shadow: var(--shadow-pill);
+  }
+  .wk-day.future { opacity: 0.45; }
+  .wk-dow { font-size: 10px; font-weight: 600; color: var(--text-3); line-height: 1; }
+  .wk-day.today .wk-dow { color: var(--surface); opacity: 0.72; }
+  .wk-ico-wrap {
+    position: relative;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--text-3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wk-day.has-act .wk-ico-wrap { background: var(--green-soft); color: var(--green); }
+  .wk-day.has-str .wk-ico-wrap { background: var(--blue-soft); color: var(--blue); }
+  .wk-day.has-bball .wk-ico-wrap { background: var(--amber-soft); color: var(--amber); }
+  .wk-day.today .wk-ico-wrap { background: rgba(255,255,255,0.16); color: var(--surface); }
+  .wk-badge {
+    position: absolute;
+    top: -4px;
+    right: -5px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 3px;
+    border-radius: 999px;
+    background: var(--text);
+    color: var(--surface);
+    font-size: 9px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 1.5px var(--surface);
+  }
+  .wk-dom { font-size: 12px; font-weight: 700; line-height: 1; }
+  .wk-tri {
+    width: 0; height: 0;
+    border-left: 3.5px solid transparent;
+    border-right: 3.5px solid transparent;
+    border-bottom: 4.5px solid currentColor;
+    margin-top: -1px;
+    opacity: 0.85;
+  }
+
+  /* Dual Semi-Circular 36-Tick Radial Dials */
+  .bevel-dials {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+  .dial-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 14px 12px 13px;
+    box-shadow: var(--shadow-card);
+    border: 0.5px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .dial-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2px;
+  }
+  .dial-lbl { font-size: 12.5px; font-weight: 700; color: var(--text-2); letter-spacing: -0.01em; }
+  .dial-svg-box {
+    position: relative;
+    width: 100%;
+    max-width: 158px;
+    aspect-ratio: 180 / 108;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .dial-svg-box svg { width: 100%; height: 100%; overflow: visible; display: block; }
+  .dial-center {
+    position: absolute;
+    bottom: 2px;
+    left: 0; right: 0;
+    text-align: center;
+    pointer-events: none;
+  }
+  .dial-num {
+    font-size: 29px;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+  }
+  .dial-status {
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 3px;
+    letter-spacing: 0.01em;
+  }
+  .dial-foot {
+    margin-top: 8px;
+    padding-top: 7px;
+    width: 100%;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    color: var(--text-3);
+    font-weight: 600;
+  }
+  .dial-foot b { color: var(--text-2); font-weight: 700; }
+
+  /* 2x2 Bento Mini-Charts */
+  .bento-2x2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+  .bento-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 14px 14px 12px;
+    box-shadow: var(--shadow-card);
+    border: 0.5px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 128px;
+  }
+  .bento-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+  .bento-k { font-size: 12px; font-weight: 600; color: var(--text-2); }
+  .bento-v-row {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .bento-v {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+  .bento-v small { font-size: 11px; font-weight: 600; color: var(--text-3); margin-left: 2px; }
+  .bento-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .bento-svg { width: 100%; height: 48px; display: block; overflow: visible; margin-top: 2px; }
+  .bento-foot { font-size: 10.5px; color: var(--text-3); font-weight: 500; }
+
+  /* Aerobic Focus & 5-Zone HR Bars */
+  .zones-body {
+    display: grid;
+    grid-template-columns: 102px 1fr;
+    gap: 12px;
+    align-items: end;
+  }
+  .zones-left { display: flex; flex-direction: column; gap: 3px; padding-bottom: 4px; }
+  .zones-pct {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    color: var(--green);
+  }
+  .zones-lbl { font-size: 12px; font-weight: 700; color: var(--text); }
+  .zones-sub { font-size: 10.5px; color: var(--text-3); line-height: 1.35; }
+  .zone-bars {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+    align-items: end;
+    height: 92px;
+  }
+  .z-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    height: 100%;
+    justify-content: flex-end;
+    cursor: pointer;
+  }
+  .z-min { font-size: 9.5px; font-weight: 700; color: var(--text-3); line-height: 1; }
+  .z-track {
+    width: 100%;
+    max-width: 24px;
+    flex: 1;
+    border-radius: 999px;
+    background: var(--ring-track);
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+  .z-fill {
+    width: 100%;
+    border-radius: 999px;
+    min-height: 5px;
+    transition: height 0.5s var(--ease);
+  }
+  .z-lbl { font-size: 10.5px; font-weight: 700; color: var(--text-2); line-height: 1; }
+
+  /* 10-Dot Muscle Readiness Matrix */
+  .muscle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+  }
+  .m-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 9px 11px;
+    border-radius: 15px;
+    background: var(--surface-2);
+  }
+  .m-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .m-name { font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .m-pct { font-size: 12.5px; font-weight: 800; }
+  .m-dots {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 3px;
+  }
+  .m-dot {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--ring-track);
+  }
+
+  /* Stress Breakdown Pills */
+  .stress-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .sb-row {
+    display: grid;
+    grid-template-columns: 44px 1fr 78px;
+    align-items: center;
+    gap: 9px;
+    font-size: 11.5px;
+  }
+  .sb-lbl { font-weight: 700; color: var(--text-2); }
+  .sb-track {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--ring-track);
+    overflow: hidden;
+  }
+  .sb-fill { height: 100%; border-radius: 999px; transition: width 0.45s var(--ease); }
+  .sb-val { text-align: right; font-weight: 700; color: var(--text-2); font-size: 11px; white-space: nowrap; }
+
+  /* Health Monitor Tappable Rows */
+  .hm-row.tappable {
+    cursor: pointer;
+    grid-template-columns: 1fr 104px 12px;
+    gap: 10px;
+    transition: opacity 0.14s var(--ease);
+  }
+  .hm-row.tappable:active { opacity: 0.65; }
+
+  /* ==================== BEVEL FULL-SCREEN PRO DETAIL SHEET ==================== */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(15, 23, 42, 0.36);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s var(--ease);
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .sheet-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .sheet-panel {
+    width: 100%;
+    max-width: 520px;
+    height: 92dvh;
+    max-height: 92dvh;
+    background: var(--bg);
+    border-radius: 28px 28px 0 0;
+    box-shadow: 0 -12px 44px rgba(0, 0, 0, 0.22);
+    border-top: 0.5px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translateY(102%);
+    transition: transform 0.38s var(--ease);
+  }
+  .sheet-backdrop.open .sheet-panel {
+    transform: translateY(0);
+  }
+  .sheet-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    padding: 8px 16px 12px;
+    background: var(--glass-heavy);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border-bottom: 0.5px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sheet-grabber {
+    width: 38px;
+    height: 4.5px;
+    border-radius: 999px;
+    background: var(--text-3);
+    opacity: 0.35;
+    margin: 0 auto 2px;
+  }
+  .sheet-bar {
+    display: grid;
+    grid-template-columns: 64px 1fr 64px;
+    align-items: center;
+  }
+  .sheet-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-2);
+    justify-self: start;
+  }
+  .sheet-title {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .sheet-close-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--surface-recessed);
+    color: var(--text-2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: end;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .sheet-body {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px 16px calc(env(safe-area-inset-bottom, 16px) + 36px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .sh-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 2px 4px;
+  }
+  .sh-big {
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  .sh-big small { font-size: 15px; font-weight: 600; color: var(--text-3); margin-left: 3px; }
+  .sh-sub { font-size: 12.5px; color: var(--text-2); margin-top: 5px; font-weight: 500; }
+
+  /* Bevel Pro 5-State Stacked Breakdown Bar */
+  .bd-bar {
+    display: flex;
+    gap: 3px;
+    height: 12px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--ring-track);
+    margin: 6px 0 12px;
+  }
+  .bd-seg { height: 100%; border-radius: 4px; min-width: 4px; }
+  .bd-list { display: flex; flex-direction: column; gap: 7px; }
+  .bd-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+  }
+  .bd-left { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text); }
+  .bd-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .bd-right { font-weight: 700; color: var(--text-2); }
+  .bd-right small { color: var(--text-3); font-weight: 600; margin-left: 4px; }
+
+  /* Bevel 5-Segment Norm Spectrum Bar (VO2max / HRR) */
+  .norm-wrap { margin: 8px 0 4px; }
+  .norm-bar {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    height: 10px;
+    border-radius: 999px;
+  }
+  .norm-seg { border-radius: 999px; }
+  .norm-pin {
+    position: absolute;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--text);
+    border: 3px solid var(--surface);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    transform: translate(-50%, -50%);
+  }
+  .norm-labels {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    margin-top: 7px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-3);
+    text-align: center;
+  }
+
+  /* 3d / 7d / 14d Delta Comparison Grid */
+  .delta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .delta-tile {
+    background: var(--surface-2);
+    border-radius: 15px;
+    padding: 10px 10px;
+    text-align: center;
+  }
+  .delta-k { font-size: 11px; color: var(--text-3); font-weight: 600; }
+  .delta-v { font-size: 16px; font-weight: 800; margin-top: 3px; letter-spacing: -0.02em; }
+
+  /* Accessibility: Reduced Motion & Reduced Transparency */
+  @media (prefers-reduced-motion: reduce) {
+    .sheet-panel, .dock-thumb, .toast, .tab-panel, .gauge-arc, button, .card-tap {
+      transition: opacity 0.15s ease !important;
+      animation: none !important;
+      transform: none !important;
+    }
+    .sheet-backdrop:not(.open) .sheet-panel { display: none; }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .dock, .sheet-header, .wk-day {
+      background: var(--surface) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+  }
 </style>
 </head>
 <body>
@@ -1073,19 +1621,21 @@
     </div>
   </header>
 
-  <!-- TAB 1: BEVEL STATUS DASHBOARD -->
+  <!-- TAB 1: BEVEL STATUS DASHBOARD (v13) -->
   <section id="tab-dash" class="tab-panel active">
+    <div id="bevelWeekStrip" class="week-strip"></div>
     <div id="bevelTri" class="bevel-tri"></div>
     <div class="dash-desktop-grid">
       <div class="dash-col">
         <div id="bevelInsight" class="card insight-card"></div>
-        <div id="bevelEnergy" class="card"></div>
-        <div id="bevelLoadTunnel" class="card"></div>
-        <div id="bevelSleepDetail" class="card"></div>
-        <div id="bevelMonitor" class="card"></div>
+        <div id="bevelDials" class="bevel-dials"></div>
+        <div id="bevelCardioGrid" class="bento-2x2"></div>
+        <div id="bevelZones" class="card"></div>
+        <div id="bevelMuscles" class="card card-tap" onclick="openDetail('muscle_readiness')"></div>
       </div>
       <div class="dash-col">
-        <div id="bevelTrends" class="card"></div>
+        <div id="bevelStress" class="card"></div>
+        <div id="bevelMonitor" class="card"></div>
         <div id="bevelProgress" class="card"></div>
       </div>
     </div>
@@ -1225,6 +1775,21 @@
   <button onclick="stopTimer()">结束</button>
 </div>
 
+<!-- Bevel Pro Full-Screen Detail Sheet -->
+<div id="bevelSheetBackdrop" class="sheet-backdrop" onclick="if(event.target===this)closeDetail()">
+  <div id="bevelSheet" class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-header">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-bar">
+        <button class="sheet-back" onclick="closeDetail()">‹ 返回</button>
+        <div id="sheetTitle" class="sheet-title">详情分析</div>
+        <button class="sheet-close-btn" onclick="closeDetail()" aria-label="关闭">×</button>
+      </div>
+    </div>
+    <div id="sheetBody" class="sheet-body"></div>
+  </div>
+</div>
+
 <!-- Floating Frosted Bevel Dock -->
 <div class="dock-wrap">
   <nav id="mainDock" class="dock" aria-label="主导航">
@@ -1249,7 +1814,7 @@
 </div>
 
 <script>
-const DEFAULT_PLAN = {"version": 0, "round": {"round_id": 0, "name": "请先绑定云端同步库", "goal_summary": "扫码绑定后自动载入你的专属 7 天训练与备餐计划", "current_slot_index": 0}, "days": [{"slot_index": 0, "slot_code": "D1", "type": "rest", "name": "等待同步", "exercises": []}], "diet": {"targets": {"upper": {"kcal": 2100, "p": 150, "c": 220, "f": 60}}, "pantry": [], "presets": {}}};
+const DEFAULT_PLAN = {"version": 0, "round": {"round_id": 0, "name": "请先绑定云端同步库", "goal_summary": "扫码绑定后自动载入你的专属 7 天训练与备餐计划", "current_slot_index": 0}, "days": [{"slot_index": 0, "slot_code": "D1", "type": "rest", "name": "等待同步", "exercises": []}], "diet_presets": {"upper": {"label": "标准日", "target_kcal": 2100, "target_protein_g": 150}}, "pantry": []};
 const DEFAULT_SNAPSHOT = null;
 
 const LS = {
@@ -1284,10 +1849,12 @@ let activeTab = 'dash';
 let activeDietPreset = null;
 let checkedFoods = new Set();
 let fallbackMode = false;
-let trendView = 'hrv';      // hrv | rhr | slp | load | steps | body19m | rhr5y | route
-let daySpan = 14;           // 14 | 30
-let progTab = 'score';      // score | weekly | feed
+let progTab = 'score';      // score | weekly | feed | route | hist
+let stressMode = 'stress';  // stress | energy
 let ebDayIdx = 0;           // 0=latest, 1=yesterday, 2=2d ago
+let slpNightIdx = 0;        // 0=last night, 1=prev, 2=2d ago
+let activeSheet = null;     // cardio_load | muscle_load | muscle_readiness | rhr | hrv | vo2 | hrr | stress | sleep
+let sheetSpan = '30';       // 7 | 30 | 90 | 365
 let timerSec = 0;
 let timerInt = null;
 
@@ -1363,10 +1930,12 @@ function smoothPath(pts) {
     const p1 = pts[i];
     const p2 = pts[i + 1];
     const p3 = pts[Math.min(pts.length - 1, i + 2)];
-    const cp1x = p1[0] + (p2[0] - p1[0]) / 4.2;
-    const cp1y = p1[1] + (p2[1] - p0[1]) / 6;
-    const cp2x = p2[0] - (p2[0] - p1[0]) / 4.2;
-    const cp2y = p2[1] - (p3[1] - p1[1]) / 6;
+    const minY = Math.min(p1[1], p2[1]) - 3;
+    const maxY = Math.max(p1[1], p2[1]) + 3;
+    const cp1x = p1[0] + (p2[0] - p1[0]) / 4.5;
+    const cp1y = Math.max(minY, Math.min(maxY, p1[1] + (p2[1] - p0[1]) / 7.5));
+    const cp2x = p2[0] - (p2[0] - p1[0]) / 4.5;
+    const cp2y = Math.max(minY, Math.min(maxY, p2[1] - (p3[1] - p1[1]) / 7.5));
     d += ` C${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
   }
   return d;
@@ -1395,86 +1964,109 @@ function ringSvg(pct, color1, color2, id) {
     </svg>`;
 }
 
-/* ==================== TAB 1: BEVEL DASHBOARD ==================== */
+/* ==================== TAB 1: BEVEL DASHBOARD (v13 LIQUID GLASS) ==================== */
+const LOAD_ST = {
+  under:   { label: '训练不足', col: '#F97316', pill: 'amber' },
+  maint:   { label: '保持',     col: '#8B5CF6', pill: 'blue'  },
+  opt:     { label: '最佳',     col: '#16A34A', pill: 'green' },
+  fatigue: { label: '疲劳',     col: '#EC4899', pill: 'red'   },
+  over:    { label: '过载',     col: '#E11D48', pill: 'red'   }
+};
+
+function fmtHoursMin(mins) {
+  const m = Math.round(Number(mins) || 0);
+  const h = Math.floor(m / 60), r = m % 60;
+  return h > 0 ? `${h}h ${r}m` : `${r}m`;
+}
+
 function renderDashboard() {
+  const wkEl = document.getElementById('bevelWeekStrip');
   const triEl = document.getElementById('bevelTri');
   const insEl = document.getElementById('bevelInsight');
+  const dialEl = document.getElementById('bevelDials');
+  const cgEl = document.getElementById('bevelCardioGrid');
+  const znEl = document.getElementById('bevelZones');
+  const muEl = document.getElementById('bevelMuscles');
+  const stEl = document.getElementById('bevelStress');
   const monEl = document.getElementById('bevelMonitor');
-  const trEl = document.getElementById('bevelTrends');
   const prEl = document.getElementById('bevelProgress');
 
   if (!snapshot || !snapshot.readiness_detail) {
+    if (wkEl) wkEl.innerHTML = '';
     triEl.innerHTML = '';
     insEl.innerHTML = `
       <div class="insight-top">
         <div class="insight-orb"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg></div>
         <div>
           <div class="insight-headline">等待绑定同步个人数据</div>
-          <div class="insight-body">完成一次绑定后，将自动载入你的 5 年全量 Apple Watch 体征、恢复就绪与力量记录。</div>
+          <div class="insight-body">完成一次绑定后，将自动载入你的 5 年全量 Apple Watch 体征、心肺/肌肉负荷与恢复分析。</div>
         </div>
       </div>
       <div class="insight-footer">
         <span class="card-sub">本地零隐私泄露架构</span>
         <button class="cta-pill" onclick="switchTab('sync')">去绑定 →</button>
       </div>`;
-    const eEl = document.getElementById('bevelEnergy'); if (eEl) eEl.style.display = 'none';
-    const lEl = document.getElementById('bevelLoadTunnel'); if (lEl) lEl.style.display = 'none';
-    const sEl = document.getElementById('bevelSleepDetail'); if (sEl) sEl.style.display = 'none';
+    [dialEl, cgEl, znEl, muEl, stEl].forEach(x => { if (x) x.style.display = 'none'; });
     monEl.innerHTML = '';
-    trEl.innerHTML = '';
     prEl.innerHTML = '';
     return;
   }
+  [dialEl, cgEl, znEl, muEl, stEl].forEach(x => { if (x) x.style.display = ''; });
 
   const rd = snapshot.readiness_detail;
   const tl = snapshot.training_load || {};
+  const cardio = tl.cardio || {};
   const coh = snapshot.coherence || {};
   const vit = snapshot.latest_vitals || {};
   const kpi = snapshot.cardio_kpis || {};
-  const wd = snapshot.weekly_digest || {};
+  const vt = snapshot.vitals_trends || {};
 
-  // 1. Top 3 Sculpted Bevel Gauges (7d Load Ratio / Recovery / Sleep)
+  // 0. 7-Day Activity Strip
+  renderWeekStrip();
+
+  // 1. Top 3 Sculpted Bevel Rings (Load / Recovery / Sleep) -> each opens its Pro Sheet
   const acwrVal = tl.acwr != null ? Number(tl.acwr) : null;
   const loadPct = acwrVal != null ? Math.max(8, Math.min(100, Math.round((acwrVal / 1.6) * 100))) : 0;
-  const loadState = acwrVal == null
-    ? { txt: '待同步', col: ['#2563EB', '#60A5FA'] }
-    : (acwrVal < 0.8
-      ? { txt: '偏低', col: ['#2563EB', '#60A5FA'] }
-      : (acwrVal <= 1.3
-        ? { txt: '适中', col: ['#16A34A', '#4ADE80'] }
-        : (acwrVal <= 1.5
-          ? { txt: '偏高', col: ['#E88B00', '#FBBF24'] }
-          : { txt: '超载', col: ['#E11D48', '#FB7185'] })));
+  const loadSt = LOAD_ST[cardio.status] || (acwrVal != null && acwrVal < 0.8 ? LOAD_ST.under : LOAD_ST.opt);
+  const loadCols = {
+    under:   ['#F97316', '#FDBA74'],
+    maint:   ['#7C3AED', '#C4B5FD'],
+    opt:     ['#16A34A', '#4ADE80'],
+    fatigue: ['#EC4899', '#F9A8D4'],
+    over:    ['#E11D48', '#FB7185']
+  }[cardio.status || 'opt'] || ['#16A34A', '#4ADE80'];
+
   const recScore = rd.score || 0;
   const recColor = rd.band === 'green' ? ['#16A34A', '#4ADE80'] : (rd.band === 'red' ? ['#E11D48', '#FB7185'] : ['#E88B00', '#FBBF24']);
   const slpMin = rd.sleep?.val_min || vit.sleep_total_min || 0;
   const slpH = (slpMin / 60).toFixed(1);
   const slpPct = Math.min(100, Math.round((slpMin / 480) * 100));
+  const slpN0 = snapshot.sleep_analysis?.nights?.[0];
 
   triEl.innerHTML = `
-    <div class="gauge-tile" onclick="document.getElementById('bevelLoadTunnel')?.scrollIntoView({behavior:'smooth',block:'center'});">
+    <div class="gauge-tile card-tap" onclick="openDetail('cardio_load')">
       <div class="gauge-ring">
-        ${ringSvg(loadPct / 100, loadState.col[0], loadState.col[1], 'gStrain')}
-        <div class="gauge-center"><div class="gauge-num">${acwrVal != null ? acwrVal.toFixed(2) + '×' : '—'}</div><div class="gauge-unit">${loadState.txt}</div></div>
+        ${ringSvg(loadPct / 100, loadCols[0], loadCols[1], 'gStrain')}
+        <div class="gauge-center"><div class="gauge-num">${tl.atl_trimp != null ? Math.round(tl.atl_trimp) : (acwrVal != null ? acwrVal.toFixed(2)+'×' : '—')}</div><div class="gauge-unit">${loadSt.label}</div></div>
       </div>
-      <div class="gauge-lbl">近期负荷</div>
-      <div class="gauge-meta">${tl.atl_trimp != null ? `疲劳 ${Math.round(tl.atl_trimp)} · 体能 ${Math.round(tl.ctl_trimp)}` : (tl.acute_7d_kcal != null ? `7天 ${Math.round(tl.acute_7d_kcal)}/天` : '等待同步')}</div>
+      <div class="gauge-lbl">心肺负荷</div>
+      <div class="gauge-meta">最佳 ${Math.round(tl.safe_lo_trimp||0)}–${Math.round(tl.safe_hi_trimp||0)} ›</div>
     </div>
-    <div class="gauge-tile" onclick="trendView='hrv';renderTrendsCard();">
+    <div class="gauge-tile card-tap" onclick="openDetail('hrv')">
       <div class="gauge-ring">
         ${ringSvg(recScore / 100, recColor[0], recColor[1], 'gRec')}
         <div class="gauge-center"><div class="gauge-num">${recScore}%</div><div class="gauge-unit">${rd.band==='green'?'绿灯':(rd.band==='red'?'红灯':'黄灯')}</div></div>
       </div>
       <div class="gauge-lbl">晨间恢复</div>
-      <div class="gauge-meta">HRV ${rd.hrv?.val ?? '—'} ms</div>
+      <div class="gauge-meta">HRV ${Math.round(vt.hrv?.latest ?? rd.hrv?.val ?? 0)} ms ›</div>
     </div>
-    <div class="gauge-tile" onclick="document.getElementById('bevelSleepDetail')?.scrollIntoView({behavior:'smooth',block:'center'});">
+    <div class="gauge-tile card-tap" onclick="openDetail('sleep')">
       <div class="gauge-ring">
         ${ringSvg(slpPct / 100, '#5B5CE6', '#A5B4FC', 'gSlp')}
         <div class="gauge-center"><div class="gauge-num">${slpH}</div><div class="gauge-unit">小时</div></div>
       </div>
       <div class="gauge-lbl">夜间睡眠</div>
-      <div class="gauge-meta">${snapshot.sleep_analysis?.nights?.[0] ? `评分 ${snapshot.sleep_analysis.nights[0].score} · 效率 ${Math.round(snapshot.sleep_analysis.nights[0].efficiency_pct)}%` : `${rd.sleep?.delta_min >= 0 ? '+' : ''}${Math.round((rd.sleep?.delta_min || 0) / 6) / 10}h 基线`}</div>
+      <div class="gauge-meta">${slpN0 ? `评分 ${slpN0.score} · ${Math.round(slpN0.efficiency_pct)}% ›` : '查看分期 ›'}</div>
     </div>
   `;
 
@@ -1511,46 +2103,684 @@ function renderDashboard() {
     </div>
   `;
 
-  // 3. Bevel Health Monitor Range-Bar Card
-  function rangePos(val, base, span, invert) {
-    if (val == null || base == null) return 50;
-    const z = (val - base) / span;
+  // 3-8. Render all Bevel Pro Bento Modules
+  renderDialsCard();
+  renderCardioGrid();
+  renderZonesCard();
+  renderMusclesCard();
+  renderStressCard();
+  renderMonitorCard();
+  renderProgressCard();
+}
+
+function renderWeekStrip() {
+  const el = document.getElementById('bevelWeekStrip');
+  if (!el) return;
+  const wk = snapshot.week_strip || [];
+  if (!wk.length) { el.innerHTML = ''; return; }
+  const sportIco = p => {
+    if (p === 'run') return '<svg class="ico ico-xs" viewBox="0 0 24 24"><circle cx="15" cy="4.5" r="1.8"/><path d="m7 21 3-4.5 2.5 2 3.5-5.5"/><path d="M14.5 9 9.5 11l-2 3.5"/></svg>';
+    if (p === 'str') return '<svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><path d="M7 7v10"/><path d="M17 7v10"/></svg>';
+    if (p === 'bike') return '<svg class="ico ico-xs" viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M12 17V11l-3-2 4-3 2 3h2"/></svg>';
+    if (p === 'bball') return '<svg class="ico ico-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4.5 12h15"/><path d="M12 4.5v15"/></svg>';
+    return '<span style="width:5px;height:5px;border-radius:50%;background:currentColor;opacity:0.42"></span>';
+  };
+  const spName = { run: '跑步', str: '力量训练', bike: '骑行', bball: '篮球', rest: '休整日' };
+  el.innerHTML = wk.map(d => {
+    const cls = [
+      'wk-day',
+      d.is_today ? 'today' : '',
+      d.is_future ? 'future' : '',
+      d.count > 0 ? (d.primary === 'str' ? 'has-str' : (d.primary === 'bball' ? 'has-bball' : 'has-act')) : ''
+    ].filter(Boolean).join(' ');
+    const tip = `${d.d.slice(5)} 周${d.dow} · ${d.count > 0 ? `完成 ${d.count} 场 (${spName[d.primary]||'训练'})` : (d.is_today ? '今日待开练' : (d.is_future ? '未来排期' : '休息日'))}`;
+    return `
+      <div class="${cls}" onclick="toast('${esc(tip)}')">
+        <span class="wk-dow">${esc(d.dow)}</span>
+        <div class="wk-ico-wrap">
+          ${sportIco(d.primary)}
+          ${d.count > 1 ? `<span class="wk-badge">${d.count}</span>` : ''}
+        </div>
+        <span class="wk-dom">${d.dom}</span>
+        ${d.is_today ? '<span class="wk-tri"></span>' : ''}
+      </div>`;
+  }).join('');
+}
+
+/* ---------- Dual 36-Tick Semi-Circular Radial Dials (Bevel Signature) ---------- */
+function buildRadialDialSvg(val, optLo, optHi, maxScale, color, uid) {
+  const cx = 90, cy = 96;
+  const rTickIn = 62, rTickOut = 72, rArc = 79;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const frac = clamp(val / Math.max(1, maxScale), 0.03, 0.97);
+  const loF = clamp(optLo / Math.max(1, maxScale), 0.05, 0.92);
+  const hiF = clamp(optHi / Math.max(1, maxScale), loF + 0.06, 0.96);
+
+  const angOf = f => Math.PI * (1 - f); // 180deg (left) -> 0deg (right)
+  const pt = (r, f) => [cx + r * Math.cos(angOf(f)), cy - r * Math.sin(angOf(f))];
+
+  // 36 radial ticks
+  const ticks = [];
+  const N = 36;
+  for (let i = 0; i <= N; i++) {
+    const f = i / N;
+    const inOpt = f >= loF && f <= hiF;
+    const near = Math.abs(f - frac) < (0.8 / N);
+    const [x1, y1] = pt(near ? rTickIn - 3 : rTickIn, f);
+    const [x2, y2] = pt(near ? rTickOut + 2 : rTickOut, f);
+    const stroke = near ? color : (inOpt ? 'rgba(22, 163, 74, 0.42)' : 'var(--text-3)');
+    const op = near ? '1' : (inOpt ? '0.9' : '0.26');
+    const sw = near ? '2.4' : '1.45';
+    ticks.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${stroke}" stroke-opacity="${op}" stroke-width="${sw}" stroke-linecap="round"/>`);
+  }
+
+  // Optimal outer emerald arc
+  const [ax1, ay1] = pt(rArc, loF);
+  const [ax2, ay2] = pt(rArc, hiF);
+  const optArc = `M${ax1.toFixed(1)},${ay1.toFixed(1)} A${rArc},${rArc} 0 0 1 ${ax2.toFixed(1)},${ay2.toFixed(1)}`;
+
+  // Soft luminous sweep cone behind needle
+  const coneF0 = Math.max(0.01, frac - 0.14);
+  const [c1x, c1y] = pt(rTickOut + 3, coneF0);
+  const [c2x, c2y] = pt(rTickOut + 3, frac);
+  const coneD = `M${cx},${cy} L${c1x.toFixed(1)},${c1y.toFixed(1)} A${rTickOut+3},${rTickOut+3} 0 0 1 ${c2x.toFixed(1)},${c2y.toFixed(1)} Z`;
+
+  // Needle tip & outer dot
+  const [nInX, nInY] = pt(45, frac);
+  const [nOutX, nOutY] = pt(rArc, frac);
+
+  return `
+    <svg viewBox="0 0 180 108">
+      <defs>
+        <linearGradient id="${uid}Cone" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0%" stop-color="${color}" stop-opacity="0.02"/>
+          <stop offset="100%" stop-color="${color}" stop-opacity="0.22"/>
+        </linearGradient>
+        <filter id="${uid}Glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="0" stdDeviation="2.4" flood-color="#22C55E" flood-opacity="0.45"/>
+        </filter>
+      </defs>
+      <path d="${coneD}" fill="url(#${uid}Cone)"/>
+      ${ticks.join('')}
+      <path d="${optArc}" fill="none" stroke="#22C55E" stroke-width="4.2" stroke-linecap="round" filter="url(#${uid}Glow)"/>
+      <line x1="${nInX.toFixed(1)}" y1="${nInY.toFixed(1)}" x2="${nOutX.toFixed(1)}" y2="${nOutY.toFixed(1)}" stroke="${color}" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="${nOutX.toFixed(1)}" cy="${nOutY.toFixed(1)}" r="4.6" fill="${color}" stroke="var(--surface)" stroke-width="2"/>
+    </svg>`;
+}
+
+function renderDialsCard() {
+  const el = document.getElementById('bevelDials');
+  if (!el) return;
+  const tl = snapshot.training_load || {};
+  const c = tl.cardio || {};
+  const m = tl.muscle || {};
+
+  const cVal = c.atl_trimp ?? tl.atl_trimp ?? 0;
+  const cLo = c.safe_lo_trimp ?? tl.safe_lo_trimp ?? 12;
+  const cHi = c.safe_hi_trimp ?? tl.safe_hi_trimp ?? 22;
+  const cSt = LOAD_ST[c.status] || LOAD_ST.opt;
+  const cScale = Math.max(36, Math.ceil((cHi * 1.48) / 5) * 5);
+
+  const mVal = m.index ?? 0;
+  const mLo = m.opt_lo ?? 8;
+  const mHi = m.opt_hi ?? 14;
+  const mSt = LOAD_ST[m.status] || LOAD_ST.opt;
+  const mScale = Math.max(18, Math.ceil((mHi * 1.55) / 2) * 2);
+
+  el.innerHTML = `
+    <div class="dial-card card-tap" onclick="openDetail('cardio_load')">
+      <div class="dial-top">
+        <span class="dial-lbl">心肺负荷</span>
+        <span class="chev">›</span>
+      </div>
+      <div class="dial-svg-box">
+        ${buildRadialDialSvg(cVal, cLo, cHi, cScale, cSt.col, 'dialC')}
+        <div class="dial-center">
+          <div class="dial-num">${Math.round(cVal)}</div>
+          <div class="dial-status" style="color:${cSt.col}">${cSt.label}</div>
+        </div>
+      </div>
+      <div class="dial-foot">
+        <span>最佳区间</span>
+        <b>${Math.round(cLo)}–${Math.round(cHi)}</b>
+      </div>
+    </div>
+    <div class="dial-card card-tap" onclick="openDetail('muscle_load')">
+      <div class="dial-top">
+        <span class="dial-lbl">肌肉负荷</span>
+        <span class="chev">›</span>
+      </div>
+      <div class="dial-svg-box">
+        ${buildRadialDialSvg(mVal, mLo, mHi, mScale, mSt.col, 'dialM')}
+        <div class="dial-center">
+          <div class="dial-num">${Number(mVal).toFixed(1)}</div>
+          <div class="dial-status" style="color:${mSt.col}">${mSt.label}</div>
+        </div>
+      </div>
+      <div class="dial-foot">
+        <span>30天力量</span>
+        <b>${m.sets_30d || 0}组 · ${((m.tonnage_30d_kg||0)/1000).toFixed(1)}t</b>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- 2x2 Cardio & Fitness Bento Mini-Charts ---------- */
+function buildMiniDualSpark(curPts, prevPts, col, uid) {
+  const W = 136, H = 48, p = 5;
+  const all = [...(curPts||[]), ...(prevPts||[])].filter(v => v != null);
+  if (all.length < 2) return '';
+  const maxV = Math.max(...all, 1) * 1.08;
+  const minV = 0;
+  const mapPts = arr => arr.map((v, i) => [p + (i / Math.max(1, arr.length - 1)) * (W - p*2), p + (1 - (v - minV) / Math.max(1, maxV - minV)) * (H - p*2)]);
+  const cP = mapPts(curPts || []);
+  const pP = mapPts(prevPts || []);
+  const last = cP[cP.length - 1];
+  const cD = smoothPath(cP);
+  const areaD = cP.length ? `${cD} L${last[0].toFixed(1)},${H-2} L${cP[0][0].toFixed(1)},${H-2} Z` : '';
+  return `
+    <svg viewBox="0 0 ${W} ${H}" class="bento-svg">
+      <defs>
+        <linearGradient id="${uid}A" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${col}" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="${col}" stop-opacity="0.01"/>
+        </linearGradient>
+      </defs>
+      ${pP.length >= 2 ? `<path d="${smoothPath(pP)}" fill="none" stroke="var(--text-3)" stroke-opacity="0.38" stroke-width="1.5" stroke-dasharray="3,3" stroke-linecap="round"/>` : ''}
+      <path d="${areaD}" fill="url(#${uid}A)"/>
+      <path d="${cD}" fill="none" stroke="${col}" stroke-width="2.3" stroke-linecap="round"/>
+      ${last ? `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="6" fill="${col}" fill-opacity="0.22"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3.2" fill="${col}" stroke="var(--surface)" stroke-width="1.5"/>` : ''}
+    </svg>`;
+}
+
+function buildMiniSeriesSpark(items, col, uid, withArea) {
+  const W = 136, H = 48, p = 6;
+  const vals = (items || []).map(x => x.v).filter(v => v != null);
+  if (vals.length < 2) return '';
+  const minV = Math.min(...vals) - (Math.max(...vals) - Math.min(...vals) || 2) * 0.22;
+  const maxV = Math.max(...vals) + (Math.max(...vals) - Math.min(...vals) || 2) * 0.22;
+  const pts = vals.map((v, i) => [p + (i / Math.max(1, vals.length - 1)) * (W - p*2), p + (1 - (v - minV) / Math.max(0.5, maxV - minV)) * (H - p*2)]);
+  const d = smoothPath(pts);
+  const last = pts[pts.length - 1];
+  const area = withArea ? `${d} L${last[0].toFixed(1)},${H-2} L${pts[0][0].toFixed(1)},${H-2} Z` : '';
+  return `
+    <svg viewBox="0 0 ${W} ${H}" class="bento-svg">
+      <defs>
+        <linearGradient id="${uid}A" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${col}" stop-opacity="0.24"/>
+          <stop offset="100%" stop-color="${col}" stop-opacity="0.01"/>
+        </linearGradient>
+      </defs>
+      ${withArea ? `<path d="${area}" fill="url(#${uid}A)"/>` : ''}
+      <path d="${d}" fill="none" stroke="${col}" stroke-width="2.3" stroke-linecap="round"/>
+      <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="6" fill="${col}" fill-opacity="0.22"/>
+      <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3.2" fill="${col}" stroke="var(--surface)" stroke-width="1.5"/>
+    </svg>`;
+}
+
+function renderCardioGrid() {
+  const el = document.getElementById('bevelCardioGrid');
+  if (!el) return;
+  const cg = snapshot.cardio_grid || {};
+  const dur = cg.cum_30d?.dur_min || {};
+  const kc = cg.cum_30d?.kcal || {};
+  const vo2 = cg.vo2_series || {};
+  const hrr = cg.hrr_series || {};
+
+  const prevDur = dur.prev_pts?.length ? dur.prev_pts[dur.prev_pts.length - 1] : null;
+  const prevKc = kc.prev_pts?.length ? kc.prev_pts[kc.prev_pts.length - 1] : null;
+  const vo2Col = vo2.latest >= 48 ? 'var(--green)' : '#F59E0B';
+  const hrrCol = hrr.latest >= 32 ? 'var(--green)' : '#EC4899';
+
+  el.innerHTML = `
+    <div class="bento-card card-tap" onclick="openDetail('cardio_load')">
+      <div>
+        <div class="bento-head"><span class="bento-k">运动时长</span><span class="chev">›</span></div>
+        <div class="bento-v-row" style="margin-top:4px;">
+          <span class="bento-v">${fmtHoursMin(dur.total || 0)}</span>
+        </div>
+      </div>
+      ${buildMiniDualSpark(dur.cur_pts, dur.prev_pts, '#0EA5E9', 'spDur')}
+      <div class="bento-foot">近30天 · 上期 ${prevDur != null ? fmtHoursMin(prevDur) : '—'}</div>
+    </div>
+
+    <div class="bento-card card-tap" onclick="openDetail('cardio_load')">
+      <div>
+        <div class="bento-head"><span class="bento-k">运动消耗</span><span class="chev">›</span></div>
+        <div class="bento-v-row" style="margin-top:4px;">
+          <span class="bento-v">${Math.round(kc.total || 0).toLocaleString()}<small>kcal</small></span>
+        </div>
+      </div>
+      ${buildMiniDualSpark(kc.cur_pts, kc.prev_pts, '#F97316', 'spKc')}
+      <div class="bento-foot">近30天 · 上期 ${prevKc != null ? Math.round(prevKc).toLocaleString() : '—'}</div>
+    </div>
+
+    <div class="bento-card card-tap" onclick="openDetail('vo2')">
+      <div>
+        <div class="bento-head"><span class="bento-k">最大摄氧量</span><span class="chev">›</span></div>
+        <div class="bento-v-row" style="margin-top:4px;">
+          <span class="bento-v">${vo2.latest != null ? Number(vo2.latest).toFixed(1) : '—'}</span>
+          <span class="bento-tag" style="background:rgba(245,158,11,0.14);color:${vo2Col}">${esc(vo2.label || '一般')}</span>
+        </div>
+      </div>
+      ${buildMiniSeriesSpark(vo2.s90, '#F59E0B', 'spVo2', false)}
+      <div class="bento-foot">12周目标 ≥ 48.0</div>
+    </div>
+
+    <div class="bento-card card-tap" onclick="openDetail('hrr')">
+      <div>
+        <div class="bento-head"><span class="bento-k">心率恢复</span><span class="chev">›</span></div>
+        <div class="bento-v-row" style="margin-top:4px;">
+          <span class="bento-v">${hrr.latest != null ? Math.round(hrr.latest) : '—'}<small>bpm</small></span>
+          <span class="bento-tag" style="background:rgba(236,72,153,0.12);color:${hrrCol}">${esc(hrr.label || '良好')}</span>
+        </div>
+      </div>
+      ${buildMiniSeriesSpark(hrr.s90, '#EC4899', 'spHrr', true)}
+      <div class="bento-foot">跑后1分钟下降 · 均 ${hrr.avg ?? '—'}</div>
+    </div>
+  `;
+}
+
+/* ---------- Aerobic Focus & 5-Zone HR Distribution ---------- */
+function renderZonesCard() {
+  const el = document.getElementById('bevelZones');
+  if (!el) return;
+  const hz = snapshot.cardio_grid?.hr_zones_30d;
+  if (!hz || !hz.z_min) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  const zMin = hz.z_min;
+  const total = zMin.reduce((a, b) => a + b, 0);
+  const maxZ = Math.max(...zMin, 30);
+  const zMeta = [
+    { k: 'Z1', name: '恢复有氧', range: '58–134 bpm', col: '#38BDF8' },
+    { k: 'Z2', name: '轻松有氧', range: '135–144 bpm', col: '#22C55E' },
+    { k: 'Z3', name: '节奏耐力', range: '145–157 bpm', col: '#FACC15' },
+    { k: 'Z4', name: '乳酸阈值', range: '158–174 bpm', col: '#FB923C' },
+    { k: 'Z5', name: '极限红线', range: '175–186 bpm', col: '#F43F5E' }
+  ];
+
+  el.innerHTML = `
+    <div class="card-head" style="margin-bottom:10px;">
+      <div>
+        <div class="card-title">心率区间与有氧专注</div>
+        <div class="card-sub">个人 186 bpm 峰值校准 · 近 30 天</div>
+      </div>
+      <span class="pill green">有氧 ${hz.aerobic_pct ?? 0}%</span>
+    </div>
+    <div class="zones-body">
+      <div class="zones-left">
+        <div class="zones-pct">${hz.aerobic_pct ?? 0}%</div>
+        <div class="zones-lbl">有氧专注度</div>
+        <div class="zones-sub">Z1–Z3 占比<br/>总计 ${fmtHoursMin(total)}</div>
+      </div>
+      <div class="zone-bars">
+        ${zMeta.map((zm, i) => {
+          const m = Math.round(zMin[i] || 0);
+          const pctH = Math.max(8, Math.round((m / maxZ) * 100));
+          const share = total > 0 ? Math.round((m / total) * 100) : 0;
+          const tip = `${zm.k} ${zm.name} (${zm.range}) · 近30天 ${m} min (${share}%)`;
+          return `
+            <div class="z-col" onclick="document.getElementById('zoneReadout').innerHTML='<strong>${esc(tip)}</strong>'">
+              <span class="z-min">${m > 0 ? m + 'm' : '0'}</span>
+              <div class="z-track"><div class="z-fill" style="height:${pctH}%;background:${zm.col}"></div></div>
+              <span class="z-lbl">${zm.k}</span>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div id="zoneReadout" class="chart-readout" style="margin-top:10px;">
+      <span>点击任意区间柱查看你的个人心率标尺</span>
+      <span>Z2 黄金有氧 <strong>135–144 bpm</strong></span>
+    </div>
+  `;
+}
+
+/* ---------- Muscle Readiness 10-Dot Matrix ---------- */
+const MUSCLE_META = [
+  { key: 'chest',     name: '胸肌',   hint: '卧推 / 上斜哑铃' },
+  { key: 'back',      name: '背部',   hint: '划船 / 辅助引体' },
+  { key: 'shoulders', name: '肩部',   hint: '肩推 / 侧平举' },
+  { key: 'arms',      name: '手臂',   hint: '推拉协同负荷' },
+  { key: 'quads',     name: '股四头', hint: '深蹲 / 腿举 / 跑步' },
+  { key: 'glutes',    name: '臀腿后链', hint: '硬拉 / RDL / 臀推' }
+];
+
+function muscleColor(pct) {
+  return pct >= 80 ? '#22C55E' : (pct >= 60 ? '#F59E0B' : '#F43F5E');
+}
+
+function renderMusclesCard() {
+  const el = document.getElementById('bevelMuscles');
+  if (!el) return;
+  const mr = snapshot.muscle_readiness;
+  if (!mr) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  const vals = MUSCLE_META.map(m => Number(mr[m.key] ?? 100));
+  const avg = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+  const avgCls = avg >= 80 ? 'green' : (avg >= 65 ? 'amber' : 'red');
+
+  el.innerHTML = `
+    <div class="card-head" style="margin-bottom:10px;">
+      <div>
+        <div class="card-title">肌肉准备状态</div>
+        <div class="card-sub">基于你数据库真实力量组数衰减计算</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span class="pill ${avgCls}">综合 ${avg}%</span>
+        <span class="chev">›</span>
+      </div>
+    </div>
+    <div class="muscle-grid">
+      ${MUSCLE_META.map(m => {
+        const pct = Math.max(0, Math.min(100, Math.round(mr[m.key] ?? 100)));
+        const col = muscleColor(pct);
+        const lit = Math.round(pct / 10);
+        const dots = Array.from({ length: 10 }, (_, i) =>
+          `<span class="m-dot" style="${i < lit ? 'background:' + col : ''}"></span>`
+        ).join('');
+        return `
+          <div class="m-item">
+            <div class="m-top"><span class="m-name">${m.name}</span><span class="m-pct" style="color:${col}">${pct}%</span></div>
+            <div class="m-dots">${dots}</div>
+          </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+/* ---------- Bevel Gradient Intraday Stress Ridge + 🌙 Curtains & Energy Bank ---------- */
+function buildStressRidgeSvg(day, sdDay, uid, readoutId, crossId, height) {
+  const slots = day.slots || [];
+  const W = 340, H = height || 156, pl = 6, pr = 6, pt = 18, pb = 22;
+  const cw = W - pl - pr, ch = H - pt - pb;
+  const xOf = s => pl + (s / 47) * cw;
+  const yOf = v => pt + (1 - Math.max(0, Math.min(100, v)) / 100) * ch;
+  const slotW = cw / 47;
+
+  // Translucent lavender sleep & nap curtains with 🌙 glyph
+  const windows = sdDay?.sleep_windows || [];
+  const curtains = windows.map(([s0, s1]) => {
+    const x0 = Math.max(pl, xOf(s0) - slotW * 0.4);
+    const x1 = Math.min(W - pr, xOf(s1) + slotW * 0.4);
+    const w = Math.max(6, x1 - x0);
+    const midX = (x0 + x1) / 2;
+    return `
+      <rect x="${x0.toFixed(1)}" y="${pt}" width="${w.toFixed(1)}" height="${ch}" rx="6" fill="rgba(139, 92, 246, 0.13)"/>
+      <text x="${midX.toFixed(1)}" y="${pt + 11}" text-anchor="middle" font-size="9.5" fill="#8B5CF6" opacity="0.88">☾</text>`;
+  }).join('');
+
+  // Split awake stress points into contiguous segments
+  const segs = [];
+  let cur = [];
+  slots.forEach(sl => {
+    if (sl.st != null) {
+      cur.push([xOf(sl.s), yOf(sl.st), sl]);
+    } else {
+      if (cur.length) { segs.push(cur); cur = []; }
+    }
+  });
+  if (cur.length) segs.push(cur);
+
+  // Subtle calm baseline during sleep slots
+  const sleepSegs = [];
+  let sCur = [];
+  slots.forEach(sl => {
+    if (sl.st == null && sl.state === 'sleep') sCur.push([xOf(sl.s), yOf(8)]);
+    else if (sCur.length) { sleepSegs.push(sCur); sCur = []; }
+  });
+  if (sCur.length) sleepSegs.push(sCur);
+
+  const sleepPaths = sleepSegs.filter(s => s.length >= 2).map(s =>
+    `<path d="${smoothPath(s)}" fill="none" stroke="#8B5CF6" stroke-opacity="0.4" stroke-width="1.6" stroke-dasharray="3,3" stroke-linecap="round"/>`
+  ).join('');
+
+  const ridgePaths = segs.map(seg => {
+    if (seg.length === 1) {
+      const [x, y] = seg[0];
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="url(#${uid}Grad)"/>`;
+    }
+    const d = smoothPath(seg);
+    const area = `${d} L${seg[seg.length-1][0].toFixed(1)},${H-pb} L${seg[0][0].toFixed(1)},${H-pb} Z`;
+    return `
+      <path d="${area}" fill="url(#${uid}Fill)"/>
+      <path d="${d}" fill="none" stroke="url(#${uid}Grad)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }).join('');
+
+  // Latest active stress dot
+  const lastAwakeSeg = segs[segs.length - 1];
+  const lastPt = lastAwakeSeg ? lastAwakeSeg[lastAwakeSeg.length - 1] : null;
+
+  const stZh = { sleep: '睡眠/午休', workout: '运动中', high_stress: '高压偏紧', restorative: '深度放松', normal: '平稳日常' };
+  const hitAreas = slots.map(sl => {
+    const x = xOf(sl.s);
+    const tip = `${sl.t} · ${sl.st != null ? '压力 ' + Math.round(sl.st) : '睡眠/午休'}${sl.hr ? ' · HR ' + Math.round(sl.hr) : ''} · 电量 ${Math.round(sl.bat)}% · ${stZh[sl.state]||''}`;
+    return `<rect x="${(x - slotW/2).toFixed(1)}" y="${pt}" width="${Math.max(4, slotW).toFixed(1)}" height="${ch}" fill="transparent" onclick="setScopedReadout('${readoutId}','${crossId}','${esc(tip)}',${x.toFixed(1)})"/>`;
+  }).join('');
+
+  const xTicks = [[0,'00:00'],[12,'06:00'],[24,'12:00'],[36,'18:00'],[47,'24:00']].map(([s, lbl]) =>
+    `<text x="${xOf(s).toFixed(1)}" y="${H-4}" text-anchor="${s===0?'start':(s===47?'end':'middle')}" font-size="9.5" fill="var(--text-3)">${lbl}</text>`
+  ).join('');
+
+  return `
+    <svg viewBox="0 0 ${W} ${H}" class="chart-svg" style="height:${H}px;">
+      <defs>
+        <linearGradient id="${uid}Grad" x1="0" y1="${pt}" x2="0" y2="${H - pb}" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#F43F5E"/>
+          <stop offset="30%" stop-color="#F97316"/>
+          <stop offset="62%" stop-color="#EAB308"/>
+          <stop offset="100%" stop-color="#14B8A6"/>
+        </linearGradient>
+        <linearGradient id="${uid}Fill" x1="0" y1="${pt}" x2="0" y2="${H - pb}" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#F43F5E" stop-opacity="0.24"/>
+          <stop offset="45%" stop-color="#FACC15" stop-opacity="0.16"/>
+          <stop offset="100%" stop-color="#14B8A6" stop-opacity="0.02"/>
+        </linearGradient>
+      </defs>
+      ${curtains}
+      <line x1="${pl}" y1="${yOf(75).toFixed(1)}" x2="${W-pr}" y2="${yOf(75).toFixed(1)}" stroke="var(--text-3)" stroke-opacity="0.15" stroke-dasharray="3,3"/>
+      <line x1="${pl}" y1="${yOf(50).toFixed(1)}" x2="${W-pr}" y2="${yOf(50).toFixed(1)}" stroke="var(--text-3)" stroke-opacity="0.18" stroke-dasharray="3,3"/>
+      <line x1="${pl}" y1="${yOf(25).toFixed(1)}" x2="${W-pr}" y2="${yOf(25).toFixed(1)}" stroke="var(--text-3)" stroke-opacity="0.15" stroke-dasharray="3,3"/>
+      <line id="${crossId}" x1="-10" y1="${pt}" x2="-10" y2="${H-pb}" stroke="var(--text-3)" opacity="0" stroke-width="1"/>
+      ${sleepPaths}
+      ${ridgePaths}
+      ${lastPt ? `<circle cx="${lastPt[0].toFixed(1)}" cy="${lastPt[1].toFixed(1)}" r="4.2" fill="var(--surface)" stroke="#F97316" stroke-width="2.2"/>` : ''}
+      ${hitAreas}
+      ${xTicks}
+    </svg>`;
+}
+
+function setScopedReadout(readoutId, crossId, text, xPos) {
+  const el = document.getElementById(readoutId);
+  if (el) el.innerHTML = `<strong>${text}</strong>`;
+  const ch = document.getElementById(crossId);
+  if (ch && xPos != null) { ch.setAttribute('x1', xPos); ch.setAttribute('x2', xPos); ch.setAttribute('opacity', '0.45'); }
+}
+
+function renderStressCard() {
+  const el = document.getElementById('bevelStress');
+  if (!el) return;
+  const days = snapshot.energy_bank_24h?.days || [];
+  const sdDays = snapshot.stress_detail?.days || [];
+  if (!days.length) { el.style.display = 'none'; return; }
+  el.style.display = '';
+
+  const idx = Math.min(ebDayIdx, days.length - 1);
+  const day = days[idx];
+  const sdDay = sdDays.find(x => x.d === day.d) || sdDays[idx] || {};
+  const dayLbls = ['今天', '昨天', '前天'];
+  const stPillCls = day.avg_stress >= 60 ? 'amber' : (day.avg_stress <= 35 ? 'green' : 'blue');
+
+  let chartBlock = '';
+  if (stressMode === 'stress') {
+    chartBlock = `
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
+        <div style="display:flex;align-items:baseline;gap:7px;">
+          <span style="font-size:28px;font-weight:800;letter-spacing:-0.04em;">${day.avg_stress ?? '—'}</span>
+          <span class="card-sub">日均压力 · 电量 ${day.current_bat}%</span>
+        </div>
+        <span class="pill ${stPillCls}">${day.avg_stress >= 60 ? '偏紧绷' : (day.avg_stress <= 35 ? '松弛恢复' : '中等负荷')}</span>
+      </div>
+      <div class="chart-wrap" style="margin-top:2px;">
+        ${buildStressRidgeSvg(day, sdDay, 'homeSt', 'homeStReadout', 'homeStCross', 152)}
+        <div id="homeStReadout" class="chart-readout">
+          <span><b style="color:#8B5CF6">☾</b> 淡紫幕布 = 睡眠/午休（${(sdDay.sleep_windows||[]).length} 段）</span>
+          <span>点击曲线查时段</span>
+        </div>
+      </div>
+      <div class="stress-bars">
+        <div class="sb-row">
+          <span class="sb-lbl" style="color:#F43F5E">高压力</span>
+          <div class="sb-track"><div class="sb-fill" style="width:${sdDay.high_pct||0}%;background:linear-gradient(90deg,#FB923C,#F43F5E)"></div></div>
+          <span class="sb-val">${fmtHoursMin(sdDay.high_min||0)} · ${sdDay.high_pct||0}%</span>
+        </div>
+        <div class="sb-row">
+          <span class="sb-lbl" style="color:#D97706">中压力</span>
+          <div class="sb-track"><div class="sb-fill" style="width:${sdDay.med_pct||0}%;background:#FACC15"></div></div>
+          <span class="sb-val">${fmtHoursMin(sdDay.med_min||0)} · ${sdDay.med_pct||0}%</span>
+        </div>
+        <div class="sb-row">
+          <span class="sb-lbl" style="color:#0D9488">低压力</span>
+          <div class="sb-track"><div class="sb-fill" style="width:${sdDay.low_pct||0}%;background:#14B8A6"></div></div>
+          <span class="sb-val">${fmtHoursMin(sdDay.low_min||0)} · ${sdDay.low_pct||0}%</span>
+        </div>
+      </div>`;
+  } else {
+    // 24h Body Battery Energy Bank view
+    const slots = day.slots || [];
+    const W = 340, H = 152, pl = 6, pr = 6, pt = 14, pb = 22;
+    const cw = W - pl - pr, ch = H - pt - pb;
+    const xOf = s => pl + (s / 47) * cw;
+    const yOf = b => pt + (1 - Math.max(0, Math.min(100, b)) / 100) * ch;
+    const slotW = cw / 47;
+    const bands = slots.map(sl => {
+      if (sl.state === 'sleep') return `<rect x="${(xOf(sl.s)-slotW/2).toFixed(1)}" y="${pt}" width="${(slotW+0.5).toFixed(1)}" height="${ch}" fill="var(--indigo-soft)"/>`;
+      if (sl.state === 'workout') return `<rect x="${(xOf(sl.s)-slotW/2).toFixed(1)}" y="${pt}" width="${(slotW+0.5).toFixed(1)}" height="${ch}" fill="var(--blue-soft)"/>`;
+      if (sl.state === 'high_stress') return `<rect x="${(xOf(sl.s)-slotW/2).toFixed(1)}" y="${pt}" width="${(slotW+0.5).toFixed(1)}" height="${ch}" fill="var(--amber-soft)"/>`;
+      return '';
+    }).join('');
+    const pts = slots.map(sl => [xOf(sl.s), yOf(sl.bat), sl]);
+    const lineD = smoothPath(pts);
+    const areaD = pts.length ? `${lineD} L${pts[pts.length-1][0].toFixed(1)},${H-pb} L${pts[0][0].toFixed(1)},${H-pb} Z` : '';
+    const lastPt = pts[pts.length - 1];
+    const hitAreas = pts.map(([x, , sl]) => {
+      const tip = `${sl.t} · 电量 ${Math.round(sl.bat)}%${sl.hr ? ' · HR '+Math.round(sl.hr) : ''}${sl.st!=null ? ' · 压力 '+Math.round(sl.st) : ''}`;
+      return `<rect x="${(x-slotW/2).toFixed(1)}" y="${pt}" width="${Math.max(4,slotW).toFixed(1)}" height="${ch}" fill="transparent" onclick="setScopedReadout('homeStReadout','homeStCross','${esc(tip)}',${x.toFixed(1)})"/>`;
+    }).join('');
+    const xTicks = [[0,'00:00'],[12,'06:00'],[24,'12:00'],[36,'18:00'],[47,'24:00']].map(([s, lbl]) =>
+      `<text x="${xOf(s).toFixed(1)}" y="${H-4}" text-anchor="${s===0?'start':(s===47?'end':'middle')}" font-size="9.5" fill="var(--text-3)">${lbl}</text>`
+    ).join('');
+    const batColor = day.current_bat >= 65 ? 'var(--green)' : (day.current_bat >= 35 ? 'var(--amber)' : 'var(--red)');
+    chartBlock = `
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
+        <div style="display:flex;align-items:baseline;gap:6px;">
+          <span style="font-size:28px;font-weight:800;letter-spacing:-0.04em;color:${batColor}">${day.current_bat}%</span>
+          <span class="card-sub">当前电量 · 峰 ${day.peak_bat}%</span>
+        </div>
+        <span class="pill green">放松 ${day.restorative_min||0}m</span>
+      </div>
+      <div class="chart-wrap" style="margin-top:2px;">
+        <svg viewBox="0 0 ${W} ${H}" class="chart-svg" style="height:${H}px;">
+          <defs><linearGradient id="ebGrad2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--green)" stop-opacity="0.24"/><stop offset="100%" stop-color="var(--green)" stop-opacity="0.01"/></linearGradient></defs>
+          ${bands}
+          <line id="homeStCross" x1="-10" y1="${pt}" x2="-10" y2="${H-pb}" stroke="var(--text-3)" opacity="0" stroke-width="1"/>
+          <path d="${areaD}" fill="url(#ebGrad2)"/>
+          <path d="${lineD}" fill="none" stroke="var(--green)" stroke-width="2.6" stroke-linecap="round"/>
+          ${lastPt ? `<circle cx="${lastPt[0].toFixed(1)}" cy="${lastPt[1].toFixed(1)}" r="4.2" fill="var(--surface)" stroke="var(--green)" stroke-width="2.2"/>` : ''}
+          ${hitAreas}
+          ${xTicks}
+        </svg>
+        <div id="homeStReadout" class="chart-readout">
+          <span><b style="color:var(--indigo)">■</b> 睡眠 <b style="color:var(--blue);margin-left:5px">■</b> 训练 <b style="color:var(--amber);margin-left:5px">■</b> 高压 ${day.high_stress_min||0}m</span>
+          <span>RHR基线 ${day.rhr_base||58}</span>
+        </div>
+      </div>`;
+  }
+
+  el.innerHTML = `
+    <div class="card-head" style="margin-bottom:8px;">
+      <div class="card-tap" onclick="openDetail('stress')" style="display:flex;align-items:center;gap:6px;">
+        <div>
+          <div class="card-title">日内压力与能量 <span class="chev" style="margin-left:2px;">›</span></div>
+          <div class="card-sub">${day.d.slice(5)} · 点此看 30 天趋势</div>
+        </div>
+      </div>
+      <div class="span-toggle">
+        ${days.map((d, i) => `${i>0?'<span style="color:var(--hairline)">/</span>':''}<button class="${idx===i?'active':''}" onclick="ebDayIdx=${i};renderStressCard()">${dayLbls[i]||d.d.slice(5)}</button>`).join('')}
+      </div>
+    </div>
+    <div class="seg-ctrl" style="margin-bottom:10px;">
+      <button class="seg-btn ${stressMode==='stress'?'active':''}" onclick="stressMode='stress';renderStressCard()">压力曲线</button>
+      <button class="seg-btn ${stressMode==='energy'?'active':''}" onclick="stressMode='energy';renderStressCard()">能量电量 24h</button>
+    </div>
+    ${chartBlock}
+  `;
+}
+
+/* ---------- Health Monitor (Every Row Opens Its Dedicated Pro Detail Sheet) ---------- */
+function renderMonitorCard() {
+  const monEl = document.getElementById('bevelMonitor');
+  if (!monEl) return;
+  const rd = snapshot.readiness_detail || {};
+  const tl = snapshot.training_load || {};
+  const vt = snapshot.vitals_trends || {};
+  const vit = snapshot.latest_vitals || {};
+  const kpi = snapshot.cardio_kpis || {};
+  const slpMin = rd.sleep?.val_min || vit.sleep_total_min || 0;
+  const slpH = (slpMin / 60).toFixed(1);
+
+  function rangePos(val, lo, hi, invert) {
+    if (val == null || lo == null || hi == null) return 50;
+    const mid = (lo + hi) / 2, span = Math.max(2, (hi - lo) * 1.15);
+    const z = (val - mid) / span;
     const raw = invert ? 50 - z * 28 : 50 + z * 28;
     return Math.max(8, Math.min(92, raw));
   }
+
+  const rhrLatest = vt.rhr?.latest ?? rd.rhr?.val;
+  const hrvLatest = vt.hrv?.latest ?? rd.hrv?.val;
   const hmItems = [
     {
-      name: '静息心率 RHR', sub: `28天基线 ${rd.rhr?.base ?? '—'} bpm`,
-      val: rd.rhr?.val ?? '—', unit: 'bpm',
-      pos: rangePos(rd.rhr?.val, rd.rhr?.base, 5.5, true),
-      color: rd.rhr?.lvl === 2 ? 'var(--red)' : (rd.rhr?.lvl === 1 ? 'var(--amber)' : 'var(--green)'),
-      ok: (rd.rhr?.lvl || 0) === 0
+      sheet: 'rhr',
+      name: '静息心率 RHR',
+      sub: `正常区间 ${Math.round(vt.rhr?.base_lo||55)}–${Math.round(vt.rhr?.base_hi||61)} bpm · ${vt.rhr?.status || '正常'}`,
+      val: rhrLatest != null ? Math.round(rhrLatest) : '—', unit: 'bpm',
+      pos: rangePos(rhrLatest, vt.rhr?.base_lo||55, vt.rhr?.base_hi||61, true),
+      color: (rhrLatest <= (vt.rhr?.base_hi||61)) ? 'var(--green)' : 'var(--amber)',
+      ok: (rhrLatest <= (vt.rhr?.base_hi||61))
     },
     {
-      name: '心率变异性 HRV', sub: `28天基线 ${rd.hrv?.base ?? '—'} ms`,
-      val: rd.hrv?.val ?? '—', unit: 'ms',
-      pos: rangePos(rd.hrv?.val, rd.hrv?.base, 14, false),
-      color: rd.hrv?.lvl === 2 ? 'var(--red)' : (rd.hrv?.lvl === 1 ? 'var(--amber)' : 'var(--green)'),
-      ok: (rd.hrv?.lvl || 0) === 0
+      sheet: 'hrv',
+      name: '心率变异性 HRV',
+      sub: `正常区间 ${Math.round(vt.hrv?.base_lo||56)}–${Math.round(vt.hrv?.base_hi||74)} ms · ${vt.hrv?.status || '正常'}`,
+      val: hrvLatest != null ? Number(hrvLatest).toFixed(1) : '—', unit: 'ms',
+      pos: rangePos(hrvLatest, vt.hrv?.base_lo||56, vt.hrv?.base_hi||74, false),
+      color: (hrvLatest >= (vt.hrv?.base_lo||56)) ? 'var(--green)' : 'var(--amber)',
+      ok: (hrvLatest >= (vt.hrv?.base_lo||56))
     },
     {
-      name: '夜间主睡眠', sub: `28天基线 ${rd.sleep?.base_min ? (rd.sleep.base_min/60).toFixed(1)+'h' : '—'}`,
+      sheet: 'sleep',
+      name: '夜间主睡眠',
+      sub: `28天基线 ${rd.sleep?.base_min ? (rd.sleep.base_min/60).toFixed(1)+'h' : '—'} · 评分 ${snapshot.sleep_analysis?.nights?.[0]?.score ?? '—'}`,
       val: slpH, unit: 'h',
-      pos: rangePos(slpMin, rd.sleep?.base_min || 420, 90, false),
+      pos: rangePos(slpMin, (rd.sleep?.base_min||420)-45, (rd.sleep?.base_min||420)+45, false),
       color: rd.sleep?.lvl === 2 ? 'var(--red)' : (rd.sleep?.lvl === 1 ? 'var(--amber)' : 'var(--green)'),
       ok: (rd.sleep?.lvl || 0) === 0
     },
     {
-      name: '7天日均活跃消耗', sub: `28天基线 ${tl.chronic_28d_kcal ?? '—'} kcal`,
-      val: tl.acute_7d_kcal ?? '—', unit: 'kcal',
-      pos: rangePos(tl.acute_7d_kcal, tl.chronic_28d_kcal, 160, false),
-      color: (tl.acwr >= 0.8 && tl.acwr <= 1.35) ? 'var(--green)' : 'var(--amber)',
-      ok: (tl.acwr >= 0.8 && tl.acwr <= 1.35)
+      sheet: 'cardio_load',
+      name: '心肺训练负荷',
+      sub: `最佳通道 ${Math.round(tl.safe_lo_trimp||12)}–${Math.round(tl.safe_hi_trimp||25)} · ${tl.acwr != null ? Number(tl.acwr).toFixed(2)+'×' : ''}`,
+      val: tl.atl_trimp != null ? Math.round(tl.atl_trimp) : '—', unit: 'TRIMP',
+      pos: rangePos(tl.atl_trimp, tl.safe_lo_trimp||12, tl.safe_hi_trimp||25, false),
+      color: (tl.acwr >= 0.8 && tl.acwr <= 1.3) ? 'var(--green)' : 'var(--amber)',
+      ok: (tl.acwr >= 0.8 && tl.acwr <= 1.3)
     },
     {
-      name: '最大摄氧量 VO₂max', sub: `12周目标 ≥ ${kpi.vo2_tgt || 48}`,
+      sheet: 'vo2',
+      name: '最大摄氧量 VO₂max',
+      sub: `12周目标 ≥ ${kpi.vo2_tgt || 48} · ${snapshot.cardio_grid?.vo2_series?.label || '一般'}`,
       val: kpi.vo2 ?? '—', unit: '',
-      pos: rangePos(kpi.vo2, 46.5, 3.0, false),
+      pos: rangePos(kpi.vo2, 44, 50, false),
       color: (kpi.vo2 >= 46) ? 'var(--green)' : 'var(--amber)',
       ok: (kpi.vo2 >= 46)
     }
@@ -1558,12 +2788,15 @@ function renderDashboard() {
   const okCount = hmItems.filter(x => x.ok).length;
   monEl.innerHTML = `
     <div class="card-head">
-      <div class="card-title">健康监测</div>
-      <span class="pill ${okCount >= 4 ? 'green' : 'amber'}">${okCount}/${hmItems.length} 项在基线区间</span>
+      <div>
+        <div class="card-title">健康监测</div>
+        <div class="card-sub">点任意指标展开 30天 / 3月 / 1年 深度分析</div>
+      </div>
+      <span class="pill ${okCount >= 4 ? 'green' : 'amber'}">${okCount}/${hmItems.length} 正常</span>
     </div>
     <div class="hm-list">
       ${hmItems.map(it => `
-        <div class="hm-row">
+        <div class="hm-row tappable" onclick="openDetail('${it.sheet}')">
           <div class="hm-left">
             <span class="hm-name">${it.name}</span>
             <span class="hm-sub">${it.sub}</span>
@@ -1572,661 +2805,21 @@ function renderDashboard() {
             <div class="hm-val">${it.val}<small>${it.unit}</small></div>
             <div class="hm-track"><div class="hm-band"></div><div class="hm-dot" style="left:${it.pos.toFixed(0)}%;background:${it.color}"></div></div>
           </div>
+          <span class="chev">›</span>
         </div>
       `).join('')}
     </div>
   `;
-
-  renderEnergyBankCard();
-  renderLoadTunnelCard();
-  renderSleepDetailCard();
-  renderTrendsCard();
-  renderProgressCard();
 }
 
-let slpNightIdx = 0;
-
-function setSleepReadout(text, xPos) {
-  const el = document.getElementById('sleepReadout');
-  if (el) el.innerHTML = text;
-  const ch = document.getElementById('sleepCrosshair');
-  if (ch && xPos != null) { ch.setAttribute('x1', xPos); ch.setAttribute('x2', xPos); ch.setAttribute('opacity', '0.5'); }
-}
-
-function renderSleepDetailCard() {
-  const el = document.getElementById('bevelSleepDetail');
-  if (!el) return;
-  const sa = snapshot.sleep_analysis;
-  const nights = sa?.nights || [];
-  if (!nights.length) {
-    el.style.display = 'none';
-    return;
-  }
-  el.style.display = '';
-  const idx = Math.min(slpNightIdx, nights.length - 1);
-  const n = nights[idx];
-  const s7 = sa.summary_7d || {};
-
-  const h = Math.floor(n.total_min / 60);
-  const m = Math.round(n.total_min % 60);
-  const scoreCls = n.score >= 85 ? 'green' : (n.score >= 70 ? 'amber' : 'red');
-  const scoreTag = n.score >= 85 ? '优质修复' : (n.score >= 70 ? '基本够用' : '明显偏短');
-
-  const totalBar = Math.max(1, (n.deep_min || 0) + (n.rem_min || 0) + (n.core_min || 0) + (n.awake_min || 0));
-  const wDeep = ((n.deep_min || 0) / totalBar * 100).toFixed(1);
-  const wRem = ((n.rem_min || 0) / totalBar * 100).toFixed(1);
-  const wCore = ((n.core_min || 0) / totalBar * 100).toFixed(1);
-  const wAwake = ((n.awake_min || 0) / totalBar * 100).toFixed(1);
-
-  const nightTabs = nights.map((d, i) => {
-    const lbl = i === 0 ? '昨晚' : (i === 1 ? '前晚' : '大前晚');
-    return `<button class="${i === idx ? 'active' : ''}" onclick="slpNightIdx=${i};renderSleepDetailCard();">${lbl}</button>`;
-  }).join('');
-
-  // Hypnogram + Overnight HR Dip SVG
-  const tl = n.timeline || [];
-  let svgHtml = '';
-  if (tl.length >= 3) {
-    const W = 340, H = 152, pl = 28, pr = 8, pt = 14, pb = 22;
-    const cw = W - pl - pr, ch = H - pt - pb;
-    const stageMeta = {
-      awake: { row: 0, col: '#FB7185', lbl: '清醒' },
-      rem:   { row: 1, col: '#0EA5E9', lbl: 'REM' },
-      core:  { row: 2, col: '#60A5FA', lbl: '核心' },
-      asleep:{ row: 2, col: '#60A5FA', lbl: '睡眠' },
-      deep:  { row: 3, col: '#4F46E5', lbl: '深睡' },
-    };
-    const rowH = ch / 4;
-    const slotW = cw / tl.length;
-    const rowLabels = ['清醒', 'REM', '核心', '深睡'].map((lbl, rIdx) =>
-      `<text x="0" y="${(pt + rIdx * rowH + rowH * 0.65).toFixed(1)}" font-size="9.5" font-weight="600" fill="var(--text-3)">${lbl}</text>`
-    ).join('');
-    const gridLines = [0, 1, 2, 3].map(rIdx =>
-      `<line x1="${pl}" y1="${(pt + rIdx * rowH).toFixed(1)}" x2="${W - pr}" y2="${(pt + rIdx * rowH).toFixed(1)}" stroke="var(--border)" stroke-opacity="0.6" stroke-width="0.8"/>`
-    ).join('');
-
-    const blocks = tl.map((ptItem, i) => {
-      const sm = stageMeta[ptItem.stage] || stageMeta.core;
-      const x = pl + i * slotW + 0.8;
-      const w = Math.max(3, slotW - 1.6);
-      const y = pt + sm.row * rowH + 4;
-      const bh = Math.max(8, rowH - 8);
-      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${sm.col}" fill-opacity="0.82"/>`;
-    }).join('');
-
-    // Overlay Overnight Heart Rate curve
-    const hrVals = tl.map(p => p.hr).filter(v => v != null);
-    let hrOverlay = '';
-    if (hrVals.length >= 3) {
-      const hrMin = Math.min(...hrVals) - 3;
-      const hrMax = Math.max(...hrVals) + 3;
-      const hrPts = [];
-      let nadirPt = null;
-      tl.forEach((p, i) => {
-        if (p.hr == null) return;
-        const x = pl + (i + 0.5) * slotW;
-        const y = pt + (1 - (p.hr - hrMin) / Math.max(6, hrMax - hrMin)) * ch;
-        hrPts.push([x, y, p]);
-        if (!nadirPt || p.hr < nadirPt[2].hr) nadirPt = [x, y, p];
-      });
-      const hrD = smoothPath(hrPts);
-      hrOverlay = `
-        <path d="${hrD}" fill="none" stroke="var(--surface)" stroke-width="4.2" stroke-linecap="round" opacity="0.85"/>
-        <path d="${hrD}" fill="none" stroke="#F43F5E" stroke-width="2.1" stroke-linecap="round"/>
-        ${nadirPt ? `<circle cx="${nadirPt[0].toFixed(1)}" cy="${nadirPt[1].toFixed(1)}" r="4.2" fill="#F43F5E" stroke="var(--surface)" stroke-width="1.8"/>` : ''}
-      `;
-    }
-
-    const hitAreas = tl.map((p, i) => {
-      const x = pl + (i + 0.5) * slotW;
-      const sm = stageMeta[p.stage] || stageMeta.core;
-      const hrStr = p.hr != null ? ` · 心率 <strong>${Math.round(p.hr)} bpm</strong>` : '';
-      const tip = `<span>${p.t} · <strong>${sm.lbl}</strong>${hrStr}</span><span>点击任意时段查看结构与心率</span>`;
-      return `<rect x="${(pl + i * slotW).toFixed(1)}" y="${pt}" width="${slotW.toFixed(1)}" height="${ch}" fill="transparent" onclick="setSleepReadout('${esc(tip)}',${x.toFixed(1)})"/>`;
-    }).join('');
-
-    const xTickIdx = [0, Math.floor(tl.length / 2), tl.length - 1];
-    const xTicks = xTickIdx.map((ti, k) =>
-      tl[ti] ? `<text x="${(pl + (ti + 0.5) * slotW).toFixed(1)}" y="${H - 4}" text-anchor="${k === 0 ? 'start' : (k === 2 ? 'end' : 'middle')}" font-size="10" fill="var(--text-3)">${tl[ti].t}</text>` : ''
-    ).join('');
-
-    svgHtml = `
-      <div class="chart-wrap">
-        <svg viewBox="0 0 ${W} ${H}" class="chart-svg">
-          ${gridLines}
-          ${rowLabels}
-          ${blocks}
-          <line id="sleepCrosshair" x1="-10" y1="${pt}" x2="-10" y2="${H - pb}" stroke="var(--text-3)" opacity="0" stroke-width="1"/>
-          ${hrOverlay}
-          ${hitAreas}
-          ${xTicks}
-        </svg>
-        <div id="sleepReadout" class="chart-readout">
-          <span><b style="color:#F43F5E">—</b> 夜间心率 ${n.hr_avg != null ? `均 ${n.hr_avg} / 最低 ${Math.round(n.hr_min)} bpm` : '待同步'}</span>
-          <span>${n.hr_nadir_time ? `触底 ${n.hr_nadir_time}` : (n.d ? n.d.slice(5) : '')}</span>
-        </div>
-      </div>`;
-  }
-
-  // Diagnostic metrics + coaching takeaway
-  const dipCol = n.hr_dip_type === 'optimal' ? 'var(--green)' : (n.hr_dip_type === 'late' ? 'var(--amber)' : 'var(--red)');
-  const debtH = s7.debt_min != null ? (s7.debt_min / 60).toFixed(1) : '0.0';
-  const stdH = s7.bedtime_std_min != null ? (s7.bedtime_std_min / 60).toFixed(1) : '—';
-  const restOk = n.restorative_pct >= 35 && n.deep_pct >= 13;
-
-  const tips = [];
-  if (restOk) tips.push(`深睡 + REM 修复占比达 <b>${Math.round(n.restorative_pct)}%</b>（高于 35% 优秀线），效率 <b>${Math.round(n.efficiency_pct)}%</b>`);
-  else tips.push(`深睡 + REM 占比 <b>${Math.round(n.restorative_pct)}%</b>，偏低时白天易犯困`);
-  if (n.hr_dip_type === 'late') {
-    tips.push(`心率直到 <b>${n.hr_nadir_time}</b> 才触底（${Math.round(n.hr_min)} bpm），属于典型的“延迟下潜”，常与晚间训练、晚食或临睡前交感兴奋有关`);
-  } else if (n.hr_dip_type === 'optimal') {
-    tips.push(`心率呈理想“吊床型”早段下潜（${n.hr_nadir_time} 触底 ${Math.round(n.hr_min)} bpm），副交感切换非常顺畅`);
-  } else if (n.hr_dip_type === 'flat') {
-    tips.push(`整夜心率偏平未充分下潜，提示仍有残余疲劳或应激压力`);
-  }
-  if (idx === 0 && s7.last2_early && s7.bedtime_std_min > 75) {
-    tips.push(`近 7 天作息波动较大，但最近两晚已连续稳在 01:00 前，继续守住即可逐步还清 ${debtH}h 睡眠债`);
-  }
-
-  el.innerHTML = `
-    <div class="card-head">
-      <div>
-        <div class="card-title">深度睡眠分析</div>
-        <div class="card-sub">${n.d} · 分期结构 + 夜间心率下潜</div>
-      </div>
-      <div class="span-toggle">${nightTabs}</div>
-    </div>
-    <div class="slp-hero">
-      <div>
-        <div class="slp-dur">${h}h ${m}m</div>
-        <div class="slp-window">${n.start || '—'} 入睡 → ${n.end || '—'} 起床</div>
-      </div>
-      <span class="pill ${scoreCls}">${n.score} 分 · ${scoreTag}</span>
-    </div>
-    <div class="slp-stack">
-      <div class="slp-seg" style="width:${wDeep}%;background:#4F46E5"></div>
-      <div class="slp-seg" style="width:${wRem}%;background:#0EA5E9"></div>
-      <div class="slp-seg" style="width:${wCore}%;background:#60A5FA"></div>
-      <div class="slp-seg" style="width:${wAwake}%;background:#FB7185"></div>
-    </div>
-    <div class="slp-stage-legend">
-      <div class="slp-st-item"><div class="slp-st-top"><span class="slp-dot" style="background:#4F46E5"></span>深睡</div><div class="slp-st-val">${n.deep_min}m <small style="color:var(--text-3);font-weight:600">${Math.round(n.deep_pct)}%</small></div></div>
-      <div class="slp-st-item"><div class="slp-st-top"><span class="slp-dot" style="background:#0EA5E9"></span>REM</div><div class="slp-st-val">${n.rem_min}m <small style="color:var(--text-3);font-weight:600">${Math.round(n.rem_pct)}%</small></div></div>
-      <div class="slp-st-item"><div class="slp-st-top"><span class="slp-dot" style="background:#60A5FA"></span>核心</div><div class="slp-st-val">${n.core_min}m</div></div>
-      <div class="slp-st-item"><div class="slp-st-top"><span class="slp-dot" style="background:#FB7185"></span>清醒</div><div class="slp-st-val">${n.awake_min}m</div></div>
-    </div>
-    ${svgHtml}
-    <div class="slp-diag-grid">
-      <div class="slp-diag-tile">
-        <div class="slp-diag-lbl">夜间心率下潜</div>
-        <div class="slp-diag-val" style="color:${n.hr_dip_type ? dipCol : 'var(--text)'}">${n.hr_min != null ? `${Math.round(n.hr_min)} bpm` : '—'} <small style="font-size:11px;font-weight:600;color:var(--text-3)">${n.hr_nadir_time ? '@ ' + n.hr_nadir_time : ''}</small></div>
-        <div class="slp-diag-sub">${n.hr_dip_label || '同步日内心率后生成'}</div>
-      </div>
-      <div class="slp-diag-tile">
-        <div class="slp-diag-lbl">修复占比 (深+REM)</div>
-        <div class="slp-diag-val" style="color:${restOk ? 'var(--green)' : 'var(--amber)'}">${Math.round(n.restorative_pct)}% <small style="font-size:11px;font-weight:600;color:var(--text-3)">${n.deep_min + n.rem_min}m</small></div>
-        <div class="slp-diag-sub">深睡标准 13–23% · 效率 ${Math.round(n.efficiency_pct)}%</div>
-      </div>
-      <div class="slp-diag-tile">
-        <div class="slp-diag-lbl">7天累计睡眠债</div>
-        <div class="slp-diag-val" style="color:${(s7.debt_min || 0) <= 60 ? 'var(--green)' : 'var(--amber)'}">${(s7.debt_min || 0) > 15 ? `欠 ${debtH}h` : '已还清'}</div>
-        <div class="slp-diag-sub">近7天均睡 ${s7.avg_min ? (s7.avg_min / 60).toFixed(1) + 'h' : '—'}（目标 7.5h）</div>
-      </div>
-      <div class="slp-diag-tile">
-        <div class="slp-diag-lbl">入睡规律度</div>
-        <div class="slp-diag-val">${s7.consistency_label || '—'}</div>
-        <div class="slp-diag-sub">7天入睡波动 ±${stdH}h${s7.last2_early ? ' · 近2晚已稳' : ''}</div>
-      </div>
-    </div>
-    <div class="tunnel-verdict">${tips.join('；')}。</div>
-  `;
-}
-
-function setLoadTunnelReadout(text, xPos) {
-  const el = document.getElementById('loadTunnelReadout');
-  if (el) el.innerHTML = text;
-  const ch = document.getElementById('loadTunnelCrosshair');
-  if (ch && xPos != null) { ch.setAttribute('x1', xPos); ch.setAttribute('x2', xPos); ch.setAttribute('opacity', '0.5'); }
-}
-
-function renderLoadTunnelCard() {
-  const el = document.getElementById('bevelLoadTunnel');
-  if (!el) return;
-  const tl = snapshot.training_load || {};
-  const acwr = tl.acwr != null ? Number(tl.acwr) : null;
-  if (acwr == null) {
-    el.style.display = 'none';
-    return;
-  }
-  el.style.display = '';
-  const isTrimp = tl.model === 'banister_trimp_ewma_7_28' || tl.atl_trimp != null;
-  const unit = isTrimp ? 'TRIMP' : 'kcal';
-  const atlVal = isTrimp ? Number(tl.atl_trimp || 0) : Number(tl.acute_7d_kcal || 0);
-  const ctlVal = isTrimp ? Number(tl.ctl_trimp || 0) : Number(tl.chronic_28d_kcal || 0);
-  const fmtV = v => isTrimp ? Number(v).toFixed(1) : String(Math.round(v));
-  const lo = isTrimp ? (tl.safe_lo_trimp ?? +(ctlVal * 0.8).toFixed(1)) : (tl.safe_lo_kcal ?? Math.round(ctlVal * 0.8));
-  const hi = isTrimp ? (tl.safe_hi_trimp ?? +(ctlVal * 1.3).toFixed(1)) : (tl.safe_hi_kcal ?? Math.round(ctlVal * 1.3));
-  const head = isTrimp ? tl.headroom_trimp : tl.headroom_kcal;
-  let pillCls = 'green', zoneName = '黄金适中区', ratioCol = 'var(--green)', verdict = '';
-  if (acwr < 0.8) {
-    pillCls = 'blue'; zoneName = '偏低 · 休整区'; ratioCol = 'var(--blue)';
-    verdict = `近期正式训练负荷低于安全下沿（${fmtV(lo)} ${unit}），身体处于休整偏低状态；恢复正常节奏（如 30 分钟轻松跑 ≈ 35–40 TRIMP 或一节力量）即可拉回绿色通道。`;
-  } else if (acwr <= 1.3) {
-    pillCls = 'green'; zoneName = '黄金适中区'; ratioCol = 'var(--green)';
-    const extraTxt = isTrimp
-      ? (head != null && head >= 30
-        ? `今天再做 <b>+${Math.round(head)} TRIMP</b> 以内都在绿区（约 1 节力量课或 40–50 分钟轻松跑均不会超载）。`
-        : '已接近安全通道上沿，正常按计划控强度、守住睡眠即可。')
-      : (head != null && head > 80
-        ? `距警戒上限还有约 <b>+${Math.round(head)} kcal</b> 余量。`
-        : '已接近安全通道上沿，正常按计划练即可。');
-    verdict = `近期正式运动负荷稳稳落在绿色安全通道内（${fmtV(lo)}–${fmtV(hi)} ${unit}），${extraTxt}`;
-  } else if (acwr <= 1.5) {
-    pillCls = 'amber'; zoneName = '偏高 · 警戒区'; ratioCol = 'var(--amber)';
-    verdict = `最近运动上量较快，短期疲劳（${fmtV(atlVal)}）已高于通道上沿（${fmtV(hi)} ${unit}）。这两天优先控 RPE ≤ 7 并保住 7.5h+ 睡眠。`;
-  } else {
-    pillCls = 'red'; zoneName = '超载 · 易伤红区'; ratioCol = 'var(--red)';
-    verdict = `短期运动负荷已冲破 1.5× 过载红线，拉伤与疲劳累积风险偏高，建议安排 1–2 天主动恢复让曲线回落进绿区。`;
-  }
-
-  // Needle position along 0.40 -> 1.80 scale (segments: 0.4-0.8, 0.8-1.3, 1.3-1.5, 1.5-1.8)
-  const clamped = Math.max(0.42, Math.min(1.78, acwr));
-  const needlePct = ((clamped - 0.4) / 1.4) * 100;
-
-  // 30-day Safe Tunnel SVG
-  const pts = tl.tunnel_30d || [];
-  let svgHtml = '';
-  if (pts.length >= 4) {
-    const W = 340, H = 150, pl = 4, pr = 4, pt = 14, pb = 22;
-    const cw = W - pl - pr, ch = H - pt - pb;
-    const floorMax = isTrimp ? 35 : 600;
-    const maxV = Math.max(floorMax, ...pts.map(p => Math.max(p.a7 || 0, p.red || p.hi * 1.15 || 0))) * 1.08;
-    const minV = isTrimp ? 0 : Math.max(0, Math.min(...pts.map(p => Math.min(p.a7 || 999, p.lo || 999))) * 0.72);
-    const xOf = i => pl + (i / Math.max(1, pts.length - 1)) * cw;
-    const yOf = v => pt + (1 - (v - minV) / Math.max(10, maxV - minV)) * ch;
-
-    const hiPts = pts.map((p, i) => [xOf(i), yOf(p.hi)]);
-    const loPts = pts.map((p, i) => [xOf(i), yOf(p.lo)]).reverse();
-    const tunnelPoly = 'M' + hiPts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L')
-      + 'L' + loPts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L') + 'Z';
-    const redPts = pts.map((p, i) => [xOf(i), yOf(p.red || (p.c28 * 1.5))]);
-    const a7Pts = pts.map((p, i) => [xOf(i), yOf(p.a7)]);
-    const lastPt = a7Pts[a7Pts.length - 1];
-
-    const hitAreas = pts.map((p, i) => {
-      const x = xOf(i);
-      const st = p.r < 0.8 ? '偏低' : (p.r <= 1.3 ? '黄金区' : (p.r <= 1.5 ? '偏高' : '超载'));
-      const dayTxt = isTrimp ? `当日 ${p.trimp || 0} · 疲劳 <strong>${fmtV(p.a7)}</strong>` : `7天均值 <strong>${fmtV(p.a7)} ${unit}</strong>`;
-      const tip = `<span>${p.d.slice(5)} · ${dayTxt}</span><span>安全 ${fmtV(p.lo)}–${fmtV(p.hi)} · <strong>${p.r.toFixed(2)}× ${st}</strong></span>`;
-      return `<rect x="${(x - cw / pts.length / 2).toFixed(1)}" y="${pt}" width="${(cw / pts.length).toFixed(1)}" height="${ch}" fill="transparent" onclick="setLoadTunnelReadout('${esc(tip)}',${x.toFixed(1)})"/>`;
-    }).join('');
-    const xTicks = [0, Math.floor(pts.length / 2), pts.length - 1].map(idx =>
-      pts[idx] ? `<text x="${xOf(idx).toFixed(1)}" y="${H - 4}" text-anchor="${idx === 0 ? 'start' : (idx === pts.length - 1 ? 'end' : 'middle')}" font-size="10" fill="var(--text-3)">${pts[idx].d.slice(5)}</text>` : ''
-    ).join('');
-
-    svgHtml = `
-      <div class="chart-wrap">
-        <svg viewBox="0 0 ${W} ${H}" class="chart-svg">
-          <path d="${tunnelPoly}" fill="var(--green)" fill-opacity="0.16"/>
-          <path d="${smoothPath(hiPts)}" fill="none" stroke="var(--green)" stroke-opacity="0.45" stroke-width="1.2"/>
-          <path d="${smoothPath(pts.map((p, i) => [xOf(i), yOf(p.lo)]))}" fill="none" stroke="var(--green)" stroke-opacity="0.45" stroke-width="1.2"/>
-          <path d="${smoothPath(redPts)}" fill="none" stroke="var(--red)" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="4,3"/>
-          <line id="loadTunnelCrosshair" x1="-10" y1="${pt}" x2="-10" y2="${H - pb}" stroke="var(--text-3)" opacity="0" stroke-width="1"/>
-          <path d="${smoothPath(a7Pts)}" fill="none" stroke="${ratioCol}" stroke-width="2.7" stroke-linecap="round"/>
-          <circle cx="${lastPt[0].toFixed(1)}" cy="${lastPt[1].toFixed(1)}" r="4.5" fill="${ratioCol}" stroke="var(--surface)" stroke-width="2"/>
-          ${hitAreas}
-          ${xTicks}
-        </svg>
-        <div id="loadTunnelReadout" class="chart-readout">
-          <span><b style="color:var(--green)">■</b> 安全通道 ${fmtV(lo)}–${fmtV(hi)} ${unit}</span>
-          <span><b style="color:var(--red)">--</b> 1.5× 红线 · 近7天 ${tl.wmin_7d || 0}min</span>
-        </div>
-      </div>`;
-  }
-
-  el.innerHTML = `
-    <div class="card-head">
-      <div>
-        <div class="card-title">训练负荷区间</div>
-        <div class="card-sub">${isTrimp ? 'Banister 心率 TRIMP (7/28天) · 仅计正式运动' : '近 7 天短期负荷 ÷ 近 28 天体能基线'}</div>
-      </div>
-      <span class="pill ${pillCls}">${zoneName}</span>
-    </div>
-    <div class="tunnel-hero">
-      <div class="tunnel-ratio" style="color:${ratioCol}">${acwr.toFixed(2)}<span style="font-size:15px;font-weight:700;margin-left:2px;">×</span></div>
-      <div class="tunnel-meta">
-        <div>${isTrimp ? '短期疲劳 ATL' : '7天日均'} <b style="color:var(--text)">${fmtV(atlVal)}</b> ${unit}</div>
-        <div>${isTrimp ? '长期体能 CTL' : '28天基线'} ${fmtV(ctlVal)} ${unit}${isTrimp && tl.tsb_trimp != null ? ` · 状态 ${tl.tsb_trimp >= 0 ? '+' : ''}${tl.tsb_trimp}` : ''}</div>
-      </div>
-    </div>
-    <div class="tunnel-bar-wrap">
-      <div class="tunnel-bar">
-        <div class="tunnel-seg low"></div>
-        <div class="tunnel-seg opt"></div>
-        <div class="tunnel-seg high"></div>
-        <div class="tunnel-seg over"></div>
-        <div class="tunnel-needle" style="left:${needlePct.toFixed(1)}%"></div>
-      </div>
-      <div class="tunnel-bar-labels">
-        <span>偏低 &lt;0.8</span>
-        <span style="color:var(--green)">安全 0.8–1.3</span>
-        <span>偏高</span>
-        <span>超载 &gt;1.5</span>
-      </div>
-    </div>
-    ${svgHtml}
-    <div class="tunnel-verdict">${verdict}</div>
-  `;
-}
-
-function renderEnergyBankCard() {
-  const el = document.getElementById('bevelEnergy');
-  if (!el) return;
-  const days = snapshot.energy_bank_24h?.days || [];
-  if (!days.length) {
-    el.style.display = 'none';
-    return;
-  }
-  el.style.display = '';
-  const idx = Math.min(ebDayIdx, days.length - 1);
-  const day = days[idx];
-  const dayLbls = ['今天', '昨天', '前天'];
-  const slots = day.slots || [];
-  const W = 340, H = 148, pl = 6, pr = 6, pt = 14, pb = 22;
-  const cw = W - pl - pr, ch = H - pt - pb;
-  const xOf = s => pl + (s / 47) * cw;
-  const yOf = b => pt + (1 - Math.max(0, Math.min(100, b)) / 100) * ch;
-
-  // Ambient translucent bands for sleep / workout / high_stress
-  const slotW = cw / 47;
-  const bands = [];
-  slots.forEach(sl => {
-    if (sl.state === 'sleep') {
-      bands.push(`<rect x="${(xOf(sl.s) - slotW/2).toFixed(1)}" y="${pt}" width="${(slotW+0.5).toFixed(1)}" height="${ch}" fill="var(--indigo-soft)"/>`);
-    } else if (sl.state === 'workout') {
-      bands.push(`<rect x="${(xOf(sl.s) - slotW/2).toFixed(1)}" y="${pt}" width="${(slotW+0.5).toFixed(1)}" height="${ch}" fill="var(--blue-soft)"/>`);
-    } else if (sl.state === 'high_stress') {
-      bands.push(`<rect x="${(xOf(sl.s) - slotW/2).toFixed(1)}" y="${pt}" width="${(slotW+0.5).toFixed(1)}" height="${ch}" fill="var(--amber-soft)"/>`);
-    }
-  });
-
-  const pts = slots.map(sl => [xOf(sl.s), yOf(sl.bat), sl]);
-  const lineD = smoothPath(pts);
-  const areaD = pts.length ? `${lineD} L${pts[pts.length-1][0].toFixed(1)},${H-pb} L${pts[0][0].toFixed(1)},${H-pb} Z` : '';
-  const lastPt = pts[pts.length - 1];
-
-  const stZh = { sleep: '睡眠充电', workout: '训练消耗', high_stress: '高压紧绷', restorative: '放松恢复', normal: '平稳日常' };
-  const hitAreas = pts.map(([x, y, sl]) => {
-    const tip = `${sl.t} · 电量 ${Math.round(sl.bat)}%${sl.hr ? ' · HR ' + Math.round(sl.hr) : ''}${sl.st != null ? ' · 压力 ' + Math.round(sl.st) : ''} · ${stZh[sl.state] || ''}`;
-    return `<rect x="${(x - slotW/2).toFixed(1)}" y="${pt}" width="${Math.max(4, slotW).toFixed(1)}" height="${ch}" fill="transparent" onclick="setEbReadout('${esc(tip)}',${x.toFixed(1)})"/>`;
-  }).join('');
-
-  const xTicks = [[0,'00:00'],[12,'06:00'],[24,'12:00'],[36,'18:00'],[47,'24:00']].map(([s, lbl]) =>
-    `<text x="${xOf(s).toFixed(1)}" y="${H-4}" text-anchor="${s===0?'start':(s===47?'end':'middle')}" font-size="9.5" fill="var(--text-3)">${lbl}</text>`
-  ).join('');
-
-  const batColor = day.current_bat >= 65 ? 'var(--green)' : (day.current_bat >= 35 ? 'var(--amber)' : 'var(--red)');
-  const stPillCls = day.avg_stress >= 60 ? 'amber' : (day.avg_stress <= 35 ? 'green' : 'blue');
-
-  el.innerHTML = `
-    <div class="card-head" style="margin-bottom:6px;">
-      <div>
-        <div class="card-title">能量银行 · 24h</div>
-        <div class="card-sub">${day.d.slice(5)} · RHR基线 ${day.rhr_base || 58}</div>
-      </div>
-      <div class="span-toggle">
-        ${days.map((d, i) => `${i>0?'<span style="color:var(--hairline)">/</span>':''}<button class="${idx===i?'active':''}" onclick="ebDayIdx=${i};renderEnergyBankCard()">${dayLbls[i] || d.d.slice(5)}</button>`).join('')}
-      </div>
-    </div>
-
-    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
-      <div style="display:flex;align-items:baseline;gap:6px;">
-        <span style="font-size:28px;font-weight:700;letter-spacing:-0.04em;color:${batColor}">${day.current_bat}%</span>
-        <span class="card-sub">当前电量 · 峰 ${day.peak_bat}%</span>
-      </div>
-      <span class="pill ${stPillCls}">均压 ${day.avg_stress ?? '—'}</span>
-    </div>
-
-    <div class="chart-wrap" style="margin-top:4px;">
-      <svg viewBox="0 0 ${W} ${H}" class="chart-svg" style="height:152px;">
-        <defs>
-          <linearGradient id="ebGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--green)" stop-opacity="0.24"/>
-            <stop offset="100%" stop-color="var(--green)" stop-opacity="0.01"/>
-          </linearGradient>
-        </defs>
-        ${bands.join('')}
-        <line x1="${pl}" y1="${yOf(50).toFixed(1)}" x2="${W-pr}" y2="${yOf(50).toFixed(1)}" stroke="var(--text-3)" stroke-opacity="0.22" stroke-dasharray="3,3"/>
-        <line id="ebCrosshair" x1="-10" y1="${pt}" x2="-10" y2="${H-pb}" stroke="var(--text-3)" opacity="0" stroke-width="1"/>
-        <path d="${areaD}" fill="url(#ebGrad)"/>
-        <path d="${lineD}" fill="none" stroke="var(--green)" stroke-width="2.6" stroke-linecap="round"/>
-        ${lastPt ? `<circle cx="${lastPt[0].toFixed(1)}" cy="${lastPt[1].toFixed(1)}" r="5.5" fill="var(--green-soft)"/><circle cx="${lastPt[0].toFixed(1)}" cy="${lastPt[1].toFixed(1)}" r="3.2" fill="var(--green)" stroke="var(--surface)" stroke-width="1.5"/>` : ''}
-        ${hitAreas}
-        ${xTicks}
-      </svg>
-      <div id="ebReadout" class="chart-readout">
-        <span><b style="color:var(--indigo)">■</b> 睡眠 <b style="color:var(--blue);margin-left:5px">■</b> 训练 <b style="color:var(--amber);margin-left:5px">■</b> 高压 ${day.high_stress_min || 0}m</span>
-        <span>放松 ${day.restorative_min || 0}m</span>
-      </div>
-    </div>
-  `;
-}
-
-function setEbReadout(text, xPos) {
-  const el = document.getElementById('ebReadout');
-  if (el) el.innerHTML = `<strong>${text}</strong>`;
-  const ch = document.getElementById('ebCrosshair');
-  if (ch && xPos != null) { ch.setAttribute('x1', xPos); ch.setAttribute('x2', xPos); ch.setAttribute('opacity', '0.4'); }
-}
-
-function renderTrendsCard() {
-  const el = document.getElementById('bevelTrends');
-  if (!el || !snapshot.daily_30d) return;
-
-  const isDaily = ['hrv', 'rhr', 'slp', 'load', 'steps'].includes(trendView);
-  const views = [
-    ['hrv', 'HRV'], ['rhr', '静息心率'], ['slp', '睡眠'], ['load', '负荷'],
-    ['steps', '步数'], ['body19m', '体重 & VO₂'], ['rhr5y', '历年心率'], ['route', 'R01赛道']
-  ];
-  const headHtml = `
-    <div class="card-head" style="margin-bottom:8px;">
-      <div class="card-title">趋势与轨迹</div>
-      ${isDaily ? `
-        <div class="span-toggle">
-          <button class="${daySpan===14?'active':''}" onclick="daySpan=14;renderTrendsCard()">14天</button>
-          <span style="color:var(--hairline)">/</span>
-          <button class="${daySpan===30?'active':''}" onclick="daySpan=30;renderTrendsCard()">30天</button>
-        </div>` : ''}
-    </div>
-    <div class="pill-strip" style="margin-bottom:6px;">
-      ${views.map(([k, lbl]) => `<button class="mini-chip ${trendView===k?'active':''}" onclick="trendView='${k}';renderTrendsCard()">${lbl}</button>`).join('')}
-    </div>`;
-
-  let bodyHtml = '';
-  const days = (snapshot.daily_30d || []).slice(-daySpan);
-  const anomMap = {};
-  (snapshot.anomalies_30d || []).forEach(a => { anomMap[a.d] = a; });
-
-  if (['hrv', 'rhr', 'slp', 'steps'].includes(trendView)) {
-    const cfg = {
-      hrv: { key: 'hrv', col: 'var(--indigo)', base: snapshot.readiness_detail?.hrv?.base, unit: 'ms', scale: 1 },
-      rhr: { key: 'rhr', col: 'var(--amber)', base: snapshot.readiness_detail?.rhr?.base, unit: 'bpm', scale: 1 },
-      slp: { key: 'slp', col: 'var(--blue)', base: snapshot.readiness_detail?.sleep?.base_min ? snapshot.readiness_detail.sleep.base_min/60 : 7.0, unit: 'h', scale: 1/60 },
-      steps: { key: 'steps', col: 'var(--green)', base: 7000, unit: '步', scale: 1 }
-    }[trendView];
-
-    const vals = days.map(d => d[cfg.key] != null ? d[cfg.key] * cfg.scale : null);
-    const valid = vals.filter(v => v != null);
-    const vmin = Math.min(...valid, cfg.base || Infinity) * 0.92;
-    const vmax = Math.max(...valid, cfg.base || -Infinity) * 1.08;
-    const W = 340, H = 164, pl = 6, pr = 6, pt = 14, pb = 22;
-    const cw = W - pl - pr, ch = H - pt - pb;
-    const xOf = i => pl + (i / Math.max(1, days.length - 1)) * cw;
-    const yOf = v => pt + (1 - (v - vmin) / Math.max(0.01, vmax - vmin)) * ch;
-
-    const pts = [];
-    days.forEach((d, i) => { if (vals[i] != null) pts.push([xOf(i), yOf(vals[i]), d, vals[i]]); });
-    const lineD = smoothPath(pts);
-    const areaD = pts.length ? `${lineD} L${pts[pts.length-1][0].toFixed(1)},${H-pb} L${pts[0][0].toFixed(1)},${H-pb} Z` : '';
-    const baseY = cfg.base != null ? yOf(cfg.base) : null;
-    const avg = valid.length ? valid.reduce((a,b)=>a+b,0)/valid.length : 0;
-
-    const dots = pts.map(([x, y, d, v]) => {
-      const an = anomMap[d.d];
-      const vStr = trendView === 'steps' ? Math.round(v) : v.toFixed(1);
-      const tip = `${d.d.slice(5)} · ${vStr} ${cfg.unit}${an ? ' · ' + an.tags.join('/') : ''}`;
-      return an
-        ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="${an.tags.length>1?'var(--red-soft)':'var(--amber-soft)'}" onclick="setTrendReadout('${esc(tip)}',${x.toFixed(1)})"/>
-           <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8" fill="${an.tags.length>1?'var(--red)':'var(--amber)'}" onclick="setTrendReadout('${esc(tip)}',${x.toFixed(1)})"/>`
-        : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="transparent" onclick="setTrendReadout('${esc(tip)}',${x.toFixed(1)})"/>
-           <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.2" fill="${cfg.col}" opacity="0.85" style="pointer-events:none"/>`;
-    }).join('');
-
-    const xTicks = [0, Math.floor(days.length/2), days.length-1].map(idx =>
-      days[idx] ? `<text x="${xOf(idx).toFixed(1)}" y="${H-4}" text-anchor="${idx===0?'start':(idx===days.length-1?'end':'middle')}" font-size="10" fill="var(--text-3)">${days[idx].d.slice(5)}</text>` : ''
-    ).join('');
-
-    bodyHtml = `
-      <div class="chart-wrap">
-        <svg viewBox="0 0 ${W} ${H}" class="chart-svg">
-          <defs><linearGradient id="trGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${cfg.col}" stop-opacity="0.22"/><stop offset="100%" stop-color="${cfg.col}" stop-opacity="0"/></linearGradient></defs>
-          ${baseY != null ? `<line x1="${pl}" y1="${baseY.toFixed(1)}" x2="${W-pr}" y2="${baseY.toFixed(1)}" stroke="var(--text-3)" stroke-opacity="0.3" stroke-dasharray="4,4"/>` : ''}
-          <line id="trendCrosshair" x1="-10" y1="${pt}" x2="-10" y2="${H-pb}" stroke="var(--text-3)" opacity="0" stroke-width="1"/>
-          <path d="${areaD}" fill="url(#trGrad)"/>
-          <path d="${lineD}" fill="none" stroke="${cfg.col}" stroke-width="2.6" stroke-linecap="round"/>
-          ${dots}
-          ${xTicks}
-        </svg>
-        <div id="trendReadout" class="chart-readout">
-          <span>近${daySpan}天均值 <strong>${trendView==='steps'?Math.round(avg):avg.toFixed(1)} ${cfg.unit}</strong></span>
-          <span>基线 ${cfg.base ? (trendView==='steps'?Math.round(cfg.base):cfg.base.toFixed(1)) : '—'}</span>
-        </div>
-      </div>`;
-  } else if (trendView === 'load') {
-    const W = 340, H = 164, pl = 4, pr = 4, pt = 14, pb = 22;
-    const cw = W - pl - pr, ch = H - pt - pb;
-    const maxA = Math.max(850, ...days.map(d => d.act || 0));
-    const base = snapshot.training_load?.chronic_28d_kcal || 380;
-    const bw = cw / Math.max(1, days.length);
-    const baseY = pt + (1 - base / maxA) * ch;
-    const bars = days.map((d, i) => {
-      const v = d.act || 0;
-      const h = Math.max(3, (v / maxA) * ch);
-      const x = pl + i * bw + bw * 0.18;
-      const w = Math.max(4, bw * 0.64);
-      const sp = d.sp || [];
-      const col = sp.includes('str') ? 'var(--blue)' : (sp.includes('run') ? 'var(--green)' : (sp.includes('bball') ? 'var(--amber)' : 'var(--ring-track)'));
-      const tip = `${d.d.slice(5)} · 活跃 ${Math.round(v)} kcal${d.wmin ? ' · 运动 ' + Math.round(d.wmin) + 'min' : ''}`;
-      return `<rect x="${x.toFixed(1)}" y="${(pt + ch - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(4, w/2).toFixed(1)}" fill="${col}" onclick="setTrendReadout('${esc(tip)}',${(x+w/2).toFixed(1)})"/>`;
-    }).join('');
-    const xTicks = [0, Math.floor(days.length/2), days.length-1].map(idx =>
-      days[idx] ? `<text x="${(pl + idx*bw + bw/2).toFixed(1)}" y="${H-4}" text-anchor="${idx===0?'start':(idx===days.length-1?'end':'middle')}" font-size="10" fill="var(--text-3)">${days[idx].d.slice(5)}</text>` : ''
-    ).join('');
-    bodyHtml = `
-      <div class="chart-wrap">
-        <svg viewBox="0 0 ${W} ${H}" class="chart-svg">
-          <line x1="${pl}" y1="${baseY.toFixed(1)}" x2="${W-pr}" y2="${baseY.toFixed(1)}" stroke="var(--text-3)" stroke-opacity="0.35" stroke-dasharray="4,4"/>
-          <line id="trendCrosshair" x1="-10" y1="${pt}" x2="-10" y2="${H-pb}" stroke="var(--text-3)" opacity="0" stroke-width="1"/>
-          ${bars}
-          ${xTicks}
-        </svg>
-        <div id="trendReadout" class="chart-readout">
-          <span>近7天训练 <strong>${snapshot.training_load?.wmin_7d || 0} min · ${snapshot.training_load?.rkm_7d || 0} km</strong></span>
-          <span>负荷比 ${snapshot.training_load?.acwr != null ? Number(snapshot.training_load.acwr).toFixed(2) + '×' : '—'}</span>
-        </div>
-      </div>`;
-  } else if (trendView === 'body19m') {
-    const ms = snapshot.longterm_18m || [];
-    const W = 340, H = 164, pl = 6, pr = 6, pt = 14, pb = 22;
-    const cw = W - pl - pr, ch = H - pt - pb;
-    const xOf = i => pl + (i / Math.max(1, ms.length - 1)) * cw;
-    const yW = v => pt + (1 - (v - 70) / 16) * ch;
-    const yV = v => pt + (1 - (v - 38) / 15) * ch;
-    const wPts = ms.map((m,i) => m.wt != null ? [xOf(i), yW(m.wt)] : null).filter(Boolean);
-    const vPts = ms.map((m,i) => m.vo2 != null ? [xOf(i), yV(m.vo2)] : null).filter(Boolean);
-    const xTicks = [0, Math.floor(ms.length/2), ms.length-1].map(idx =>
-      ms[idx] ? `<text x="${xOf(idx).toFixed(1)}" y="${H-4}" text-anchor="${idx===0?'start':(idx===ms.length-1?'end':'middle')}" font-size="10" fill="var(--text-3)">${ms[idx].m}</text>` : ''
-    ).join('');
-    const wVals = ms.map(m => m.wt).filter(v => v != null);
-    const vVals = ms.map(m => m.vo2).filter(v => v != null);
-    const wRange = wVals.length ? `${Math.max(...wVals).toFixed(1)} → ${Math.min(...wVals).toFixed(1)} → ${wVals[wVals.length-1].toFixed(1)} kg` : '—';
-    const vPeak = vVals.length ? Math.max(...vVals).toFixed(1) : '—';
-    bodyHtml = `
-      <div class="chart-wrap">
-        <svg viewBox="0 0 ${W} ${H}" class="chart-svg">
-          <path d="${smoothPath(wPts)}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="${smoothPath(vPts)}" fill="none" stroke="var(--green)" stroke-width="2.1" stroke-dasharray="4,3" stroke-linecap="round"/>
-          ${xTicks}
-        </svg>
-        <div class="chart-readout">
-          <span><b style="color:var(--blue)">—</b> 体重 ${wRange}</span>
-          <span><b style="color:var(--green)">--</b> VO₂max 峰 ${vPeak}</span>
-        </div>
-      </div>`;
-  } else if (trendView === 'rhr5y') {
-    const ann = snapshot.rhr_history?.annual || [];
-    const W = 340, H = 164, pl = 10, pr = 10, pt = 18, pb = 22;
-    const cw = W - pl - pr, ch = H - pt - pb;
-    const bw = cw / Math.max(1, ann.length);
-    const yOf = v => pt + (1 - (v - 35) / 30) * ch;
-    const cols = ann.map((a, i) => {
-      const cx = pl + i * bw + bw / 2;
-      const yMin = yOf(a.min), yAvg = yOf(a.avg);
-      return `
-        <line x1="${cx.toFixed(1)}" y1="${yAvg.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yMin.toFixed(1)}" stroke="var(--ring-track)" stroke-width="8" stroke-linecap="round"/>
-        <circle cx="${cx.toFixed(1)}" cy="${yAvg.toFixed(1)}" r="4.5" fill="var(--amber)"/>
-        <circle cx="${cx.toFixed(1)}" cy="${yMin.toFixed(1)}" r="4.5" fill="${a.min<=39?'var(--green)':'var(--blue)'}"/>
-        <text x="${cx.toFixed(1)}" y="${yAvg-8}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-2)">${a.avg}</text>
-        <text x="${cx.toFixed(1)}" y="${yMin+13}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${a.min<=39?'var(--green)':'var(--blue)'}">${a.min}</text>
-        <text x="${cx.toFixed(1)}" y="${H-3}" text-anchor="middle" font-size="10" fill="var(--text-3)">${a.yr}</text>`;
-    }).join('');
-    bodyHtml = `
-      <div class="chart-wrap">
-        <svg viewBox="0 0 ${W} ${H}" class="chart-svg">${cols}</svg>
-        <div class="chart-readout">
-          <span>历史最低 <strong>${snapshot.rhr_history?.all_time_min ?? '—'} bpm</strong>${snapshot.rhr_history?.all_time_min_date ? ' (' + snapshot.rhr_history.all_time_min_date + ')' : ''}</span>
-          <span>上点年均 · 下点年最低</span>
-        </div>
-      </div>`;
-  } else {
-    const r01 = snapshot.huiyang_r01 || {};
-    const poly = r01.poly || [];
-    const runs = (r01.cluster_runs || r01.runs || []).slice(-6).reverse();
-    const ptsStr = poly.map(p => `${(14 + p[0]*1.1).toFixed(1)},${(14 + p[1]*1.1).toFixed(1)}`).join(' ');
-    const fmtP = s => s ? `${Math.floor(s/60)}'${String(Math.round(s%60)).padStart(2,'0')}"` : '—';
-    bodyHtml = `
-      <div style="display:grid;grid-template-columns:124px 1fr;gap:12px;align-items:center;margin-top:6px;">
-        <div style="background:var(--surface-2);border-radius:16px;padding:6px;display:flex;align-items:center;justify-content:center;height:142px;">
-          ${poly.length ? `<svg viewBox="0 0 138 138" width="118" height="118"><polyline points="${ptsStr}" fill="none" stroke="var(--green)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>` : '<span class="card-sub">暂无轨迹</span>'}
-        </div>
-        <div class="feed-list">
-          ${runs.slice(0,4).map(r => `
-            <div class="feed-item" style="padding:6px 0;">
-              <div><div class="feed-title">${r.d.slice(5)} · ${r.km ? r.km.toFixed(1)+'km' : ''}</div><div class="feed-date">HR ${r.hr ? Math.round(r.hr) : '—'} bpm</div></div>
-              <div class="feed-main">${fmtP(r.pace_s)}</div>
-            </div>`).join('')}
-        </div>
-      </div>`;
-  }
-
-  el.innerHTML = headHtml + bodyHtml;
-}
-
-function setTrendReadout(text, xPos) {
-  const el = document.getElementById('trendReadout');
-  if (el) el.innerHTML = `<strong>${text}</strong><span>点击其他点切换</span>`;
-  const ch = document.getElementById('trendCrosshair');
-  if (ch && xPos != null) { ch.setAttribute('x1', xPos); ch.setAttribute('x2', xPos); ch.setAttribute('opacity', '0.38'); }
-}
-
+/* ---------- Compact Progress / Goals / History / R01 Card ---------- */
 function renderProgressCard() {
   const el = document.getElementById('bevelProgress');
   if (!el) return;
+  const tabs = [['score','6周冲刺'],['weekly','本周复盘'],['feed','动态'],['route','R01赛道'],['hist','5年轨迹']];
   const seg = `
-    <div class="seg-ctrl" style="margin-bottom:14px;">
-      <button class="seg-btn ${progTab==='score'?'active':''}" onclick="progTab='score';renderProgressCard()">6周冲刺</button>
-      <button class="seg-btn ${progTab==='weekly'?'active':''}" onclick="progTab='weekly';renderProgressCard()">本周复盘</button>
-      <button class="seg-btn ${progTab==='feed'?'active':''}" onclick="progTab='feed';renderProgressCard()">近期动态</button>
+    <div class="pill-strip" style="margin-bottom:12px;">
+      ${tabs.map(([k, lbl]) => `<button class="mini-chip ${progTab===k?'active':''}" onclick="progTab='${k}';renderProgressCard()">${lbl}</button>`).join('')}
     </div>`;
 
   let body = '';
@@ -2254,8 +2847,8 @@ function renderProgressCard() {
         }).join('')}
       </div>
       <div class="kpi-mini-grid" style="margin-top:10px;">
-        <div class="kpi-mini"><div class="k-l">VO₂max</div><div class="k-v">${kpi.vo2 ?? '—'} <span style="font-size:11px;color:var(--text-3)">/ ${kpi.vo2_tgt||48}</span></div></div>
-        <div class="kpi-mini"><div class="k-l">1分钟心率恢复</div><div class="k-v">${kpi.hrr ?? '—'} <span style="font-size:11px;color:var(--text-3)">/ ${kpi.hrr_tgt||33} bpm</span></div></div>
+        <div class="kpi-mini card-tap" onclick="openDetail('vo2')"><div class="k-l">VO₂max ›</div><div class="k-v">${kpi.vo2 ?? '—'} <span style="font-size:11px;color:var(--text-3)">/ ${kpi.vo2_tgt||48}</span></div></div>
+        <div class="kpi-mini card-tap" onclick="openDetail('hrr')"><div class="k-l">1分钟心率恢复 ›</div><div class="k-v">${kpi.hrr ?? '—'} <span style="font-size:11px;color:var(--text-3)">/ ${kpi.hrr_tgt||33} bpm</span></div></div>
         <div class="kpi-mini"><div class="k-l">触地时间 GCT</div><div class="k-v">${kpi.gct ?? '—'} <span style="font-size:11px;color:var(--text-3)">/ ≤${kpi.gct_tgt||285} ms</span></div></div>
         <div class="kpi-mini"><div class="k-l">平均步频</div><div class="k-v">${kpi.cad ?? '—'} <span style="font-size:11px;color:var(--text-3)">/ ${kpi.cad_tgt||162} spm</span></div></div>
       </div>`;
@@ -2279,7 +2872,7 @@ function renderProgressCard() {
             <span class="pill ${p.ready?'green':''}">${p.ready?'可升重':'稳步建基'}</span>
           </div>`).join('')}
       </div>`;
-  } else {
+  } else if (progTab === 'feed') {
     const acts = (snapshot.recent_activities || []).slice(0, 7);
     const icoSvg = lbl => {
       if (lbl.includes('跑')) return '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M13 4a1 1 0 1 0 2 0 1 1 0 0 0-2 0"/><path d="m7 21 3-4 2 2 4-6"/><path d="M15 9 9 11l-2 4"/></svg>';
@@ -2303,8 +2896,778 @@ function renderProgressCard() {
             </div>
           </div>`).join('')}
       </div>`;
+  } else if (progTab === 'route') {
+    const r01 = snapshot.huiyang_r01 || {};
+    const poly = r01.poly || [];
+    const runs = (r01.cluster_runs || r01.runs || []).slice(-6).reverse();
+    const ptsStr = poly.map(p => `${(14 + p[0]*1.1).toFixed(1)},${(14 + p[1]*1.1).toFixed(1)}`).join(' ');
+    const fmtP = s => s ? `${Math.floor(s/60)}'${String(Math.round(s%60)).padStart(2,'0')}"` : '—';
+    body = `
+      <div style="display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;">
+        <div style="background:var(--surface-2);border-radius:16px;padding:6px;display:flex;align-items:center;justify-content:center;height:138px;">
+          ${poly.length ? `<svg viewBox="0 0 138 138" width="114" height="114"><polyline points="${ptsStr}" fill="none" stroke="var(--green)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>` : '<span class="card-sub">暂无轨迹</span>'}
+        </div>
+        <div class="feed-list">
+          ${runs.slice(0,4).map(r => `
+            <div class="feed-item" style="padding:6px 0;">
+              <div><div class="feed-title">${r.d.slice(5)} · ${r.km ? r.km.toFixed(1)+'km' : ''}</div><div class="feed-date">HR ${r.hr ? Math.round(r.hr) : '—'} bpm</div></div>
+              <div class="feed-main">${fmtP(r.pace_s)}</div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  } else {
+    const ms = snapshot.longterm_18m || [];
+    const W = 340, H = 154, pl = 6, pr = 6, pt = 14, pb = 22;
+    const cw = W - pl - pr, ch = H - pt - pb;
+    const xOf = i => pl + (i / Math.max(1, ms.length - 1)) * cw;
+    const yW = v => pt + (1 - (v - 70) / 16) * ch;
+    const yV = v => pt + (1 - (v - 38) / 15) * ch;
+    const wPts = ms.map((m,i) => m.wt != null ? [xOf(i), yW(m.wt)] : null).filter(Boolean);
+    const vPts = ms.map((m,i) => m.vo2 != null ? [xOf(i), yV(m.vo2)] : null).filter(Boolean);
+    const xTicks = [0, Math.floor(ms.length/2), ms.length-1].map(idx =>
+      ms[idx] ? `<text x="${xOf(idx).toFixed(1)}" y="${H-4}" text-anchor="${idx===0?'start':(idx===ms.length-1?'end':'middle')}" font-size="10" fill="var(--text-3)">${ms[idx].m}</text>` : ''
+    ).join('');
+    const wVals = ms.map(m => m.wt).filter(v => v != null);
+    const vVals = ms.map(m => m.vo2).filter(v => v != null);
+    const wRange = wVals.length ? `${Math.max(...wVals).toFixed(1)} → ${Math.min(...wVals).toFixed(1)} → ${wVals[wVals.length-1].toFixed(1)} kg` : '—';
+    const vPeak = vVals.length ? Math.max(...vVals).toFixed(1) : '—';
+    body = `
+      <div class="chart-wrap" style="margin-top:0;">
+        <svg viewBox="0 0 ${W} ${H}" class="chart-svg" style="height:${H}px;">
+          <path d="${smoothPath(wPts)}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="${smoothPath(vPts)}" fill="none" stroke="var(--green)" stroke-width="2.1" stroke-dasharray="4,3" stroke-linecap="round"/>
+          ${xTicks}
+        </svg>
+        <div class="chart-readout">
+          <span><b style="color:var(--blue)">—</b> 体重 ${wRange}</span>
+          <span><b style="color:var(--green)">--</b> VO₂峰 ${vPeak}</span>
+        </div>
+      </div>`;
   }
   el.innerHTML = seg + body;
+}
+
+/* ==================== BEVEL FULL-SCREEN PRO DETAIL SHEET ENGINE ==================== */
+function openDetail(type, defaultSpan) {
+  activeSheet = type;
+  if (defaultSpan) sheetSpan = defaultSpan;
+  else if (type === 'cardio_load') sheetSpan = '30';
+  else if (type === 'vo2' || type === 'hrr') sheetSpan = '90';
+  else sheetSpan = '30';
+
+  const titles = {
+    cardio_load: '心肺负荷',
+    muscle_load: '肌肉负荷',
+    muscle_readiness: '肌肉准备状态',
+    rhr: '静息心率 RHR',
+    hrv: '心率变异性 HRV',
+    vo2: '最大摄氧量 VO₂max',
+    hrr: '心率恢复 HRR',
+    stress: '压力与恢复分析',
+    sleep: '深度睡眠分析'
+  };
+  document.getElementById('sheetTitle').textContent = titles[type] || '详情分析';
+  renderDetailSheet();
+  document.getElementById('bevelSheetBackdrop').classList.add('open');
+  document.body.classList.add('sheet-open');
+}
+
+function closeDetail() {
+  activeSheet = null;
+  document.getElementById('bevelSheetBackdrop').classList.remove('open');
+  document.body.classList.remove('sheet-open');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && activeSheet) closeDetail();
+});
+
+/* Signature Bevel Hollow-Dot Trend Chart (with Optimal/Normal Band + Floating Avg Pill) */
+function buildBevelBandChart({ points, getVal, getLo, getHi, getDotCol, lineCol, bandCol, unit, fmtTip, avgVal, avgLabel, showArea, height }) {
+  const W = 340, H = height || 196, pl = 8, pr = 8, pt = 22, pb = 24;
+  const cw = W - pl - pr, ch = H - pt - pb;
+  if (!points || points.length < 2) return '<div class="card-sub" style="padding:18px 0;text-align:center;">该周期暂无足够数据点</div>';
+
+  const vals = points.map(getVal).filter(v => v != null);
+  const los = getLo ? points.map(getLo).filter(v => v != null) : [];
+  const hiss = getHi ? points.map(getHi).filter(v => v != null) : [];
+  const all = [...vals, ...los, ...hiss, ...(avgVal != null ? [avgVal] : [])];
+  let vmin = Math.min(...all);
+  let vmax = Math.max(...all);
+  const pad = Math.max(2, (vmax - vmin) * 0.16);
+  vmin = Math.max(0, vmin - pad);
+  vmax = vmax + pad;
+
+  const xOf = i => pl + (i / Math.max(1, points.length - 1)) * cw;
+  const yOf = v => pt + (1 - (v - vmin) / Math.max(1, vmax - vmin)) * ch;
+
+  // Normal / optimal shaded polygon
+  let bandSvg = '';
+  if (getLo && getHi) {
+    const hiPts = [], loPts = [];
+    points.forEach((p, i) => {
+      const lo = getLo(p), hi = getHi(p);
+      if (lo != null && hi != null) {
+        hiPts.push([xOf(i), yOf(hi)]);
+        loPts.push([xOf(i), yOf(lo)]);
+      }
+    });
+    if (hiPts.length >= 2) {
+      const poly = 'M' + hiPts.map(q => q[0].toFixed(1)+','+q[1].toFixed(1)).join('L')
+        + 'L' + loPts.slice().reverse().map(q => q[0].toFixed(1)+','+q[1].toFixed(1)).join('L') + 'Z';
+      bandSvg = `
+        <path d="${poly}" fill="${bandCol || 'rgba(22, 163, 74, 0.15)'}"/>
+        <path d="${smoothPath(hiPts)}" fill="none" stroke="${bandCol ? bandCol.replace(/0\.\d+\)/, '0.45)') : 'rgba(22,163,74,0.42)'}" stroke-width="1"/>
+        <path d="${smoothPath(loPts)}" fill="none" stroke="${bandCol ? bandCol.replace(/0\.\d+\)/, '0.45)') : 'rgba(22,163,74,0.42)'}" stroke-width="1"/>`;
+    }
+  }
+
+  // Main line & optional soft area
+  const pts = [];
+  points.forEach((p, i) => {
+    const v = getVal(p);
+    if (v != null) pts.push([xOf(i), yOf(v), p, v, i]);
+  });
+  const lineD = smoothPath(pts);
+  const areaSvg = (showArea && pts.length >= 2)
+    ? `<defs><linearGradient id="shAreaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${lineCol}" stop-opacity="0.22"/><stop offset="100%" stop-color="${lineCol}" stop-opacity="0.01"/></linearGradient></defs>
+       <path d="${lineD} L${pts[pts.length-1][0].toFixed(1)},${H-pb} L${pts[0][0].toFixed(1)},${H-pb} Z" fill="url(#shAreaG)"/>`
+    : '';
+
+  // Floating frosted "平均 xx" line + pill (Bevel signature — pill floats cleanly ABOVE curve!)
+  let avgLineSvg = '';
+  let avgPillSvg = '';
+  if (avgVal != null && !Number.isNaN(avgVal)) {
+    const ay = yOf(avgVal);
+    const lbl = avgLabel || `平均 ${Number(avgVal).toFixed(1)}${unit ? ' ' + unit : ''}`;
+    const pillW = Math.max(62, lbl.length * 7.6 + 18);
+    const pillY = Math.max(4, Math.min(H - pb - 21, ay - 10));
+    avgLineSvg = `<line x1="${pl}" y1="${ay.toFixed(1)}" x2="${W-pr}" y2="${ay.toFixed(1)}" stroke="var(--text-3)" stroke-opacity="0.38" stroke-width="1.1" stroke-dasharray="4,3"/>`;
+    avgPillSvg = `
+      <g filter="url(#avgPillSh)">
+        <rect x="${pl + 2}" y="${pillY.toFixed(1)}" width="${pillW.toFixed(1)}" height="20" rx="10" fill="var(--surface)" fill-opacity="0.95" stroke="var(--border)" stroke-width="0.9"/>
+        <text x="${(pl + 2 + pillW/2).toFixed(1)}" y="${(pillY + 13.5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text)">${esc(lbl)}</text>
+      </g>`;
+  }
+
+  // Hollow white-center Bevel dots (downsample cleanly if >32 pts, always show ends)
+  const stride = pts.length > 34 ? 2 : 1;
+  const dotsSvg = pts.map(([x, y, p, v, idx], k) => {
+    const showDot = k === 0 || k === pts.length - 1 || (k % stride === 0);
+    if (!showDot) return '';
+    const dCol = getDotCol ? getDotCol(p) : lineCol;
+    const isLast = k === pts.length - 1;
+    return isLast
+      ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${dCol}" fill-opacity="0.2"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="var(--surface)" stroke="${dCol}" stroke-width="2.4"/>`
+      : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.1" fill="var(--surface)" stroke="${dCol}" stroke-width="2"/>`;
+  }).join('');
+
+  // Full-width tap scrub columns
+  const stepW = cw / Math.max(1, pts.length);
+  const hitAreas = pts.map(([x, , p, v]) => {
+    const tip = fmtTip ? fmtTip(p, v) : `${p.d || ''} · ${v}`;
+    return `<rect x="${(x - stepW/2).toFixed(1)}" y="${pt}" width="${Math.max(8, stepW).toFixed(1)}" height="${ch}" fill="transparent" onclick="setScopedReadout('shReadout','shCross','${esc(tip)}',${x.toFixed(1)})"/>`;
+  }).join('');
+
+  const tickIdx = [0, Math.floor(points.length / 2), points.length - 1];
+  const xTicks = tickIdx.map((ti, k) => {
+    const d = points[ti]?.d || '';
+    const lbl = d.length >= 10 ? (points.length > 32 ? d.slice(2, 7) : d.slice(5)) : d;
+    return `<text x="${xOf(ti).toFixed(1)}" y="${H-5}" text-anchor="${k===0?'start':(k===2?'end':'middle')}" font-size="10" fill="var(--text-3)">${lbl}</text>`;
+  }).join('');
+
+  return `
+    <div class="chart-wrap" style="margin-top:4px;">
+      <svg viewBox="0 0 ${W} ${H}" class="chart-svg" style="height:${H}px;">
+        <defs>
+          <filter id="avgPillSh" x="-15%" y="-30%" width="130%" height="180%">
+            <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.1"/>
+          </filter>
+        </defs>
+        ${bandSvg}
+        ${areaSvg}
+        ${avgLineSvg}
+        <line id="shCross" x1="-10" y1="${pt}" x2="-10" y2="${H-pb}" stroke="var(--text-3)" opacity="0" stroke-width="1"/>
+        <path d="${lineD}" fill="none" stroke="${lineCol}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        ${dotsSvg}
+        ${avgPillSvg}
+        ${hitAreas}
+        ${xTicks}
+      </svg>
+      <div id="shReadout" class="chart-readout">
+        <span>点击图表任意日期查看精确数值</span>
+        <span>共 ${points.length} 个采样点</span>
+      </div>
+    </div>`;
+}
+
+function buildNormBar(val, bounds, labels, colors) {
+  // bounds = [b1, b2, b3, b4] dividing 5 segments
+  const [b1, b2, b3, b4] = bounds;
+  const lo = b1 - (b2 - b1) * 0.85;
+  const hi = b4 + (b4 - b3) * 0.85;
+  let pct = 50;
+  if (val != null) {
+    if (val <= b1) pct = Math.max(4, ((val - lo) / Math.max(1, b1 - lo)) * 20);
+    else if (val <= b2) pct = 20 + ((val - b1) / Math.max(1, b2 - b1)) * 20;
+    else if (val <= b3) pct = 40 + ((val - b2) / Math.max(1, b3 - b2)) * 20;
+    else if (val <= b4) pct = 60 + ((val - b3) / Math.max(1, b4 - b3)) * 20;
+    else pct = Math.min(96, 80 + ((val - b4) / Math.max(1, hi - b4)) * 20);
+  }
+  return `
+    <div class="norm-wrap">
+      <div class="norm-bar">
+        ${colors.map(c => `<div class="norm-seg" style="background:${c}"></div>`).join('')}
+        <div class="norm-pin" style="left:${pct.toFixed(1)}%"></div>
+      </div>
+      <div class="norm-labels">
+        ${labels.map(l => `<span>${l}</span>`).join('')}
+      </div>
+    </div>`;
+}
+
+function renderDetailSheet() {
+  const body = document.getElementById('sheetBody');
+  if (!body || !activeSheet) return;
+
+  if (activeSheet === 'cardio_load') {
+    const c = snapshot.training_load?.cardio || {};
+    const st = LOAD_ST[c.status] || LOAD_ST.opt;
+    const spans = [['7','7天'],['30','30天'],['90','3个月'],['365','1年']];
+    if (!['7','30','90','365'].includes(sheetSpan)) sheetSpan = '30';
+    const series = c['s' + sheetSpan] || c.s30 || [];
+    const bd = c.breakdown?.[sheetSpan] || {};
+    const totalD = Math.max(1, bd.total || 1);
+    const bdOrder = ['under','maint','opt','fatigue','over'];
+    const head = c.headroom_trimp;
+
+    const segsHtml = bdOrder.map(k => {
+      const cnt = bd[k] || 0;
+      if (!cnt) return '';
+      return `<div class="bd-seg" style="width:${(cnt/totalD*100).toFixed(1)}%;background:${LOAD_ST[k].col}"></div>`;
+    }).join('');
+
+    const legendHtml = bdOrder.map(k => {
+      const cnt = bd[k] || 0;
+      const pct = Math.round((cnt / totalD) * 100);
+      return `
+        <div class="bd-row">
+          <div class="bd-left"><span class="bd-dot" style="background:${LOAD_ST[k].col}"></span>${LOAD_ST[k].label}</div>
+          <div class="bd-right">${pct}% <small>${cnt} 天</small></div>
+        </div>`;
+    }).join('');
+
+    const chart = buildBevelBandChart({
+      points: series,
+      getVal: p => p.atl,
+      getLo: p => p.lo,
+      getHi: p => p.hi,
+      getDotCol: p => (LOAD_ST[p.st] || LOAD_ST.opt).col,
+      lineCol: 'var(--text)',
+      bandCol: 'rgba(22, 163, 74, 0.16)',
+      unit: '',
+      avgVal: c.ctl_trimp,
+      avgLabel: `体能基线 ${Math.round(c.ctl_trimp || 0)}`,
+      fmtTip: p => `${p.d} · 心肺 ${p.atl} (最佳 ${p.lo}–${p.hi}) · ${(LOAD_ST[p.st]||LOAD_ST.opt).label} · 当日 ${p.trimp||0}`
+    });
+
+    body.innerHTML = `
+      <div class="sh-hero">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="sh-big">${Math.round(c.atl_trimp || 0)}</span>
+            <span class="pill ${st.pill}" style="font-size:12px;">${st.label}</span>
+          </div>
+          <div class="sh-sub">最佳区间 <b>${Math.round(c.safe_lo_trimp||0)}–${Math.round(c.safe_hi_trimp||0)}</b> · 体能基线 CTL ${Number(c.ctl_trimp||0).toFixed(1)} · 状态 TSB ${c.tsb_trimp>=0?'+':''}${c.tsb_trimp||0}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:18px;font-weight:800;color:${st.col}">${c.acwr != null ? Number(c.acwr).toFixed(2)+'×' : '—'}</div>
+          <div class="card-sub">负荷比</div>
+        </div>
+      </div>
+
+      <div class="seg-ctrl">
+        ${spans.map(([k, lbl]) => `<button class="seg-btn ${sheetSpan===k?'active':''}" onclick="sheetSpan='${k}';renderDetailSheet()">${lbl}</button>`).join('')}
+      </div>
+
+      <div class="card">
+        <div class="card-head" style="margin-bottom:4px;">
+          <div class="card-title">心肺负荷轨迹</div>
+          <span class="card-sub">绿色通道 = 最佳区间</span>
+        </div>
+        ${chart}
+      </div>
+
+      <div class="card">
+        <div class="card-head" style="margin-bottom:6px;">
+          <div class="card-title">状态细分（${spans.find(x=>x[0]===sheetSpan)?.[1]}）</div>
+          <span class="pill green">Pro 已全解锁</span>
+        </div>
+        <div class="bd-bar">${segsHtml}</div>
+        <div class="bd-list">${legendHtml}</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:6px;">教练解读</div>
+        <div class="card-sub" style="color:var(--text-2);line-height:1.6;">
+          采用 Intervals.icu / Bevel 同源 <b>Banister 心率 TRIMP (7/28天指数衰减)</b>，彻底剔除日常逛街步数干扰。
+          ${head != null && head > 20 ? `今日安全余量约 <b>+${Math.round(head)} TRIMP</b>（做 1 节力量课或 35–45 分钟轻松跑均稳在绿区）。` : '当前已接近负荷上沿，优先稳住睡眠与 Z2 轻松跑。'}
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (activeSheet === 'muscle_load') {
+    const m = snapshot.training_load?.muscle || {};
+    const st = LOAD_ST[m.status] || LOAD_ST.opt;
+    const chart = buildBevelBandChart({
+      points: m.s30 || [],
+      getVal: p => p.atl,
+      getLo: p => p.lo,
+      getHi: p => p.hi,
+      getDotCol: p => (LOAD_ST[p.st] || LOAD_ST.opt).col,
+      lineCol: 'var(--blue)',
+      bandCol: 'rgba(22, 163, 74, 0.16)',
+      avgVal: m.ctl,
+      avgLabel: `28天基线 ${Number(m.ctl||0).toFixed(1)}`,
+      fmtTip: p => `${p.d} · 肌肉负荷 ${p.atl} (最佳 ${p.lo}–${p.hi}) · 当日 ${p.sets||0} 组`
+    });
+    body.innerHTML = `
+      <div class="sh-hero">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="sh-big">${Number(m.index || 0).toFixed(1)}</span>
+            <span class="pill ${st.pill}">${st.label}</span>
+          </div>
+          <div class="sh-sub">最佳区间 <b>${m.opt_lo ?? '—'}–${m.opt_hi ?? '—'}</b> · 负荷比 ${m.ratio ?? '—'}×</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:16px;font-weight:800;">${m.sets_30d || 0} 组</div>
+          <div class="card-sub">近30天 · ${((m.tonnage_30d_kg||0)/1000).toFixed(1)} 吨</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head" style="margin-bottom:4px;">
+          <div class="card-title">近 30 天肌肉负荷轨迹</div>
+          <span class="card-sub">真实有效组数 + 相对吨位建模</span>
+        </div>
+        ${chart}
+      </div>
+      <div class="card card-tap" onclick="openDetail('muscle_readiness')">
+        <div class="card-head" style="margin-bottom:4px;">
+          <div class="card-title">查看各肌群实时准备状态</div>
+          <span class="chev">›</span>
+        </div>
+        <div class="card-sub">按你最近训练的胸/背/肩/臂/股四头/臀腿逐部位追踪恢复进度</div>
+      </div>`;
+    return;
+  }
+
+  if (activeSheet === 'muscle_readiness') {
+    const mr = snapshot.muscle_readiness || {};
+    const vals = MUSCLE_META.map(m => ({ ...m, pct: Math.round(mr[m.key] ?? 100) }));
+    const avg = Math.round(vals.reduce((a, b) => a + b.pct, 0) / vals.length);
+    const lowest = vals.slice().sort((a, b) => a.pct - b.pct)[0];
+    const readyList = vals.filter(v => v.pct >= 80).map(v => v.name).join('、');
+
+    body.innerHTML = `
+      <div class="sh-hero">
+        <div>
+          <div class="sh-big">${avg}<small>%</small></div>
+          <div class="sh-sub">全局肌群综合恢复度 · 基于数据库真实力量组数衰减</div>
+        </div>
+        <span class="pill ${avg>=80?'green':'amber'}">${avg>=80?'全面就绪':'局部修复中'}</span>
+      </div>
+      <div class="card">
+        <div class="card-head" style="margin-bottom:10px;">
+          <div class="card-title">6 大肌群 10 点准备矩阵</div>
+          <span class="card-sub">绿 ≥80% · 橙 60–79%</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:11px;">
+          ${vals.map(m => {
+            const col = muscleColor(m.pct);
+            const lit = Math.round(m.pct / 10);
+            const tag = m.pct >= 85 ? '满血可冲重' : (m.pct >= 75 ? '基本恢复' : '修复中');
+            return `
+              <div style="background:var(--surface-2);border-radius:16px;padding:12px 13px;">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;">
+                  <div><span style="font-size:14px;font-weight:700;">${m.name}</span> <span class="card-sub" style="margin-left:5px;">${m.hint}</span></div>
+                  <div style="font-size:14px;font-weight:800;color:${col}">${m.pct}% <small style="font-size:10.5px;font-weight:600;color:var(--text-3)">${tag}</small></div>
+                </div>
+                <div class="m-dots">${Array.from({length:10},(_,i)=>`<span class="m-dot" style="height:8px;${i<lit?'background:'+col:''}"></span>`).join('')}</div>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:6px;">排课建议</div>
+        <div class="card-sub" style="color:var(--text-2);line-height:1.6;">
+          当前 <b>${lowest.name}（${lowest.pct}%）</b> 疲劳残留相对最多；<b>${readyList || '各肌群'}</b> 已达 80%+ 就绪线。
+          ${lowest.pct < 75 ? `今天若训练，优先安排轻松有氧或避开 ${lowest.name} 大重量，等其回升至 85%+ 再冲重！` : '各主要肌群均已恢复良好，可按计划推进下一堂力量课。'}
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (activeSheet === 'rhr' || activeSheet === 'hrv') {
+    const isRhr = activeSheet === 'rhr';
+    const d = (snapshot.vitals_trends || {})[activeSheet] || {};
+    const spans = [['30','30天'],['90','3个月'],['365','1年']];
+    if (!['30','90','365'].includes(sheetSpan)) sheetSpan = '30';
+    const series = d['s' + sheetSpan] || d.s30 || [];
+    const unit = isRhr ? 'bpm' : 'ms';
+    const lineCol = isRhr ? '#2563EB' : '#5B5CE6';
+    const bandCol = isRhr ? 'rgba(22, 163, 74, 0.15)' : 'rgba(14, 165, 233, 0.14)';
+    const avg = series.length ? series.reduce((a, x) => a + (x.v || 0), 0) / series.length : d.avg_30d;
+
+    const chart = buildBevelBandChart({
+      points: series,
+      getVal: p => p.v,
+      getLo: p => p.lo ?? d.base_lo,
+      getHi: p => p.hi ?? d.base_hi,
+      lineCol,
+      bandCol,
+      unit,
+      avgVal: avg,
+      avgLabel: `平均 ${Number(avg || 0).toFixed(1)}`,
+      fmtTip: p => `${p.d} · ${isRhr ? '静息心率' : 'HRV'} ${Number(p.v).toFixed(1)} ${unit} (基线 ${Math.round(p.lo??d.base_lo)}–${Math.round(p.hi??d.base_hi)})`
+    });
+
+    const dl = d.deltas || {};
+    const fmtDelta = v => {
+      if (v == null) return { txt: '—', col: 'var(--text-3)' };
+      const good = isRhr ? v <= 0 : v >= 0;
+      return { txt: `${v > 0 ? '+' : ''}${Number(v).toFixed(1)} ${unit}`, col: good ? 'var(--green)' : 'var(--amber)' };
+    };
+
+    // 5-year RHR annual chart bonus inside RHR sheet
+    let rhr5yHtml = '';
+    if (isRhr && snapshot.rhr_history?.annual?.length) {
+      const ann = snapshot.rhr_history.annual;
+      const W = 340, H = 152, pl = 10, pr = 10, pt = 18, pb = 22;
+      const cw = W - pl - pr, ch = H - pt - pb, bw = cw / ann.length;
+      const yOf = v => pt + (1 - (v - 35) / 30) * ch;
+      const cols = ann.map((a, i) => {
+        const cx = pl + i * bw + bw / 2;
+        const yMin = yOf(a.min), yAvg = yOf(a.avg);
+        return `
+          <line x1="${cx.toFixed(1)}" y1="${yAvg.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yMin.toFixed(1)}" stroke="var(--ring-track)" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="${cx.toFixed(1)}" cy="${yAvg.toFixed(1)}" r="4.2" fill="var(--amber)"/>
+          <circle cx="${cx.toFixed(1)}" cy="${yMin.toFixed(1)}" r="4.2" fill="${a.min<=39?'var(--green)':'var(--blue)'}"/>
+          <text x="${cx.toFixed(1)}" y="${yAvg-8}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-2)">${a.avg}</text>
+          <text x="${cx.toFixed(1)}" y="${yMin+13}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${a.min<=39?'var(--green)':'var(--blue)'}">${a.min}</text>
+          <text x="${cx.toFixed(1)}" y="${H-3}" text-anchor="middle" font-size="10" fill="var(--text-3)">${a.yr}</text>`;
+      }).join('');
+      rhr5yHtml = `
+        <div class="card">
+          <div class="card-head" style="margin-bottom:4px;">
+            <div class="card-title">5 年静息心率年均 vs 年最低</div>
+            <span class="pill green">历史最低 ${snapshot.rhr_history.all_time_min} bpm</span>
+          </div>
+          <svg viewBox="0 0 ${W} ${H}" class="chart-svg" style="height:${H}px;">${cols}</svg>
+        </div>`;
+    }
+
+    const d3 = fmtDelta(dl.d3), d7 = fmtDelta(dl.d7), d14 = fmtDelta(dl.d14);
+    body.innerHTML = `
+      <div class="sh-hero">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="sh-big">${d.latest != null ? (isRhr ? Math.round(d.latest) : Number(d.latest).toFixed(1)) : '—'}<small>${unit}</small></span>
+            <span class="pill green">${esc(d.status || '正常范围')}</span>
+          </div>
+          <div class="sh-sub">你的个人正常区间 <b>${Math.round(d.base_lo||0)}–${Math.round(d.base_hi||0)} ${unit}</b> · 近30天均值 ${d.avg_30d ?? '—'}</div>
+        </div>
+      </div>
+
+      <div class="seg-ctrl">
+        ${spans.map(([k, lbl]) => `<button class="seg-btn ${sheetSpan===k?'active':''}" onclick="sheetSpan='${k}';renderDetailSheet()">${lbl}</button>`).join('')}
+      </div>
+
+      <div class="card">
+        <div class="card-head" style="margin-bottom:4px;">
+          <div class="card-title">${isRhr ? '静息心率趋势' : 'HRV 趋势'}（${spans.find(x=>x[0]===sheetSpan)?.[1]}）</div>
+          <span class="card-sub">阴影带 = 正常基线</span>
+        </div>
+        ${chart}
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">短期趋势变化</div>
+        <div class="delta-grid">
+          <div class="delta-tile"><div class="delta-k">较 3 天前</div><div class="delta-v" style="color:${d3.col}">${d3.txt}</div></div>
+          <div class="delta-tile"><div class="delta-k">较 7 天前</div><div class="delta-v" style="color:${d7.col}">${d7.txt}</div></div>
+          <div class="delta-tile"><div class="delta-k">较 14 天前</div><div class="delta-v" style="color:${d14.col}">${d14.txt}</div></div>
+        </div>
+      </div>
+      ${rhr5yHtml}`;
+    return;
+  }
+
+  if (activeSheet === 'vo2' || activeSheet === 'hrr') {
+    const isVo2 = activeSheet === 'vo2';
+    const d = isVo2 ? (snapshot.cardio_grid?.vo2_series || {}) : (snapshot.cardio_grid?.hrr_series || {});
+    const spans = [['90','3个月'],['365','1年']];
+    if (!['90','365'].includes(sheetSpan)) sheetSpan = '90';
+    const series = d['s' + sheetSpan] || d.s90 || [];
+    const col = isVo2 ? '#F59E0B' : '#EC4899';
+    const unit = isVo2 ? 'mL/kg/min' : 'bpm';
+    const avg = series.length ? series.reduce((a, x) => a + (x.v || 0), 0) / series.length : d.avg;
+
+    const chart = buildBevelBandChart({
+      points: series,
+      getVal: p => p.v,
+      lineCol: col,
+      unit: isVo2 ? '' : 'bpm',
+      avgVal: avg,
+      avgLabel: `平均 ${Number(avg || 0).toFixed(1)}`,
+      showArea: !isVo2,
+      fmtTip: p => `${p.d} · ${isVo2 ? 'VO₂max' : '心率恢复'} ${Number(p.v).toFixed(1)} ${unit}`
+    });
+
+    const bounds = d.norm_bounds || (isVo2 ? [40.1, 48.0, 55.2, 61.8] : [15, 32, 40, 49]);
+    const labels = isVo2 ? ['较差', '一般', '良好', '优秀', '卓越'] : ['偏弱', '一般', '良好', '优秀', '顶级'];
+    const colors = ['#F43F5E', '#FB923C', '#FACC15', '#22C55E', '#0EA5E9'];
+
+    body.innerHTML = `
+      <div class="sh-hero">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="sh-big">${d.latest != null ? (isVo2 ? Number(d.latest).toFixed(1) : Math.round(d.latest)) : '—'}<small>${isVo2 ? '' : 'bpm'}</small></span>
+            <span class="pill ${isVo2 ? 'amber' : 'green'}">${esc(d.label || '')}</span>
+          </div>
+          <div class="sh-sub">${isVo2 ? '单位 mL/kg/min · 12周目标 ≥ 48.0' : '运动结束后 1 分钟心率下降值 · 12周目标 ≥ 33 bpm'}</div>
+        </div>
+      </div>
+
+      <div class="seg-ctrl">
+        ${spans.map(([k, lbl]) => `<button class="seg-btn ${sheetSpan===k?'active':''}" onclick="sheetSpan='${k}';renderDetailSheet()">${lbl}</button>`).join('')}
+      </div>
+
+      <div class="card">
+        <div class="card-head" style="margin-bottom:4px;">
+          <div class="card-title">${isVo2 ? '最大摄氧量趋势' : '心率恢复趋势'}</div>
+          <span class="card-sub">Apple Watch 实测序列</span>
+        </div>
+        ${chart}
+      </div>
+
+      <div class="card">
+        <div class="card-head" style="margin-bottom:6px;">
+          <div class="card-title">同龄常模区间定位</div>
+          <span class="card-sub">${bounds.join(' / ')}</span>
+        </div>
+        ${buildNormBar(d.latest, bounds, labels, colors)}
+        <div class="tunnel-verdict" style="margin-top:12px;">
+          ${isVo2
+            ? `当前 <b>${d.latest ?? '—'}</b>，距离「良好」门槛（48.0）仅差 <b>${d.latest ? Math.max(0, 48 - d.latest).toFixed(1) : '—'}</b>；坚持每周 2 次 Z2 轻松跑（135–144 bpm）+ 体重降至 74.5kg 即可稳步突破 48+。`
+            : `当前跑后 1 分钟心率可下降 <b>${d.latest ?? '—'} bpm</b>，已跨入「良好」区并达到 12 周目标线（≥33 bpm），说明副交感神经回弹能力很扎实！`}
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (activeSheet === 'stress') {
+    const days = snapshot.energy_bank_24h?.days || [];
+    const sd = snapshot.stress_detail || {};
+    const sdDays = sd.days || [];
+    const idx = Math.min(ebDayIdx, Math.max(0, days.length - 1));
+    const day = days[idx] || {};
+    const sdDay = sdDays.find(x => x.d === day.d) || sdDays[idx] || {};
+    const dayLbls = ['今天', '昨天', '前天'];
+
+    // 30-day daily stress trend chart
+    const s30 = sd.s30_daily || [];
+    const avg30 = s30.length ? s30.reduce((a, x) => a + (x.avg_stress || 0), 0) / s30.length : null;
+    const trendChart = buildBevelBandChart({
+      points: s30,
+      getVal: p => p.avg_stress,
+      lineCol: '#F97316',
+      unit: '',
+      avgVal: avg30,
+      avgLabel: `30天均压 ${avg30 ? Math.round(avg30) : '—'}`,
+      showArea: true,
+      height: 168,
+      fmtTip: p => `${p.d} · 日均压力 ${Math.round(p.avg_stress)} · 睡眠压力 ${Number(p.sleep_stress||0).toFixed(1)}`
+    });
+
+    body.innerHTML = `
+      <div class="sh-hero">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="sh-big">${day.avg_stress ?? '—'}</span>
+            <span class="pill ${day.avg_stress>=60?'amber':'green'}">${day.avg_stress>=60?'偏紧绷':(day.avg_stress<=35?'松弛恢复':'中等压力')}</span>
+          </div>
+          <div class="sh-sub">${day.d || ''} · 当前电量 ${day.current_bat ?? '—'}% · 夜间+午休 ${(sdDay.sleep_windows||[]).length} 段恢复</div>
+        </div>
+      </div>
+
+      <div class="seg-ctrl">
+        ${days.map((d, i) => `<button class="seg-btn ${idx===i?'active':''}" onclick="ebDayIdx=${i};renderDetailSheet()">${dayLbls[i]||d.d.slice(5)}</button>`).join('')}
+      </div>
+
+      <div class="card">
+        <div class="card-head" style="margin-bottom:4px;">
+          <div class="card-title">24 小时压力山脊曲线</div>
+          <span class="card-sub"><b style="color:#8B5CF6">☾</b> 淡紫=睡眠/午休</span>
+        </div>
+        ${buildStressRidgeSvg(day, sdDay, 'shSt', 'shStReadout', 'shStCross', 176)}
+        <div id="shStReadout" class="chart-readout">
+          <span>蓝绿=低 · 亮黄=中 · 橙红=高</span>
+          <span>点击时段看精确心率与压力</span>
+        </div>
+        <div class="stress-bars" style="margin-top:12px;">
+          <div class="sb-row"><span class="sb-lbl" style="color:#F43F5E">高压力</span><div class="sb-track"><div class="sb-fill" style="width:${sdDay.high_pct||0}%;background:linear-gradient(90deg,#FB923C,#F43F5E)"></div></div><span class="sb-val">${fmtHoursMin(sdDay.high_min||0)} · ${sdDay.high_pct||0}%</span></div>
+          <div class="sb-row"><span class="sb-lbl" style="color:#D97706">中压力</span><div class="sb-track"><div class="sb-fill" style="width:${sdDay.med_pct||0}%;background:#FACC15"></div></div><span class="sb-val">${fmtHoursMin(sdDay.med_min||0)} · ${sdDay.med_pct||0}%</span></div>
+          <div class="sb-row"><span class="sb-lbl" style="color:#0D9488">低压力</span><div class="sb-track"><div class="sb-fill" style="width:${sdDay.low_pct||0}%;background:#14B8A6"></div></div><span class="sb-val">${fmtHoursMin(sdDay.low_min||0)} · ${sdDay.low_pct||0}%</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head" style="margin-bottom:4px;">
+          <div class="card-title">近 30 天日均压力趋势</div>
+          <span class="card-sub">清醒心率应激指数</span>
+        </div>
+        ${trendChart}
+      </div>`;
+    return;
+  }
+
+  if (activeSheet === 'sleep') {
+    const sa = snapshot.sleep_analysis || {};
+    const nights = sa.nights || [];
+    if (!nights.length) {
+      body.innerHTML = '<div class="card"><div class="card-sub">尚未同步分期睡眠数据</div></div>';
+      return;
+    }
+    const idx = Math.min(slpNightIdx, nights.length - 1);
+    const n = nights[idx];
+    const s7 = sa.summary_7d || {};
+    const h = Math.floor(n.total_min / 60), m = Math.round(n.total_min % 60);
+    const scoreCls = n.score >= 85 ? 'green' : (n.score >= 70 ? 'amber' : 'red');
+    const scoreTag = n.score >= 85 ? '优质修复' : (n.score >= 70 ? '基本够用' : '明显偏短');
+
+    const totalBar = Math.max(1, (n.deep_min||0)+(n.rem_min||0)+(n.core_min||0)+(n.awake_min||0));
+    const wDeep = ((n.deep_min||0)/totalBar*100).toFixed(1);
+    const wRem = ((n.rem_min||0)/totalBar*100).toFixed(1);
+    const wCore = ((n.core_min||0)/totalBar*100).toFixed(1);
+    const wAwake = ((n.awake_min||0)/totalBar*100).toFixed(1);
+
+    // Hypnogram + Overnight HR Dip SVG
+    const tl = n.timeline || [];
+    let svgHtml = '';
+    if (tl.length >= 3) {
+      const W = 340, H = 166, pl = 28, pr = 8, pt = 14, pb = 22;
+      const cw = W - pl - pr, ch = H - pt - pb;
+      const stageMeta = {
+        awake: { row: 0, col: '#FB7185', lbl: '清醒' },
+        rem:   { row: 1, col: '#0EA5E9', lbl: 'REM' },
+        core:  { row: 2, col: '#60A5FA', lbl: '核心' },
+        asleep:{ row: 2, col: '#60A5FA', lbl: '睡眠' },
+        deep:  { row: 3, col: '#4F46E5', lbl: '深睡' }
+      };
+      const rowH = ch / 4, slotW = cw / tl.length;
+      const rowLabels = ['清醒','REM','核心','深睡'].map((lbl, rIdx) =>
+        `<text x="0" y="${(pt+rIdx*rowH+rowH*0.65).toFixed(1)}" font-size="9.5" font-weight="600" fill="var(--text-3)">${lbl}</text>`
+      ).join('');
+      const gridLines = [0,1,2,3].map(rIdx =>
+        `<line x1="${pl}" y1="${(pt+rIdx*rowH).toFixed(1)}" x2="${W-pr}" y2="${(pt+rIdx*rowH).toFixed(1)}" stroke="var(--border)" stroke-opacity="0.6" stroke-width="0.8"/>`
+      ).join('');
+      const blocks = tl.map((ptItem, i) => {
+        const sm = stageMeta[ptItem.stage] || stageMeta.core;
+        return `<rect x="${(pl+i*slotW+0.8).toFixed(1)}" y="${(pt+sm.row*rowH+4).toFixed(1)}" width="${Math.max(3,slotW-1.6).toFixed(1)}" height="${Math.max(8,rowH-8).toFixed(1)}" rx="4" fill="${sm.col}" fill-opacity="0.84"/>`;
+      }).join('');
+
+      const hrVals = tl.map(p => p.hr).filter(v => v != null);
+      let hrOverlay = '';
+      if (hrVals.length >= 3) {
+        const hrMin = Math.min(...hrVals) - 3, hrMax = Math.max(...hrVals) + 3;
+        const hrPts = [];
+        let nadirPt = null;
+        tl.forEach((p, i) => {
+          if (p.hr == null) return;
+          const x = pl + (i + 0.5) * slotW;
+          const y = pt + (1 - (p.hr - hrMin) / Math.max(6, hrMax - hrMin)) * ch;
+          hrPts.push([x, y, p]);
+          if (!nadirPt || p.hr < nadirPt[2].hr) nadirPt = [x, y, p];
+        });
+        const hrD = smoothPath(hrPts);
+        hrOverlay = `
+          <path d="${hrD}" fill="none" stroke="var(--surface)" stroke-width="4.2" stroke-linecap="round" opacity="0.85"/>
+          <path d="${hrD}" fill="none" stroke="#F43F5E" stroke-width="2.1" stroke-linecap="round"/>
+          ${nadirPt ? `<circle cx="${nadirPt[0].toFixed(1)}" cy="${nadirPt[1].toFixed(1)}" r="4.4" fill="#F43F5E" stroke="var(--surface)" stroke-width="1.8"/>` : ''}`;
+      }
+      const hitAreas = tl.map((p, i) => {
+        const x = pl + (i + 0.5) * slotW;
+        const sm = stageMeta[p.stage] || stageMeta.core;
+        const tip = `${p.t} · ${sm.lbl}${p.hr != null ? ' · 心率 ' + Math.round(p.hr) + ' bpm' : ''}`;
+        return `<rect x="${(pl+i*slotW).toFixed(1)}" y="${pt}" width="${slotW.toFixed(1)}" height="${ch}" fill="transparent" onclick="setScopedReadout('shSlpReadout','shSlpCross','${esc(tip)}',${x.toFixed(1)})"/>`;
+      }).join('');
+      const xTicks = [0, Math.floor(tl.length/2), tl.length-1].map((ti, k) =>
+        tl[ti] ? `<text x="${(pl+(ti+0.5)*slotW).toFixed(1)}" y="${H-4}" text-anchor="${k===0?'start':(k===2?'end':'middle')}" font-size="10" fill="var(--text-3)">${tl[ti].t}</text>` : ''
+      ).join('');
+      svgHtml = `
+        <div class="chart-wrap">
+          <svg viewBox="0 0 ${W} ${H}" class="chart-svg" style="height:${H}px;">
+            ${gridLines}${rowLabels}${blocks}
+            <line id="shSlpCross" x1="-10" y1="${pt}" x2="-10" y2="${H-pb}" stroke="var(--text-3)" opacity="0" stroke-width="1"/>
+            ${hrOverlay}${hitAreas}${xTicks}
+          </svg>
+          <div id="shSlpReadout" class="chart-readout">
+            <span><b style="color:#F43F5E">—</b> 夜间心率 ${n.hr_avg != null ? `均 ${n.hr_avg} / 最低 ${Math.round(n.hr_min)} bpm` : '待同步'}</span>
+            <span>${n.hr_nadir_time ? `触底 ${n.hr_nadir_time}` : ''}</span>
+          </div>
+        </div>`;
+    }
+
+    const dipCol = n.hr_dip_type === 'optimal' ? 'var(--green)' : (n.hr_dip_type === 'late' ? 'var(--amber)' : 'var(--red)');
+    const debtH = s7.debt_min != null ? (s7.debt_min / 60).toFixed(1) : '0.0';
+    const stdH = s7.bedtime_std_min != null ? (s7.bedtime_std_min / 60).toFixed(1) : '—';
+    const restOk = n.restorative_pct >= 35 && n.deep_pct >= 13;
+
+    body.innerHTML = `
+      <div class="sh-hero">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="sh-big">${h}h ${m}m</span>
+            <span class="pill ${scoreCls}">${n.score} 分 · ${scoreTag}</span>
+          </div>
+          <div class="sh-sub">${n.d} · ${n.start || '—'} 入睡 → ${n.end || '—'} 起床</div>
+        </div>
+      </div>
+
+      <div class="seg-ctrl">
+        ${nights.map((d, i) => `<button class="seg-btn ${i===idx?'active':''}" onclick="slpNightIdx=${i};renderDetailSheet()">${i===0?'昨晚':(i===1?'前晚':'大前晚')}</button>`).join('')}
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">睡眠分期与夜间心率下潜</div>
+        <div class="slp-stack">
+          <div class="slp-seg" style="width:${wDeep}%;background:#4F46E5"></div>
+          <div class="slp-seg" style="width:${wRem}%;background:#0EA5E9"></div>
+          <div class="slp-seg" style="width:${wCore}%;background:#60A5FA"></div>
+          <div class="slp-seg" style="width:${wAwake}%;background:#FB7185"></div>
+        </div>
+        <div class="slp-stage-legend">
+          <div class="slp-st-item"><div class="slp-st-top"><span class="slp-dot" style="background:#4F46E5"></span>深睡</div><div class="slp-st-val">${n.deep_min}m <small style="color:var(--text-3)">${Math.round(n.deep_pct)}%</small></div></div>
+          <div class="slp-st-item"><div class="slp-st-top"><span class="slp-dot" style="background:#0EA5E9"></span>REM</div><div class="slp-st-val">${n.rem_min}m <small style="color:var(--text-3)">${Math.round(n.rem_pct)}%</small></div></div>
+          <div class="slp-st-item"><div class="slp-st-top"><span class="slp-dot" style="background:#60A5FA"></span>核心</div><div class="slp-st-val">${n.core_min}m</div></div>
+          <div class="slp-st-item"><div class="slp-st-top"><span class="slp-dot" style="background:#FB7185"></span>清醒</div><div class="slp-st-val">${n.awake_min}m</div></div>
+        </div>
+        ${svgHtml}
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">4 项睡眠恢复诊断</div>
+        <div class="slp-diag-grid" style="margin-top:0;">
+          <div class="slp-diag-tile"><div class="slp-diag-lbl">夜间心率下潜</div><div class="slp-diag-val" style="color:${n.hr_dip_type?dipCol:'var(--text)'}">${n.hr_min!=null?Math.round(n.hr_min)+' bpm':'—'} <small style="font-size:11px;color:var(--text-3)">${n.hr_nadir_time?'@ '+n.hr_nadir_time:''}</small></div><div class="slp-diag-sub">${n.hr_dip_label||'同步日内心率后生成'}</div></div>
+          <div class="slp-diag-tile"><div class="slp-diag-lbl">修复占比 (深+REM)</div><div class="slp-diag-val" style="color:${restOk?'var(--green)':'var(--amber)'}">${Math.round(n.restorative_pct)}%</div><div class="slp-diag-sub">效率 ${Math.round(n.efficiency_pct)}% · 标准 ≥35%</div></div>
+          <div class="slp-diag-tile"><div class="slp-diag-lbl">7天累计睡眠债</div><div class="slp-diag-val" style="color:${(s7.debt_min||0)<=60?'var(--green)':'var(--amber)'}">${(s7.debt_min||0)>15?'欠 '+debtH+'h':'已还清'}</div><div class="slp-diag-sub">近7天均睡 ${s7.avg_min?(s7.avg_min/60).toFixed(1)+'h':'—'}</div></div>
+          <div class="slp-diag-tile"><div class="slp-diag-lbl">入睡规律度</div><div class="slp-diag-val">${s7.consistency_label||'—'}</div><div class="slp-diag-sub">波动 ±${stdH}h${s7.last2_early?' · 近2晚已稳':''}</div></div>
+        </div>
+      </div>`;
+    return;
+  }
 }
 
 /* ==================== TAB 2: TRAINING ==================== */
