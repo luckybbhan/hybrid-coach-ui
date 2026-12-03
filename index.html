@@ -1168,8 +1168,8 @@
 </div>
 
 <script>
-const DEFAULT_PLAN = __DEFAULT_PLAN_JSON__;
-const DEFAULT_SNAPSHOT = __DEFAULT_SNAPSHOT_JSON__;
+const DEFAULT_PLAN = {"version": 0, "round": {"round_id": 0, "name": "请先绑定云端同步库", "goal_summary": "扫码绑定后自动载入你的专属 7 天训练与备餐计划", "current_slot_index": 0}, "days": [{"slot_index": 0, "slot_code": "D1", "type": "rest", "name": "等待同步", "exercises": []}], "diet": {"targets": {"upper": {"kcal": 2100, "p": 150, "c": 220, "f": 60}}, "pantry": [], "presets": {}}};
+const DEFAULT_SNAPSHOT = null;
 
 const LS = {
   PLAN: 'hc_plan_v1',
