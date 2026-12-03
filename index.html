@@ -1458,7 +1458,7 @@ function renderDashboard() {
         <div class="gauge-center"><div class="gauge-num">${acwrVal != null ? acwrVal.toFixed(2) + '×' : '—'}</div><div class="gauge-unit">${loadState.txt}</div></div>
       </div>
       <div class="gauge-lbl">近期负荷</div>
-      <div class="gauge-meta">${tl.acute_7d_kcal != null ? `7天 ${Math.round(tl.acute_7d_kcal)}/天` : '等待同步'}</div>
+      <div class="gauge-meta">${tl.atl_trimp != null ? `疲劳 ${Math.round(tl.atl_trimp)} · 体能 ${Math.round(tl.ctl_trimp)}` : (tl.acute_7d_kcal != null ? `7天 ${Math.round(tl.acute_7d_kcal)}/天` : '等待同步')}</div>
     </div>
     <div class="gauge-tile" onclick="trendView='hrv';renderTrendsCard();">
       <div class="gauge-ring">
@@ -1799,25 +1799,34 @@ function renderLoadTunnelCard() {
     return;
   }
   el.style.display = '';
-  const lo = tl.safe_lo_kcal ?? Math.round((tl.chronic_28d_kcal || 350) * 0.8);
-  const hi = tl.safe_hi_kcal ?? Math.round((tl.chronic_28d_kcal || 350) * 1.3);
-  const head = tl.headroom_kcal;
+  const isTrimp = tl.model === 'banister_trimp_ewma_7_28' || tl.atl_trimp != null;
+  const unit = isTrimp ? 'TRIMP' : 'kcal';
+  const atlVal = isTrimp ? Number(tl.atl_trimp || 0) : Number(tl.acute_7d_kcal || 0);
+  const ctlVal = isTrimp ? Number(tl.ctl_trimp || 0) : Number(tl.chronic_28d_kcal || 0);
+  const fmtV = v => isTrimp ? Number(v).toFixed(1) : String(Math.round(v));
+  const lo = isTrimp ? (tl.safe_lo_trimp ?? +(ctlVal * 0.8).toFixed(1)) : (tl.safe_lo_kcal ?? Math.round(ctlVal * 0.8));
+  const hi = isTrimp ? (tl.safe_hi_trimp ?? +(ctlVal * 1.3).toFixed(1)) : (tl.safe_hi_kcal ?? Math.round(ctlVal * 1.3));
+  const head = isTrimp ? tl.headroom_trimp : tl.headroom_kcal;
   let pillCls = 'green', zoneName = '黄金适中区', ratioCol = 'var(--green)', verdict = '';
   if (acwr < 0.8) {
-    pillCls = 'blue'; zoneName = '偏低 · 恢复区'; ratioCol = 'var(--blue)';
-    verdict = `近 7 天平均活动负荷低于日常安全下沿（${lo} kcal/天），体能正处于轻松恢复期，今天适合用主课或轻松跑把节奏拉回绿色通道。`;
+    pillCls = 'blue'; zoneName = '偏低 · 休整区'; ratioCol = 'var(--blue)';
+    verdict = `近期正式训练负荷低于安全下沿（${fmtV(lo)} ${unit}），身体处于休整偏低状态；恢复正常节奏（如 30 分钟轻松跑 ≈ 35–40 TRIMP 或一节力量）即可拉回绿色通道。`;
   } else if (acwr <= 1.3) {
     pillCls = 'green'; zoneName = '黄金适中区'; ratioCol = 'var(--green)';
-    const extraTxt = head != null && head > 80
-      ? `距警戒上限还有约 <b>+${Math.round(head)} kcal</b> 余量（今天加一次力量或 40 分钟轻松跑都不会超载）。`
-      : '已接近绿色通道上沿，正常按计划练、晚上保住睡眠即可。';
-    verdict = `近 7 天负荷稳稳落在绿色安全通道内（${lo}–${hi} kcal/天），${extraTxt}`;
+    const extraTxt = isTrimp
+      ? (head != null && head >= 30
+        ? `今天再做 <b>+${Math.round(head)} TRIMP</b> 以内都在绿区（约 1 节力量课或 40–50 分钟轻松跑均不会超载）。`
+        : '已接近安全通道上沿，正常按计划控强度、守住睡眠即可。')
+      : (head != null && head > 80
+        ? `距警戒上限还有约 <b>+${Math.round(head)} kcal</b> 余量。`
+        : '已接近安全通道上沿，正常按计划练即可。');
+    verdict = `近期正式运动负荷稳稳落在绿色安全通道内（${fmtV(lo)}–${fmtV(hi)} ${unit}），${extraTxt}`;
   } else if (acwr <= 1.5) {
     pillCls = 'amber'; zoneName = '偏高 · 警戒区'; ratioCol = 'var(--amber)';
-    verdict = `最近上量较快，7 天负荷已超过安全通道上沿（${hi} kcal/天）。这两天优先控强度（RPE ≤ 7）并守住 7.5h+ 睡眠，避免累积过劳。`;
+    verdict = `最近运动上量较快，短期疲劳（${fmtV(atlVal)}）已高于通道上沿（${fmtV(hi)} ${unit}）。这两天优先控 RPE ≤ 7 并保住 7.5h+ 睡眠。`;
   } else {
     pillCls = 'red'; zoneName = '超载 · 易伤红区'; ratioCol = 'var(--red)';
-    verdict = `短期训练负荷已冲破 1.5× 过载红线，拉伤与疲劳崩盘风险偏高，建议安排 1–2 天散步补觉主动减量。`;
+    verdict = `短期运动负荷已冲破 1.5× 过载红线，拉伤与疲劳累积风险偏高，建议安排 1–2 天主动恢复让曲线回落进绿区。`;
   }
 
   // Needle position along 0.40 -> 1.80 scale (segments: 0.4-0.8, 0.8-1.3, 1.3-1.5, 1.5-1.8)
@@ -1828,26 +1837,27 @@ function renderLoadTunnelCard() {
   const pts = tl.tunnel_30d || [];
   let svgHtml = '';
   if (pts.length >= 4) {
-    const W = 340, H = 148, pl = 4, pr = 4, pt = 14, pb = 22;
+    const W = 340, H = 150, pl = 4, pr = 4, pt = 14, pb = 22;
     const cw = W - pl - pr, ch = H - pt - pb;
-    const maxV = Math.max(600, ...pts.map(p => Math.max(p.a7 || 0, p.red || p.hi * 1.15 || 0))) * 1.06;
-    const minV = Math.max(0, Math.min(...pts.map(p => Math.min(p.a7 || 999, p.lo || 999))) * 0.72);
+    const floorMax = isTrimp ? 35 : 600;
+    const maxV = Math.max(floorMax, ...pts.map(p => Math.max(p.a7 || 0, p.red || p.hi * 1.15 || 0))) * 1.08;
+    const minV = isTrimp ? 0 : Math.max(0, Math.min(...pts.map(p => Math.min(p.a7 || 999, p.lo || 999))) * 0.72);
     const xOf = i => pl + (i / Math.max(1, pts.length - 1)) * cw;
-    const yOf = v => pt + (1 - (v - minV) / Math.max(50, maxV - minV)) * ch;
+    const yOf = v => pt + (1 - (v - minV) / Math.max(10, maxV - minV)) * ch;
 
     const hiPts = pts.map((p, i) => [xOf(i), yOf(p.hi)]);
     const loPts = pts.map((p, i) => [xOf(i), yOf(p.lo)]).reverse();
     const tunnelPoly = 'M' + hiPts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L')
       + 'L' + loPts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L') + 'Z';
-    const redPts = pts.map((p, i) => [xOf(i), yOf(p.red || Math.round(p.c28 * 1.5))]);
+    const redPts = pts.map((p, i) => [xOf(i), yOf(p.red || (p.c28 * 1.5))]);
     const a7Pts = pts.map((p, i) => [xOf(i), yOf(p.a7)]);
     const lastPt = a7Pts[a7Pts.length - 1];
-    const lastRow = pts[pts.length - 1];
 
     const hitAreas = pts.map((p, i) => {
       const x = xOf(i);
       const st = p.r < 0.8 ? '偏低' : (p.r <= 1.3 ? '黄金区' : (p.r <= 1.5 ? '偏高' : '超载'));
-      const tip = `<span>${p.d.slice(5)} · 7天均值 <strong>${p.a7} kcal</strong></span><span>安全区 ${p.lo}–${p.hi} · <strong>${p.r.toFixed(2)}× ${st}</strong></span>`;
+      const dayTxt = isTrimp ? `当日 ${p.trimp || 0} · 疲劳 <strong>${fmtV(p.a7)}</strong>` : `7天均值 <strong>${fmtV(p.a7)} ${unit}</strong>`;
+      const tip = `<span>${p.d.slice(5)} · ${dayTxt}</span><span>安全 ${fmtV(p.lo)}–${fmtV(p.hi)} · <strong>${p.r.toFixed(2)}× ${st}</strong></span>`;
       return `<rect x="${(x - cw / pts.length / 2).toFixed(1)}" y="${pt}" width="${(cw / pts.length).toFixed(1)}" height="${ch}" fill="transparent" onclick="setLoadTunnelReadout('${esc(tip)}',${x.toFixed(1)})"/>`;
     }).join('');
     const xTicks = [0, Math.floor(pts.length / 2), pts.length - 1].map(idx =>
@@ -1868,7 +1878,7 @@ function renderLoadTunnelCard() {
           ${xTicks}
         </svg>
         <div id="loadTunnelReadout" class="chart-readout">
-          <span><b style="color:var(--green)">■</b> 绿色安全通道 ${lo}–${hi} kcal/天</span>
+          <span><b style="color:var(--green)">■</b> 安全通道 ${fmtV(lo)}–${fmtV(hi)} ${unit}</span>
           <span><b style="color:var(--red)">--</b> 1.5× 红线 · 近7天 ${tl.wmin_7d || 0}min</span>
         </div>
       </div>`;
@@ -1878,15 +1888,15 @@ function renderLoadTunnelCard() {
     <div class="card-head">
       <div>
         <div class="card-title">训练负荷区间</div>
-        <div class="card-sub">近 7 天短期负荷 ÷ 近 28 天体能基线</div>
+        <div class="card-sub">${isTrimp ? 'Banister 心率 TRIMP (7/28天) · 仅计正式运动' : '近 7 天短期负荷 ÷ 近 28 天体能基线'}</div>
       </div>
       <span class="pill ${pillCls}">${zoneName}</span>
     </div>
     <div class="tunnel-hero">
       <div class="tunnel-ratio" style="color:${ratioCol}">${acwr.toFixed(2)}<span style="font-size:15px;font-weight:700;margin-left:2px;">×</span></div>
       <div class="tunnel-meta">
-        <div>7天日均 <b style="color:var(--text)">${Math.round(tl.acute_7d_kcal || 0)}</b> kcal</div>
-        <div>28天基线 ${Math.round(tl.chronic_28d_kcal || 0)} kcal</div>
+        <div>${isTrimp ? '短期疲劳 ATL' : '7天日均'} <b style="color:var(--text)">${fmtV(atlVal)}</b> ${unit}</div>
+        <div>${isTrimp ? '长期体能 CTL' : '28天基线'} ${fmtV(ctlVal)} ${unit}${isTrimp && tl.tsb_trimp != null ? ` · 状态 ${tl.tsb_trimp >= 0 ? '+' : ''}${tl.tsb_trimp}` : ''}</div>
       </div>
     </div>
     <div class="tunnel-bar-wrap">
