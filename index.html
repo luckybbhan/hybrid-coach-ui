@@ -9,9 +9,11 @@
 <meta name="theme-color" id="metaThemeColor" content="#F2F3F7" />
 <link rel="manifest" href="./manifest.json" />
 <title>Hybrid · Bevel</title>
+<script>try{var _t=localStorage.getItem('hc_bevel_theme_v1');if(_t==='dark'||_t==='light')document.documentElement.setAttribute('data-theme',_t);}catch(e){}</script>
 <style>
   :root,
-  [data-theme="light"] {
+  html[data-theme="light"] {
+    color-scheme: light;
     --bg: #F4F5F8;
     --bg-aura: radial-gradient(ellipse 95% 260px at 50% -50px, rgba(251, 207, 134, 0.24), rgba(219, 234, 254, 0.16) 54%, transparent 100%);
     --surface: #FFFFFF;
@@ -28,6 +30,8 @@
     --shadow-pill: 0 2px 10px rgba(15, 23, 42, 0.08), 0 0.5px 1px rgba(15, 23, 42, 0.06);
     --shadow-dock: 0 12px 34px rgba(15, 23, 42, 0.13), 0 1px 2px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.88);
     --ring-track: #ECEFF5;
+    --body-base: #E4E8F0;
+    --body-stroke: rgba(15, 23, 42, 0.14);
     --green: #16A34A;
     --green-soft: rgba(22, 163, 74, 0.12);
     --amber: #E88B00;
@@ -47,33 +51,36 @@
     --ease-spring: cubic-bezier(0.22, 1.08, 0.36, 1);
   }
 
-  [data-theme="dark"] {
+  html[data-theme="dark"] {
+    color-scheme: dark;
     --bg: #0A0B0E;
-    --bg-aura: radial-gradient(ellipse 95% 240px at 50% -40px, rgba(99, 102, 241, 0.16), rgba(245, 158, 11, 0.07) 52%, transparent 100%);
-    --surface: #15171C;
-    --surface-2: #1D2028;
-    --surface-recessed: #20232C;
-    --glass: rgba(22, 24, 30, 0.82);
-    --glass-heavy: rgba(22, 24, 30, 0.94);
-    --text: #F5F6FA;
-    --text-2: #A2A9BA;
-    --text-3: #6C7387;
-    --hairline: rgba(255, 255, 255, 0.075);
-    --border: rgba(255, 255, 255, 0.1);
-    --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.36), inset 0 0.5px 0 rgba(255, 255, 255, 0.09);
-    --shadow-pill: 0 2px 10px rgba(0, 0, 0, 0.42), inset 0 0.5px 0 rgba(255, 255, 255, 0.12);
-    --shadow-dock: 0 14px 38px rgba(0, 0, 0, 0.58), inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
-    --ring-track: #252833;
+    --bg-aura: radial-gradient(ellipse 95% 240px at 50% -40px, rgba(99, 102, 241, 0.18), rgba(245, 158, 11, 0.07) 52%, transparent 100%);
+    --surface: #15181F;
+    --surface-2: #1E222B;
+    --surface-recessed: #222632;
+    --glass: rgba(22, 25, 33, 0.84);
+    --glass-heavy: rgba(22, 25, 33, 0.95);
+    --text: #F7F8FC;
+    --text-2: #B0B7C8;
+    --text-3: #7A8296;
+    --hairline: rgba(255, 255, 255, 0.085);
+    --border: rgba(255, 255, 255, 0.12);
+    --shadow-card: 0 4px 22px rgba(0, 0, 0, 0.44), inset 0 0.5px 0 rgba(255, 255, 255, 0.1);
+    --shadow-pill: 0 2px 10px rgba(0, 0, 0, 0.48), inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+    --shadow-dock: 0 14px 38px rgba(0, 0, 0, 0.62), inset 0 0.5px 0 rgba(255, 255, 255, 0.15);
+    --ring-track: #262B38;
+    --body-base: #282D3B;
+    --body-stroke: rgba(255, 255, 255, 0.16);
     --green: #30D158;
-    --green-soft: rgba(48, 209, 88, 0.15);
+    --green-soft: rgba(48, 209, 88, 0.17);
     --amber: #FF9F0A;
-    --amber-soft: rgba(255, 159, 10, 0.16);
+    --amber-soft: rgba(255, 159, 10, 0.18);
     --red: #FF453A;
-    --red-soft: rgba(255, 69, 58, 0.16);
-    --blue: #3B82F6;
-    --blue-soft: rgba(59, 130, 246, 0.16);
+    --red-soft: rgba(255, 69, 58, 0.18);
+    --blue: #60A5FA;
+    --blue-soft: rgba(96, 165, 250, 0.18);
     --indigo: #818CF8;
-    --indigo-soft: rgba(129, 140, 248, 0.16);
+    --indigo-soft: rgba(129, 140, 248, 0.18);
     --cyan: #38BDF8;
     --purple: #A78BFA;
     --pink: #F472B6;
@@ -95,7 +102,6 @@
     -webkit-font-smoothing: antialiased;
     -webkit-text-size-adjust: 100%;
     line-height: 1.45;
-    transition: background 0.28s var(--ease), color 0.28s var(--ease);
   }
 
   body {
@@ -413,7 +419,12 @@
     border-radius: 999px;
     background: rgba(22, 163, 74, 0.22);
   }
-  [data-theme="dark"] .hm-band { background: rgba(48, 209, 88, 0.22); }
+  html[data-theme="dark"] .hm-band { background: rgba(48, 209, 88, 0.24); }
+  html[data-theme="dark"] .wk-day.today { background: #F5F6FA; color: #0A0B0E; }
+  html[data-theme="dark"] .wk-day.today .wk-dow { color: #0A0B0E; opacity: 0.72; }
+  html[data-theme="dark"] .wk-day.today .wk-ico-wrap { background: rgba(15, 23, 42, 0.14); color: #0A0B0E; }
+  html[data-theme="dark"] .dash-sub-btn.active { background: #262B38; color: #F7F8FC; }
+  html[data-theme="dark"] .seg-btn.active { background: #262B38; color: #F7F8FC; }
   .hm-dot {
     position: absolute;
     top: 50%;
@@ -1579,6 +1590,225 @@
   .delta-k { font-size: 11px; color: var(--text-3); font-weight: 600; }
   .delta-v { font-size: 16px; font-weight: 800; margin-top: 3px; letter-spacing: -0.02em; }
 
+  /* ==================== v14 SUB-NAV, ANATOMY SVG, MINI GAUGE & 7D SLEEP ==================== */
+  .dash-sub-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--surface-recessed);
+    padding: 3.5px;
+    border-radius: 14px;
+    gap: 3px;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+  }
+  .dash-sub-btn {
+    padding: 7.5px 10px;
+    border-radius: 11px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-2);
+    text-align: center;
+    letter-spacing: -0.01em;
+    transition: background 0.2s var(--ease), color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  }
+  .dash-sub-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-pill);
+  }
+  .sub-section { display: flex; flex-direction: column; gap: 14px; }
+  .sub-section.hidden { display: none; }
+
+  /* Front/Back Anatomical Muscle Heatmap */
+  .anat-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 8px 6px 6px;
+    margin-bottom: 10px;
+    border-radius: 18px;
+    background: var(--surface-2);
+  }
+  .anat-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .anat-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-3);
+    letter-spacing: 0.03em;
+  }
+  .anat-svg {
+    width: 100%;
+    max-width: 118px;
+    height: 158px;
+    display: block;
+    overflow: visible;
+  }
+  .anat-svg .mg {
+    cursor: pointer;
+    transition: opacity 0.16s var(--ease), filter 0.16s var(--ease);
+  }
+  .anat-svg .mg:hover { opacity: 0.85; }
+  .anat-legend {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-3);
+    margin: -4px 0 10px;
+  }
+  .anat-legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .anat-legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  /* Bevel Mini Vertical Optimal Range Gauge (Cardio Sheet Hero) */
+  .mini-vgauge {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .mini-vtrack {
+    position: relative;
+    width: 9px;
+    height: 54px;
+    border-radius: 999px;
+    background: var(--ring-track);
+    overflow: visible;
+  }
+  .mini-vopt {
+    position: absolute;
+    left: 0; right: 0;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #4ADE80, #16A34A);
+    opacity: 0.85;
+  }
+  .mini-vdot {
+    position: absolute;
+    left: 50%;
+    width: 13px; height: 13px;
+    border-radius: 50%;
+    transform: translate(-50%, 50%);
+    border: 2.5px solid var(--surface);
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.25);
+  }
+
+  /* 4-KPI Compact Grid (Stress Sheet) */
+  .kpi-4grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+    margin-top: 2px;
+  }
+  .kpi-4tile {
+    background: var(--surface-2);
+    border-radius: 14px;
+    padding: 9px 6px;
+    text-align: center;
+  }
+  .kpi-4k { font-size: 10px; font-weight: 600; color: var(--text-3); }
+  .kpi-4v { font-size: 17px; font-weight: 800; letter-spacing: -0.03em; margin-top: 2px; }
+  .kpi-4s { font-size: 9.5px; color: var(--text-3); margin-top: 1px; }
+
+  /* Period High / Avg / Low Strip (RHR / HRV Sheet) */
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--hairline);
+    text-align: center;
+  }
+  .stat-s-k { font-size: 10.5px; color: var(--text-3); font-weight: 600; }
+  .stat-s-v { font-size: 14.5px; font-weight: 800; color: var(--text); margin-top: 2px; }
+
+  /* Norm bar numeric boundary ticks */
+  .norm-bounds {
+    position: relative;
+    height: 15px;
+    margin-top: 3px;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .norm-bounds span {
+    position: absolute;
+    transform: translateX(-50%);
+  }
+
+  /* 7-Day Sleep Schedule Rhythm Chart */
+  .slp-rhythm {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 6px;
+  }
+  .slp-r-row {
+    display: grid;
+    grid-template-columns: 36px 1fr 44px;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+  }
+  .slp-r-d { font-weight: 700; color: var(--text-2); }
+  .slp-r-track {
+    position: relative;
+    height: 14px;
+    border-radius: 999px;
+    background: var(--ring-track);
+    overflow: hidden;
+  }
+  .slp-r-guard {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 1.5px;
+    background: var(--amber);
+    opacity: 0.65;
+    z-index: 2;
+  }
+  .slp-r-bar {
+    position: absolute;
+    top: 2px; bottom: 2px;
+    border-radius: 999px;
+    z-index: 1;
+  }
+  .slp-r-dur { text-align: right; font-weight: 700; color: var(--text-2); }
+  .slp-r-axis {
+    display: grid;
+    grid-template-columns: 36px 1fr 44px;
+    gap: 8px;
+    margin-top: 2px;
+    font-size: 9.5px;
+    color: var(--text-3);
+    font-weight: 600;
+  }
+  .slp-r-ticks {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .sleep-win-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .sleep-win-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3.5px 9px;
+    border-radius: 999px;
+    background: rgba(139, 92, 246, 0.13);
+    color: var(--purple);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
   /* Accessibility: Reduced Motion & Reduced Transparency */
   @media (prefers-reduced-motion: reduce) {
     .sheet-panel, .dock-thumb, .toast, .tab-panel, .gauge-arc, button, .card-tap {
@@ -1621,22 +1851,40 @@
     </div>
   </header>
 
-  <!-- TAB 1: BEVEL STATUS DASHBOARD (v13) -->
+  <!-- TAB 1: BEVEL STATUS DASHBOARD (v14 LIQUID GLASS) -->
   <section id="tab-dash" class="tab-panel active">
     <div id="bevelWeekStrip" class="week-strip"></div>
-    <div id="bevelTri" class="bevel-tri"></div>
-    <div class="dash-desktop-grid">
-      <div class="dash-col">
-        <div id="bevelInsight" class="card insight-card"></div>
-        <div id="bevelDials" class="bevel-dials"></div>
-        <div id="bevelCardioGrid" class="bento-2x2"></div>
-        <div id="bevelZones" class="card"></div>
-        <div id="bevelMuscles" class="card card-tap" onclick="openDetail('muscle_readiness')"></div>
+    <div class="dash-sub-nav" role="tablist" aria-label="状态视图切换">
+      <button id="subBtnOverview" class="dash-sub-btn active" role="tab" aria-selected="true" onclick="switchDashSub('overview')">今日概览</button>
+      <button id="subBtnFitness" class="dash-sub-btn" role="tab" aria-selected="false" onclick="switchDashSub('fitness')">体能中心</button>
+    </div>
+
+    <!-- SUB-VIEW A: TODAY OVERVIEW -->
+    <div id="dashOverview" class="sub-section">
+      <div id="bevelTri" class="bevel-tri"></div>
+      <div class="dash-desktop-grid">
+        <div class="dash-col">
+          <div id="bevelInsight" class="card insight-card"></div>
+          <div id="bevelStress" class="card"></div>
+        </div>
+        <div class="dash-col">
+          <div id="bevelMonitor" class="card"></div>
+          <div id="bevelProgress" class="card"></div>
+        </div>
       </div>
-      <div class="dash-col">
-        <div id="bevelStress" class="card"></div>
-        <div id="bevelMonitor" class="card"></div>
-        <div id="bevelProgress" class="card"></div>
+    </div>
+
+    <!-- SUB-VIEW B: FITNESS CENTER (1:1 BEVEL) -->
+    <div id="dashFitness" class="sub-section hidden">
+      <div class="dash-desktop-grid">
+        <div class="dash-col">
+          <div id="bevelDials" class="bevel-dials"></div>
+          <div id="bevelCardioGrid" class="bento-2x2"></div>
+        </div>
+        <div class="dash-col">
+          <div id="bevelZones" class="card"></div>
+          <div id="bevelMuscles" class="card card-tap" onclick="openDetail('muscle_readiness')"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -1828,15 +2076,37 @@ const LS = {
 };
 
 let plan = JSON.parse(localStorage.getItem(LS.PLAN) || 'null') || DEFAULT_PLAN;
+let planUpgraded = false;
 if (DEFAULT_PLAN && (DEFAULT_PLAN.version || 0) > (plan.version || 0)) {
   plan = DEFAULT_PLAN;
+  planUpgraded = true;
   localStorage.setItem(LS.PLAN, JSON.stringify(plan));
 }
 let roundState = JSON.parse(localStorage.getItem(LS.STATE) || 'null') || {
   round_id: plan.round.round_id,
   active_slot: plan.round.current_slot_index || 0,
-  completed_slots: []
+  completed_slots: [],
+  plan_version: plan.version || 0
 };
+function syncRoundStateWithPlan(p) {
+  if (!p || !p.round) return;
+  const targetSlot = p.round.current_slot_index || 0;
+  if (roundState.round_id !== p.round.round_id) {
+    roundState = { round_id: p.round.round_id, active_slot: targetSlot, completed_slots: [], plan_version: p.version || 0 };
+  } else if ((p.version || 0) > (roundState.plan_version || 0)) {
+    if (targetSlot > (roundState.active_slot || 0)) {
+      const done = new Set(roundState.completed_slots || []);
+      for (let i = 0; i < targetSlot; i++) done.add(i);
+      roundState.active_slot = targetSlot;
+      roundState.completed_slots = Array.from(done);
+    }
+    roundState.plan_version = p.version || 0;
+  }
+  localStorage.setItem(LS.STATE, JSON.stringify(roundState));
+}
+if (planUpgraded || (plan.version || 0) > (roundState.plan_version || 0)) {
+  syncRoundStateWithPlan(plan);
+}
 let draft = JSON.parse(localStorage.getItem(LS.DRAFT) || '{}');
 let events = JSON.parse(localStorage.getItem(LS.EVENTS) || '[]');
 let snapshot = JSON.parse(localStorage.getItem(LS.SNAPSHOT) || 'null') || DEFAULT_SNAPSHOT || {};
@@ -1846,6 +2116,7 @@ if (DEFAULT_SNAPSHOT && DEFAULT_SNAPSHOT.generated_at && (!snapshot.generated_at
 }
 
 let activeTab = 'dash';
+let dashSub = 'overview';   // overview | fitness
 let activeDietPreset = null;
 let checkedFoods = new Set();
 let fallbackMode = false;
@@ -1857,6 +2128,18 @@ let activeSheet = null;     // cardio_load | muscle_load | muscle_readiness | rh
 let sheetSpan = '30';       // 7 | 30 | 90 | 365
 let timerSec = 0;
 let timerInt = null;
+
+function switchDashSub(mode) {
+  dashSub = mode === 'fitness' ? 'fitness' : 'overview';
+  const ov = document.getElementById('dashOverview');
+  const ft = document.getElementById('dashFitness');
+  const bOv = document.getElementById('subBtnOverview');
+  const bFt = document.getElementById('subBtnFitness');
+  if (ov) ov.classList.toggle('hidden', dashSub !== 'overview');
+  if (ft) ft.classList.toggle('hidden', dashSub !== 'fitness');
+  if (bOv) { bOv.classList.toggle('active', dashSub === 'overview'); bOv.setAttribute('aria-selected', String(dashSub === 'overview')); }
+  if (bFt) { bFt.classList.toggle('active', dashSub === 'fitness'); bFt.setAttribute('aria-selected', String(dashSub === 'fitness')); }
+}
 
 const isHomeScreen = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 
@@ -2024,17 +2307,11 @@ function renderDashboard() {
   // 0. 7-Day Activity Strip
   renderWeekStrip();
 
-  // 1. Top 3 Sculpted Bevel Rings (Load / Recovery / Sleep) -> each opens its Pro Sheet
-  const acwrVal = tl.acwr != null ? Number(tl.acwr) : null;
-  const loadPct = acwrVal != null ? Math.max(8, Math.min(100, Math.round((acwrVal / 1.6) * 100))) : 0;
-  const loadSt = LOAD_ST[cardio.status] || (acwrVal != null && acwrVal < 0.8 ? LOAD_ST.under : LOAD_ST.opt);
-  const loadCols = {
-    under:   ['#F97316', '#FDBA74'],
-    maint:   ['#7C3AED', '#C4B5FD'],
-    opt:     ['#16A34A', '#4ADE80'],
-    fatigue: ['#EC4899', '#F9A8D4'],
-    over:    ['#E11D48', '#FB7185']
-  }[cardio.status || 'opt'] || ['#16A34A', '#4ADE80'];
+  // 1. Top 3 Sculpted Bevel Rings (Daily Activity Strain / Morning Recovery / Sleep) — ZERO duplication with Fitness Dials
+  const ds = snapshot.daily_strain || {};
+  const strainPct = ds.pct != null ? Math.max(0, Math.min(100, Math.round(ds.pct))) : 0;
+  const strainCols = strainPct >= 85 ? ['#16A34A', '#4ADE80'] : (strainPct >= 40 ? ['#0EA5E9', '#38BDF8'] : ['#3B82F6', '#93C5FD']);
+  const strainSub = ds.workout_min > 0 ? `${ds.workout_min}m · ${ds.active_kcal || 0} kcal ›` : `${ds.active_kcal || 0} / ${ds.target_kcal || 450} kcal ›`;
 
   const recScore = rd.score || 0;
   const recColor = rd.band === 'green' ? ['#16A34A', '#4ADE80'] : (rd.band === 'red' ? ['#E11D48', '#FB7185'] : ['#E88B00', '#FBBF24']);
@@ -2044,13 +2321,13 @@ function renderDashboard() {
   const slpN0 = snapshot.sleep_analysis?.nights?.[0];
 
   triEl.innerHTML = `
-    <div class="gauge-tile card-tap" onclick="openDetail('cardio_load')">
+    <div class="gauge-tile card-tap" onclick="switchDashSub('fitness')">
       <div class="gauge-ring">
-        ${ringSvg(loadPct / 100, loadCols[0], loadCols[1], 'gStrain')}
-        <div class="gauge-center"><div class="gauge-num">${tl.atl_trimp != null ? Math.round(tl.atl_trimp) : (acwrVal != null ? acwrVal.toFixed(2)+'×' : '—')}</div><div class="gauge-unit">${loadSt.label}</div></div>
+        ${ringSvg(Math.max(0.06, strainPct / 100), strainCols[0], strainCols[1], 'gStrain')}
+        <div class="gauge-center"><div class="gauge-num">${strainPct}%</div><div class="gauge-unit">${ds.workout_min > 0 ? '已开练' : '待开练'}</div></div>
       </div>
-      <div class="gauge-lbl">心肺负荷</div>
-      <div class="gauge-meta">最佳 ${Math.round(tl.safe_lo_trimp||0)}–${Math.round(tl.safe_hi_trimp||0)} ›</div>
+      <div class="gauge-lbl">今日活动</div>
+      <div class="gauge-meta">${strainSub}</div>
     </div>
     <div class="gauge-tile card-tap" onclick="openDetail('hrv')">
       <div class="gauge-ring">
@@ -2058,7 +2335,7 @@ function renderDashboard() {
         <div class="gauge-center"><div class="gauge-num">${recScore}%</div><div class="gauge-unit">${rd.band==='green'?'绿灯':(rd.band==='red'?'红灯':'黄灯')}</div></div>
       </div>
       <div class="gauge-lbl">晨间恢复</div>
-      <div class="gauge-meta">HRV ${Math.round(vt.hrv?.latest ?? rd.hrv?.val ?? 0)} ms ›</div>
+      <div class="gauge-meta">RHR ${Math.round(rd.rhr?.val ?? vt.rhr?.latest ?? 0)} · HRV ${Math.round(rd.hrv?.val ?? vt.hrv?.latest ?? 0)} ›</div>
     </div>
     <div class="gauge-tile card-tap" onclick="openDetail('sleep')">
       <div class="gauge-ring">
@@ -2236,13 +2513,13 @@ function renderDialsCard() {
       <div class="dial-svg-box">
         ${buildRadialDialSvg(cVal, cLo, cHi, cScale, cSt.col, 'dialC')}
         <div class="dial-center">
-          <div class="dial-num">${Math.round(cVal)}</div>
+          <div class="dial-num">${Number(cVal).toFixed(1)}</div>
           <div class="dial-status" style="color:${cSt.col}">${cSt.label}</div>
         </div>
       </div>
       <div class="dial-foot">
         <span>最佳区间</span>
-        <b>${Math.round(cLo)}–${Math.round(cHi)}</b>
+        <b>${Number(cLo).toFixed(1)}–${Number(cHi).toFixed(1)}</b>
       </div>
     </div>
     <div class="dial-card card-tap" onclick="openDetail('muscle_load')">
@@ -2259,7 +2536,7 @@ function renderDialsCard() {
       </div>
       <div class="dial-foot">
         <span>30天力量</span>
-        <b>${m.sets_30d || 0}组 · ${((m.tonnage_30d_kg||0)/1000).toFixed(1)}t</b>
+        <b>${m.sessions_30d || 0}场 · ${m.sets_30d || 0}组</b>
       </div>
     </div>
   `;
@@ -2416,13 +2693,13 @@ function renderZonesCard() {
       <div class="zone-bars">
         ${zMeta.map((zm, i) => {
           const m = Math.round(zMin[i] || 0);
-          const pctH = Math.max(8, Math.round((m / maxZ) * 100));
+          const pctH = m > 0 ? Math.max(12, Math.round(Math.pow(m / maxZ, 0.62) * 100)) : 5;
           const share = total > 0 ? Math.round((m / total) * 100) : 0;
           const tip = `${zm.k} ${zm.name} (${zm.range}) · 近30天 ${m} min (${share}%)`;
           return `
             <div class="z-col" onclick="document.getElementById('zoneReadout').innerHTML='<strong>${esc(tip)}</strong>'">
               <span class="z-min">${m > 0 ? m + 'm' : '0'}</span>
-              <div class="z-track"><div class="z-fill" style="height:${pctH}%;background:${zm.col}"></div></div>
+              <div class="z-track"><div class="z-fill" style="height:${pctH}%;background:${zm.col};${m===0?'opacity:0.25':''}"></div></div>
               <span class="z-lbl">${zm.k}</span>
             </div>`;
         }).join('')}
@@ -2446,13 +2723,108 @@ const MUSCLE_META = [
 ];
 
 function muscleColor(pct) {
-  return pct >= 80 ? '#22C55E' : (pct >= 60 ? '#F59E0B' : '#F43F5E');
+  return pct >= 80 ? '#22C55E' : (pct >= 65 ? '#F59E0B' : '#F43F5E');
+}
+
+/* Front & Back Sculpted Anatomical Muscle Heatmap SVG */
+function buildAnatomySvg(mr, sources, interactive) {
+  const c = k => muscleColor(Math.round(mr?.[k] ?? 100));
+  const op = k => {
+    const p = Math.round(mr?.[k] ?? 100);
+    return p >= 80 ? '0.84' : (p >= 65 ? '0.9' : '0.96');
+  };
+  const tap = (k, lbl) => {
+    if (!interactive) return '';
+    const p = Math.round(mr?.[k] ?? 100);
+    const src = sources?.[k] ? ` · 来源 ${sources[k]}` : '';
+    return `onclick="event.stopPropagation();toast('${esc(lbl + ' 恢复 ' + p + '%' + src)}')"`;
+  };
+  const bodyFill = 'var(--body-base)';
+  const bodyStroke = 'var(--body-stroke)';
+
+  const frontSvg = `
+    <svg viewBox="0 0 110 186" class="anat-svg" aria-label="正面肌群热力图">
+      <!-- Base Silhouette -->
+      <circle cx="55" cy="18" r="10.5" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="1"/>
+      <rect x="49.5" y="28" width="11" height="8" rx="4" fill="${bodyFill}"/>
+      <path d="M32 39 C36 34 74 34 78 39 L84 62 L79 86 L74 102 L72 174 L61 174 L58 118 L52 118 L49 174 L38 174 L36 102 L31 86 L26 62 Z" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="0.9" stroke-linejoin="round"/>
+      <path d="M32 42 L20 76 L15 104 L23 106 L29 80 L34 58 Z" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="0.8"/>
+      <path d="M78 42 L90 76 L95 104 L87 106 L81 80 L76 58 Z" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="0.8"/>
+      <!-- Shoulders (Delts) -->
+      <g class="mg" ${tap('shoulders','肩部')}>
+        <ellipse cx="32.5" cy="46" rx="7.2" ry="9" transform="rotate(14 32.5 46)" fill="${c('shoulders')}" fill-opacity="${op('shoulders')}"/>
+        <ellipse cx="77.5" cy="46" rx="7.2" ry="9" transform="rotate(-14 77.5 46)" fill="${c('shoulders')}" fill-opacity="${op('shoulders')}"/>
+      </g>
+      <!-- Chest (Pecs) -->
+      <g class="mg" ${tap('chest','胸肌')}>
+        <path d="M39 42 Q47 39 54 44 L54 61 Q45 64 38 56 Z" fill="${c('chest')}" fill-opacity="${op('chest')}"/>
+        <path d="M71 42 Q63 39 56 44 L56 61 Q65 64 72 56 Z" fill="${c('chest')}" fill-opacity="${op('chest')}"/>
+      </g>
+      <!-- Arms (Biceps / Forearms) -->
+      <g class="mg" ${tap('arms','手臂')}>
+        <path d="M27 56 L21 78 L27 81 L32 60 Z" fill="${c('arms')}" fill-opacity="${op('arms')}"/>
+        <path d="M83 56 L89 78 L83 81 L78 60 Z" fill="${c('arms')}" fill-opacity="${op('arms')}"/>
+      </g>
+      <!-- Subtle Core Lines -->
+      <rect x="46" y="65" width="7.5" height="7" rx="2.5" fill="var(--surface)" fill-opacity="0.32"/>
+      <rect x="56.5" y="65" width="7.5" height="7" rx="2.5" fill="var(--surface)" fill-opacity="0.32"/>
+      <rect x="46.5" y="75" width="7" height="7" rx="2.5" fill="var(--surface)" fill-opacity="0.28"/>
+      <rect x="56.5" y="75" width="7" height="7" rx="2.5" fill="var(--surface)" fill-opacity="0.28"/>
+      <!-- Quads -->
+      <g class="mg" ${tap('quads','股四头')}>
+        <path d="M38 102 C36 118 37 132 41 142 L49 142 C51 130 51 116 50 102 Z" fill="${c('quads')}" fill-opacity="${op('quads')}"/>
+        <path d="M72 102 C74 118 73 132 69 142 L61 142 C59 130 59 116 60 102 Z" fill="${c('quads')}" fill-opacity="${op('quads')}"/>
+      </g>
+    </svg>`;
+
+  const backSvg = `
+    <svg viewBox="0 0 110 186" class="anat-svg" aria-label="背面肌群热力图">
+      <!-- Base Silhouette -->
+      <circle cx="55" cy="18" r="10.5" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="1"/>
+      <rect x="49.5" y="28" width="11" height="8" rx="4" fill="${bodyFill}"/>
+      <path d="M32 39 C36 34 74 34 78 39 L84 62 L79 86 L74 102 L72 174 L61 174 L58 118 L52 118 L49 174 L38 174 L36 102 L31 86 L26 62 Z" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="0.9" stroke-linejoin="round"/>
+      <path d="M32 42 L20 76 L15 104 L23 106 L29 80 L34 58 Z" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="0.8"/>
+      <path d="M78 42 L90 76 L95 104 L87 106 L81 80 L76 58 Z" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="0.8"/>
+      <!-- Rear Shoulders -->
+      <g class="mg" ${tap('shoulders','肩部')}>
+        <ellipse cx="32.5" cy="46" rx="7" ry="8.5" transform="rotate(14 32.5 46)" fill="${c('shoulders')}" fill-opacity="${op('shoulders')}"/>
+        <ellipse cx="77.5" cy="46" rx="7" ry="8.5" transform="rotate(-14 77.5 46)" fill="${c('shoulders')}" fill-opacity="${op('shoulders')}"/>
+      </g>
+      <!-- Back (Traps + Lats) -->
+      <g class="mg" ${tap('back','背部')}>
+        <path d="M46 35 L55 32 L64 35 L73 50 L68 78 L57 84 L57 44 L53 44 L53 84 L42 78 L37 50 Z" fill="${c('back')}" fill-opacity="${op('back')}"/>
+      </g>
+      <!-- Arms (Triceps) -->
+      <g class="mg" ${tap('arms','手臂')}>
+        <path d="M27 56 L21 78 L27 81 L32 60 Z" fill="${c('arms')}" fill-opacity="${op('arms')}"/>
+        <path d="M83 56 L89 78 L83 81 L78 60 Z" fill="${c('arms')}" fill-opacity="${op('arms')}"/>
+      </g>
+      <!-- Glutes & Hamstrings -->
+      <g class="mg" ${tap('glutes','臀腿后链')}>
+        <path d="M38 92 Q46 87 54 93 L54 111 Q44 114 37 104 Z" fill="${c('glutes')}" fill-opacity="${op('glutes')}"/>
+        <path d="M72 92 Q64 87 56 93 L56 111 Q66 114 73 104 Z" fill="${c('glutes')}" fill-opacity="${op('glutes')}"/>
+        <path d="M39 114 L50 114 L49 142 L41 142 Z" fill="${c('glutes')}" fill-opacity="${op('glutes')}"/>
+        <path d="M60 114 L71 114 L69 142 L61 142 Z" fill="${c('glutes')}" fill-opacity="${op('glutes')}"/>
+      </g>
+    </svg>`;
+
+  return `
+    <div class="anat-wrap">
+      <div class="anat-col">${frontSvg}<span class="anat-tag">正面 · 胸/肩/股四头</span></div>
+      <div class="anat-col">${backSvg}<span class="anat-tag">背面 · 背/臀/腘绳肌</span></div>
+    </div>
+    <div class="anat-legend">
+      <span><i style="background:#22C55E"></i>≥80% 就绪</span>
+      <span><i style="background:#F59E0B"></i>65–79% 修复</span>
+      <span><i style="background:#F43F5E"></i>&lt;65% 疲劳</span>
+    </div>`;
 }
 
 function renderMusclesCard() {
   const el = document.getElementById('bevelMuscles');
   if (!el) return;
   const mr = snapshot.muscle_readiness;
+  const ms = snapshot.muscle_sources || {};
   if (!mr) { el.style.display = 'none'; return; }
   el.style.display = '';
   const vals = MUSCLE_META.map(m => Number(mr[m.key] ?? 100));
@@ -2463,13 +2835,14 @@ function renderMusclesCard() {
     <div class="card-head" style="margin-bottom:10px;">
       <div>
         <div class="card-title">肌肉准备状态</div>
-        <div class="card-sub">基于你数据库真实力量组数衰减计算</div>
+        <div class="card-sub">人体热力图 + 真实力量组数衰减</div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
         <span class="pill ${avgCls}">综合 ${avg}%</span>
         <span class="chev">›</span>
       </div>
     </div>
+    ${buildAnatomySvg(mr, ms, true)}
     <div class="muscle-grid">
       ${MUSCLE_META.map(m => {
         const pct = Math.max(0, Math.min(100, Math.round(mr[m.key] ?? 100)));
@@ -2536,8 +2909,10 @@ function buildStressRidgeSvg(day, sdDay, uid, readoutId, crossId, height) {
 
   const ridgePaths = segs.map(seg => {
     if (seg.length === 1) {
-      const [x, y] = seg[0];
-      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="url(#${uid}Grad)"/>`;
+      const [x, y, sl] = seg[0];
+      // Clean rounded stem down to baseline instead of a floating orphan dot at 00:00
+      const barH = Math.max(4, (H - pb) - y);
+      return `<rect x="${(x - 2.2).toFixed(1)}" y="${y.toFixed(1)}" width="4.4" height="${barH.toFixed(1)}" rx="2.2" fill="url(#${uid}Grad)" opacity="0.62"/>`;
     }
     const d = smoothPath(seg);
     const area = `${d} L${seg[seg.length-1][0].toFixed(1)},${H-pb} L${seg[0][0].toFixed(1)},${H-pb} Z`;
@@ -2608,7 +2983,9 @@ function renderStressCard() {
   const day = days[idx];
   const sdDay = sdDays.find(x => x.d === day.d) || sdDays[idx] || {};
   const dayLbls = ['今天', '昨天', '前天'];
-  const stPillCls = day.avg_stress >= 60 ? 'amber' : (day.avg_stress <= 35 ? 'green' : 'blue');
+  const stPillCls = day.avg_stress >= 60 ? 'amber' : (day.avg_stress <= 42 ? 'green' : 'blue');
+  const stPillLbl = day.avg_stress >= 60 ? '偏紧绷' : (day.avg_stress <= 32 ? '松弛恢复' : (day.avg_stress <= 46 ? '平稳正常' : '中等负荷'));
+  const winLbls = (sdDay.sleep_labels || []).join(' · ');
 
   let chartBlock = '';
   if (stressMode === 'stress') {
@@ -2616,14 +2993,14 @@ function renderStressCard() {
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
         <div style="display:flex;align-items:baseline;gap:7px;">
           <span style="font-size:28px;font-weight:800;letter-spacing:-0.04em;">${day.avg_stress ?? '—'}</span>
-          <span class="card-sub">日均压力 · 电量 ${day.current_bat}%</span>
+          <span class="card-sub">清醒均压 · 电量 ${day.current_bat}%</span>
         </div>
-        <span class="pill ${stPillCls}">${day.avg_stress >= 60 ? '偏紧绷' : (day.avg_stress <= 35 ? '松弛恢复' : '中等负荷')}</span>
+        <span class="pill ${stPillCls}">${stPillLbl}</span>
       </div>
       <div class="chart-wrap" style="margin-top:2px;">
         ${buildStressRidgeSvg(day, sdDay, 'homeSt', 'homeStReadout', 'homeStCross', 152)}
         <div id="homeStReadout" class="chart-readout">
-          <span><b style="color:#8B5CF6">☾</b> 淡紫幕布 = 睡眠/午休（${(sdDay.sleep_windows||[]).length} 段）</span>
+          <span><b style="color:#8B5CF6">☾</b> ${winLbls || `睡眠/午休 ${(sdDay.sleep_windows||[]).length} 段`}</span>
           <span>点击曲线查时段</span>
         </div>
       </div>
@@ -2742,7 +3119,7 @@ function renderMonitorCard() {
     {
       sheet: 'rhr',
       name: '静息心率 RHR',
-      sub: `正常区间 ${Math.round(vt.rhr?.base_lo||55)}–${Math.round(vt.rhr?.base_hi||61)} bpm · ${vt.rhr?.status || '正常'}`,
+      sub: `正常区间 ${Math.round(vt.rhr?.base_lo||55)}–${Math.round(vt.rhr?.base_hi||61)} bpm · ${vt.rhr?.status === '低于正常值' ? '优于基线' : (vt.rhr?.status || '正常')}`,
       val: rhrLatest != null ? Math.round(rhrLatest) : '—', unit: 'bpm',
       pos: rangePos(rhrLatest, vt.rhr?.base_lo||55, vt.rhr?.base_hi||61, true),
       color: (rhrLatest <= (vt.rhr?.base_hi||61)) ? 'var(--green)' : 'var(--amber)',
@@ -2769,11 +3146,11 @@ function renderMonitorCard() {
     {
       sheet: 'cardio_load',
       name: '心肺训练负荷',
-      sub: `最佳通道 ${Math.round(tl.safe_lo_trimp||12)}–${Math.round(tl.safe_hi_trimp||25)} · ${tl.acwr != null ? Number(tl.acwr).toFixed(2)+'×' : ''}`,
-      val: tl.atl_trimp != null ? Math.round(tl.atl_trimp) : '—', unit: 'TRIMP',
-      pos: rangePos(tl.atl_trimp, tl.safe_lo_trimp||12, tl.safe_hi_trimp||25, false),
-      color: (tl.acwr >= 0.8 && tl.acwr <= 1.3) ? 'var(--green)' : 'var(--amber)',
-      ok: (tl.acwr >= 0.8 && tl.acwr <= 1.3)
+      sub: `最佳通道 ${Number(tl.safe_lo_trimp||13).toFixed(1)}–${Number(tl.safe_hi_trimp||24).toFixed(1)} · ${tl.acwr != null ? Number(tl.acwr).toFixed(2)+'×' : ''}`,
+      val: tl.atl_trimp != null ? Number(tl.atl_trimp).toFixed(1) : '—', unit: 'TRIMP',
+      pos: rangePos(tl.atl_trimp, tl.safe_lo_trimp||13, tl.safe_hi_trimp||24, false),
+      color: (tl.acwr >= 0.7 && tl.acwr <= 1.25) ? 'var(--green)' : 'var(--amber)',
+      ok: (tl.acwr >= 0.7 && tl.acwr <= 1.25)
     },
     {
       sheet: 'vo2',
@@ -2982,9 +3359,9 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && activeSheet) closeDetail();
 });
 
-/* Signature Bevel Hollow-Dot Trend Chart (with Optimal/Normal Band + Floating Avg Pill) */
+/* Signature Bevel Hollow-Dot Trend Chart (with Optimal/Normal Band, Right Y-Axis Scale & Floating Avg Pill) */
 function buildBevelBandChart({ points, getVal, getLo, getHi, getDotCol, lineCol, bandCol, unit, fmtTip, avgVal, avgLabel, showArea, height }) {
-  const W = 340, H = height || 196, pl = 8, pr = 8, pt = 22, pb = 24;
+  const W = 340, H = height || 202, pl = 8, pr = 34, pt = 20, pb = 24;
   const cw = W - pl - pr, ch = H - pt - pb;
   if (!points || points.length < 2) return '<div class="card-sub" style="padding:18px 0;text-align:center;">该周期暂无足够数据点</div>';
 
@@ -3000,6 +3377,18 @@ function buildBevelBandChart({ points, getVal, getLo, getHi, getDotCol, lineCol,
 
   const xOf = i => pl + (i / Math.max(1, points.length - 1)) * cw;
   const yOf = v => pt + (1 - (v - vmin) / Math.max(1, vmax - vmin)) * ch;
+
+  // Clean 4-level horizontal dashed grid + right-aligned Y-axis scale ticks (Bevel signature)
+  const yTickCount = 3;
+  const yGridSvg = Array.from({ length: yTickCount + 1 }, (_, idx) => {
+    const frac = idx / yTickCount;
+    const tv = vmin + frac * (vmax - vmin);
+    const ty = yOf(tv);
+    const lbl = (vmax - vmin) < 8 ? tv.toFixed(1) : Math.round(tv).toString();
+    return `
+      <line x1="${pl}" y1="${ty.toFixed(1)}" x2="${W - pr}" y2="${ty.toFixed(1)}" stroke="var(--text-3)" stroke-opacity="0.16" stroke-width="0.9" stroke-dasharray="3,3"/>
+      <text x="${W - 2}" y="${(ty + 3).toFixed(1)}" text-anchor="end" font-size="9.5" font-weight="600" fill="var(--text-3)">${lbl}</text>`;
+  }).join('');
 
   // Normal / optimal shaded polygon
   let bandSvg = '';
@@ -3084,6 +3473,7 @@ function buildBevelBandChart({ points, getVal, getLo, getHi, getDotCol, lineCol,
             <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.1"/>
           </filter>
         </defs>
+        ${yGridSvg}
         ${bandSvg}
         ${areaSvg}
         ${avgLineSvg}
@@ -3119,6 +3509,12 @@ function buildNormBar(val, bounds, labels, colors) {
       <div class="norm-bar">
         ${colors.map(c => `<div class="norm-seg" style="background:${c}"></div>`).join('')}
         <div class="norm-pin" style="left:${pct.toFixed(1)}%"></div>
+      </div>
+      <div class="norm-bounds">
+        <span style="left:20%">${b1}</span>
+        <span style="left:40%">${b2}</span>
+        <span style="left:60%">${b3}</span>
+        <span style="left:80%">${b4}</span>
       </div>
       <div class="norm-labels">
         ${labels.map(l => `<span>${l}</span>`).join('')}
@@ -3171,18 +3567,29 @@ function renderDetailSheet() {
       fmtTip: p => `${p.d} · 心肺 ${p.atl} (最佳 ${p.lo}–${p.hi}) · ${(LOAD_ST[p.st]||LOAD_ST.opt).label} · 当日 ${p.trimp||0}`
     });
 
+    const vMax = Math.max(30, (c.safe_hi_trimp || 24) * 1.45, (c.atl_trimp || 0) * 1.15);
+    const vLoPct = Math.max(4, Math.min(82, ((c.safe_lo_trimp || 13) / vMax) * 100));
+    const vHiPct = Math.max(vLoPct + 12, Math.min(94, ((c.safe_hi_trimp || 24) / vMax) * 100));
+    const vCurPct = Math.max(4, Math.min(96, ((c.atl_trimp || 0) / vMax) * 100));
+
     body.innerHTML = `
       <div class="sh-hero">
         <div>
           <div style="display:flex;align-items:center;gap:8px;">
-            <span class="sh-big">${Math.round(c.atl_trimp || 0)}</span>
+            <span class="sh-big">${Number(c.atl_trimp || 0).toFixed(1)}</span>
             <span class="pill ${st.pill}" style="font-size:12px;">${st.label}</span>
           </div>
-          <div class="sh-sub">最佳区间 <b>${Math.round(c.safe_lo_trimp||0)}–${Math.round(c.safe_hi_trimp||0)}</b> · 体能基线 CTL ${Number(c.ctl_trimp||0).toFixed(1)} · 状态 TSB ${c.tsb_trimp>=0?'+':''}${c.tsb_trimp||0}</div>
+          <div class="sh-sub">最佳区间 <b>${Number(c.safe_lo_trimp||0).toFixed(1)}–${Number(c.safe_hi_trimp||0).toFixed(1)}</b> · 基线 CTL ${Number(c.ctl_trimp||0).toFixed(1)} · TSB ${c.tsb_trimp>=0?'+':''}${c.tsb_trimp||0}</div>
         </div>
-        <div style="text-align:right;">
-          <div style="font-size:18px;font-weight:800;color:${st.col}">${c.acwr != null ? Number(c.acwr).toFixed(2)+'×' : '—'}</div>
-          <div class="card-sub">负荷比</div>
+        <div class="mini-vgauge">
+          <div style="text-align:right;">
+            <div style="font-size:17px;font-weight:800;color:${st.col}">${c.acwr != null ? Number(c.acwr).toFixed(2)+'×' : '—'}</div>
+            <div class="card-sub">负荷比</div>
+          </div>
+          <div class="mini-vtrack" title="最佳区间竖尺">
+            <div class="mini-vopt" style="bottom:${vLoPct.toFixed(1)}%;height:${(vHiPct - vLoPct).toFixed(1)}%"></div>
+            <div class="mini-vdot" style="bottom:${vCurPct.toFixed(1)}%;background:${st.col}"></div>
+          </div>
         </div>
       </div>
 
@@ -3242,8 +3649,8 @@ function renderDetailSheet() {
           <div class="sh-sub">最佳区间 <b>${m.opt_lo ?? '—'}–${m.opt_hi ?? '—'}</b> · 负荷比 ${m.ratio ?? '—'}×</div>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:16px;font-weight:800;">${m.sets_30d || 0} 组</div>
-          <div class="card-sub">近30天 · ${((m.tonnage_30d_kg||0)/1000).toFixed(1)} 吨</div>
+          <div style="font-size:16px;font-weight:800;">${m.sessions_30d || 0} 场 · ${m.sets_30d || 0} 组</div>
+          <div class="card-sub">含手表自动补齐 ${m.watch_only_30d || 0} 场 · 已录 ${((m.tonnage_30d_kg||0)/1000).toFixed(1)}t</div>
         </div>
       </div>
       <div class="card">
@@ -3265,7 +3672,8 @@ function renderDetailSheet() {
 
   if (activeSheet === 'muscle_readiness') {
     const mr = snapshot.muscle_readiness || {};
-    const vals = MUSCLE_META.map(m => ({ ...m, pct: Math.round(mr[m.key] ?? 100) }));
+    const ms = snapshot.muscle_sources || {};
+    const vals = MUSCLE_META.map(m => ({ ...m, pct: Math.round(mr[m.key] ?? 100), src: ms[m.key] || '' }));
     const avg = Math.round(vals.reduce((a, b) => a + b.pct, 0) / vals.length);
     const lowest = vals.slice().sort((a, b) => a.pct - b.pct)[0];
     const readyList = vals.filter(v => v.pct >= 80).map(v => v.name).join('、');
@@ -3279,9 +3687,16 @@ function renderDetailSheet() {
         <span class="pill ${avg>=80?'green':'amber'}">${avg>=80?'全面就绪':'局部修复中'}</span>
       </div>
       <div class="card">
+        <div class="card-head" style="margin-bottom:8px;">
+          <div class="card-title">人体肌群热力图（正 / 背面）</div>
+          <span class="card-sub">点部位看疲劳来源</span>
+        </div>
+        ${buildAnatomySvg(mr, ms, true)}
+      </div>
+      <div class="card">
         <div class="card-head" style="margin-bottom:10px;">
           <div class="card-title">6 大肌群 10 点准备矩阵</div>
-          <span class="card-sub">绿 ≥80% · 橙 60–79%</span>
+          <span class="card-sub">绿 ≥80% · 橙 65–79%</span>
         </div>
         <div style="display:flex;flex-direction:column;gap:11px;">
           ${vals.map(m => {
@@ -3290,11 +3705,12 @@ function renderDetailSheet() {
             const tag = m.pct >= 85 ? '满血可冲重' : (m.pct >= 75 ? '基本恢复' : '修复中');
             return `
               <div style="background:var(--surface-2);border-radius:16px;padding:12px 13px;">
-                <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;">
                   <div><span style="font-size:14px;font-weight:700;">${m.name}</span> <span class="card-sub" style="margin-left:5px;">${m.hint}</span></div>
                   <div style="font-size:14px;font-weight:800;color:${col}">${m.pct}% <small style="font-size:10.5px;font-weight:600;color:var(--text-3)">${tag}</small></div>
                 </div>
                 <div class="m-dots">${Array.from({length:10},(_,i)=>`<span class="m-dot" style="height:8px;${i<lit?'background:'+col:''}"></span>`).join('')}</div>
+                ${m.src ? `<div class="card-sub" style="margin-top:5px;">最近刺激来源：<b>${esc(m.src)}</b></div>` : ''}
               </div>`;
           }).join('')}
         </div>
@@ -3302,8 +3718,8 @@ function renderDetailSheet() {
       <div class="card">
         <div class="card-title" style="margin-bottom:6px;">排课建议</div>
         <div class="card-sub" style="color:var(--text-2);line-height:1.6;">
-          当前 <b>${lowest.name}（${lowest.pct}%）</b> 疲劳残留相对最多；<b>${readyList || '各肌群'}</b> 已达 80%+ 就绪线。
-          ${lowest.pct < 75 ? `今天若训练，优先安排轻松有氧或避开 ${lowest.name} 大重量，等其回升至 85%+ 再冲重！` : '各主要肌群均已恢复良好，可按计划推进下一堂力量课。'}
+          当前 <b>${lowest.name}（${lowest.pct}%）</b> 疲劳残留相对最多${lowest.src ? `（源自 ${esc(lowest.src)}）` : ''}；<b>${readyList || '各肌群'}</b> 已达 80%+ 就绪线。
+          ${lowest.pct < 75 ? `今天若训练，优先安排轻松有氧（如 D2 轻松跑）或避开 ${lowest.name} 大重量，等其回升至 85%+ 再冲重！` : '各主要肌群均已恢复良好，可按计划推进下一堂力量课。'}
         </div>
       </div>`;
     return;
@@ -3369,12 +3785,16 @@ function renderDetailSheet() {
     }
 
     const d3 = fmtDelta(dl.d3), d7 = fmtDelta(dl.d7), d14 = fmtDelta(dl.d14);
+    const sVals = series.map(x => x.v).filter(v => v != null);
+    const pMin = sVals.length ? Math.min(...sVals) : null;
+    const pMax = sVals.length ? Math.max(...sVals) : null;
+    const fmtS = v => v != null ? (isRhr ? Math.round(v) : Number(v).toFixed(1)) + ' ' + unit : '—';
     body.innerHTML = `
       <div class="sh-hero">
         <div>
           <div style="display:flex;align-items:center;gap:8px;">
             <span class="sh-big">${d.latest != null ? (isRhr ? Math.round(d.latest) : Number(d.latest).toFixed(1)) : '—'}<small>${unit}</small></span>
-            <span class="pill green">${esc(d.status || '正常范围')}</span>
+            <span class="pill green">${esc(isRhr && d.status === '低于正常值' ? '优于基线 · 恢复佳' : (d.status || '正常范围'))}</span>
           </div>
           <div class="sh-sub">你的个人正常区间 <b>${Math.round(d.base_lo||0)}–${Math.round(d.base_hi||0)} ${unit}</b> · 近30天均值 ${d.avg_30d ?? '—'}</div>
         </div>
@@ -3390,6 +3810,11 @@ function renderDetailSheet() {
           <span class="card-sub">阴影带 = 正常基线</span>
         </div>
         ${chart}
+        <div class="stat-strip">
+          <div><div class="stat-s-k">周期最低</div><div class="stat-s-v" style="color:${isRhr?'var(--green)':'var(--amber)'}">${fmtS(pMin)}</div></div>
+          <div><div class="stat-s-k">周期均值</div><div class="stat-s-v">${fmtS(avg)}</div></div>
+          <div><div class="stat-s-k">周期最高</div><div class="stat-s-v" style="color:${isRhr?'var(--amber)':'var(--green)'}">${fmtS(pMax)}</div></div>
+        </div>
       </div>
 
       <div class="card">
@@ -3491,12 +3916,16 @@ function renderDetailSheet() {
       fmtTip: p => `${p.d} · 日均压力 ${Math.round(p.avg_stress)} · 睡眠压力 ${Number(p.sleep_stress||0).toFixed(1)}`
     });
 
+    const stBadgeCls = day.avg_stress >= 60 ? 'amber' : (day.avg_stress <= 46 ? 'green' : 'blue');
+    const stBadgeLbl = day.avg_stress >= 60 ? '偏紧绷' : (day.avg_stress <= 32 ? '松弛恢复' : (day.avg_stress <= 46 ? '平稳正常' : '中等压力'));
+    const winPills = (sdDay.sleep_labels || []).map(w => `<span class="sleep-win-pill">☾ ${esc(w)}</span>`).join('');
+
     body.innerHTML = `
       <div class="sh-hero">
         <div>
           <div style="display:flex;align-items:center;gap:8px;">
             <span class="sh-big">${day.avg_stress ?? '—'}</span>
-            <span class="pill ${day.avg_stress>=60?'amber':'green'}">${day.avg_stress>=60?'偏紧绷':(day.avg_stress<=35?'松弛恢复':'中等压力')}</span>
+            <span class="pill ${stBadgeCls}">${stBadgeLbl}</span>
           </div>
           <div class="sh-sub">${day.d || ''} · 当前电量 ${day.current_bat ?? '—'}% · 夜间+午休 ${(sdDay.sleep_windows||[]).length} 段恢复</div>
         </div>
@@ -3506,12 +3935,20 @@ function renderDetailSheet() {
         ${days.map((d, i) => `<button class="seg-btn ${idx===i?'active':''}" onclick="ebDayIdx=${i};renderDetailSheet()">${dayLbls[i]||d.d.slice(5)}</button>`).join('')}
       </div>
 
+      <div class="kpi-4grid">
+        <div class="kpi-4tile"><div class="kpi-4k">清醒均压</div><div class="kpi-4v" style="color:var(--text)">${sdDay.awake_avg ?? day.avg_stress ?? '—'}</div><div class="kpi-4s">日间平稳</div></div>
+        <div class="kpi-4tile"><div class="kpi-4k">睡眠压力</div><div class="kpi-4v" style="color:var(--purple)">${sdDay.sleep_avg ?? '—'}</div><div class="kpi-4s">深度修复</div></div>
+        <div class="kpi-4tile"><div class="kpi-4k">日内最低</div><div class="kpi-4v" style="color:var(--green)">${sdDay.min_stress ?? '—'}</div><div class="kpi-4s">最松弛</div></div>
+        <div class="kpi-4tile"><div class="kpi-4k">日内最高</div><div class="kpi-4v" style="color:var(--amber)">${sdDay.max_stress ?? '—'}</div><div class="kpi-4s">峰值瞬时</div></div>
+      </div>
+
       <div class="card">
         <div class="card-head" style="margin-bottom:4px;">
           <div class="card-title">24 小时压力山脊曲线</div>
           <span class="card-sub"><b style="color:#8B5CF6">☾</b> 淡紫=睡眠/午休</span>
         </div>
         ${buildStressRidgeSvg(day, sdDay, 'shSt', 'shStReadout', 'shStCross', 176)}
+        ${winPills ? `<div class="sleep-win-pills">${winPills}</div>` : ''}
         <div id="shStReadout" class="chart-readout">
           <span>蓝绿=低 · 亮黄=中 · 橙红=高</span>
           <span>点击时段看精确心率与压力</span>
@@ -3625,6 +4062,52 @@ function renderDetailSheet() {
     const stdH = s7.bedtime_std_min != null ? (s7.bedtime_std_min / 60).toFixed(1) : '—';
     const restOk = n.restorative_pct >= 35 && n.deep_pct >= 13;
 
+    // 7-Day Sleep Schedule Rhythm Bar Chart (21:00 -> 15:00 = 18h window; 01:00 guardrail at 4/18 = 22.2%)
+    const btRows = (s7.bedtimes || []).slice(-7);
+    const toRelMin = hhmm => {
+      if (!hhmm || !hhmm.includes(':')) return null;
+      const [hh, mm] = hhmm.split(':').map(Number);
+      let m = hh * 60 + mm;
+      if (m < 20 * 60) m += 24 * 60; // next-day early morning/afternoon
+      return m - 21 * 60; // minutes since 21:00
+    };
+    const spanMin = 18 * 60; // 21:00 to 15:00 next day
+    const guardPct = ((4 * 60) / spanMin * 100).toFixed(1); // 01:00
+    const rhythmHtml = btRows.length ? `
+      <div class="card">
+        <div class="card-head" style="margin-bottom:6px;">
+          <div>
+            <div class="card-title">近 7 天入睡—起床作息节律</div>
+            <div class="card-sub">橙线 = 01:00 睡眠护栏 · 绿条 = 01:15 前入睡</div>
+          </div>
+          <span class="pill ${s7.last2_early ? 'green' : 'amber'}">${s7.last2_early ? '近2晚达标' : (s7.consistency_label || '波动')}</span>
+        </div>
+        <div class="slp-rhythm">
+          ${btRows.map(b => {
+            const sM = toRelMin(b.start), eM = toRelMin(b.end);
+            const left = sM != null ? Math.max(0, Math.min(92, (sM / spanMin) * 100)) : 20;
+            const endP = eM != null ? Math.max(left + 8, Math.min(100, (eM / spanMin) * 100)) : Math.min(100, left + 35);
+            const onTime = sM != null && sM <= 4 * 60 + 15; // <= 01:15
+            const col = onTime ? 'linear-gradient(90deg,#16A34A,#4ADE80)' : 'linear-gradient(90deg,#6366F1,#818CF8)';
+            const tip = `${b.d} · ${b.start || '—'} → ${b.end || '—'} (${(b.min/60).toFixed(1)}h)`;
+            return `
+              <div class="slp-r-row" onclick="toast('${esc(tip)}')" style="cursor:pointer;">
+                <span class="slp-r-d">${b.d.slice(5)}</span>
+                <div class="slp-r-track">
+                  <div class="slp-r-guard" style="left:${guardPct}%"></div>
+                  <div class="slp-r-bar" style="left:${left.toFixed(1)}%;width:${(endP - left).toFixed(1)}%;background:${col}"></div>
+                </div>
+                <span class="slp-r-dur">${(b.min / 60).toFixed(1)}h</span>
+              </div>`;
+          }).join('')}
+        </div>
+        <div class="slp-r-axis">
+          <span></span>
+          <div class="slp-r-ticks"><span>21:00</span><span style="color:var(--amber)">01:00</span><span>06:00</span><span>10:00</span><span>15:00</span></div>
+          <span></span>
+        </div>
+      </div>` : '';
+
     body.innerHTML = `
       <div class="sh-hero">
         <div>
@@ -3665,7 +4148,8 @@ function renderDetailSheet() {
           <div class="slp-diag-tile"><div class="slp-diag-lbl">7天累计睡眠债</div><div class="slp-diag-val" style="color:${(s7.debt_min||0)<=60?'var(--green)':'var(--amber)'}">${(s7.debt_min||0)>15?'欠 '+debtH+'h':'已还清'}</div><div class="slp-diag-sub">近7天均睡 ${s7.avg_min?(s7.avg_min/60).toFixed(1)+'h':'—'}</div></div>
           <div class="slp-diag-tile"><div class="slp-diag-lbl">入睡规律度</div><div class="slp-diag-val">${s7.consistency_label||'—'}</div><div class="slp-diag-sub">波动 ±${stdH}h${s7.last2_early?' · 近2晚已稳':''}</div></div>
         </div>
-      </div>`;
+      </div>
+      ${rhythmHtml}`;
     return;
   }
 }
@@ -4202,6 +4686,7 @@ async function syncNow(manual) {
       if ((rp.version || 0) >= (plan.version || 0)) {
         plan = rp;
         localStorage.setItem(LS.PLAN, JSON.stringify(plan));
+        syncRoundStateWithPlan(plan);
       }
     }
     if (files['dashboard_snapshot.json']?.content) {
